@@ -42,12 +42,19 @@
   --t-h4: clamp(1.36rem, 0.72vw + 1rem, 1.81rem);
   --t-lg: clamp(1.3rem, 0.6vw + 1rem, 1.68rem);
   --t-base: 1rem;
+  /*
+   * Running copy at a flat 18px, a deliberate departure from the live
+   * site's 16px (design-rules §4): 16px read small across the full-width
+   * text column, and a fluid 16-20px was tried and 20px was too large. Nav, ticker and other UI text stay on the flat --t-base
+   * so the navigation row does not grow and wrap.
+   */
+  --t-body: 1.125rem;
   --t-sm: 0.9rem;
   /*
    * Button labels are body size, wherever the button sits. See
    * docs/design-rules.md §6.
    */
-  --t-button: var(--t-base);
+  --t-button: var(--t-body);
 
   --lh-heading: 1.4;
   --lh-body: 1.8;
@@ -64,16 +71,29 @@
   --s-9: clamp(3.5rem, 2rem + 6vw, 7rem);
 
   /* -- Layout -- */
-  --wrap: 1800px;
-  --wrap-narrow: 82rem;
+  /*
+   * One left edge for the whole page (design-rules §5). Every .wrap holds
+   * the same 1600px content column plus its gutters, so the logo, page
+   * title, grids and text blocks all start at the same x. There is
+   * deliberately no narrower, centred column for text blocks: that is what
+   * used to push body copy in from the page title on wide windows.
+   */
+  --content: 100rem;
+  --wrap: calc(var(--content) + 2 * var(--gutter));
   --gutter: 6vw;
   /*
    * The reading column. In rem, not ch, so every column comes out the same
    * width whatever font size sits in it — in `ch` a lead paragraph resolved
    * to a much wider column than the body copy beside it, because `ch` scales
    * with the element's own type size.
+   *
+   * Set to the full content width so running copy ends at the same right
+   * edge as grids and the nav. At 75rem (1200px) paragraphs stopped well
+   * short of everything else on wide windows. Kept as its own token so a
+   * narrower reading column can come back in one place if long lines prove
+   * hard to read; if it does, keep it flush left, never centred.
    */
-  --measure: 75rem;
+  --measure: var(--content);
   --radius: 6.4px;
 }
 
@@ -129,7 +149,7 @@ body {
   background: var(--c-white);
   color: var(--c-black);
   font-family: var(--f-body);
-  font-size: var(--t-base);
+  font-size: var(--t-body);
   font-weight: 300;
   line-height: var(--lh-body);
   font-synthesis-weight: none;
@@ -146,7 +166,11 @@ h6 {
   font-weight: 500;
   line-height: var(--lh-heading);
   letter-spacing: 0;
-  text-wrap: balance;
+  /*
+   * No text-wrap: balance. Balancing splits a heading into lines of equal
+   * length, so a two-line heading broke near its middle and stopped far short
+   * of the right edge that the paragraphs below it reach.
+   */
   margin: 0;
 }
 
@@ -201,10 +225,6 @@ hr {
   max-width: var(--wrap);
   margin-inline: auto;
   padding-inline: var(--gutter);
-}
-
-.wrap--narrow {
-  max-width: var(--wrap-narrow);
 }
 
 .stack > * + * {
@@ -290,6 +310,15 @@ hr {
 .title-lg {
   font-size: var(--t-h2);
 }
+/*
+ * Page titles and section headings stop 10% short of the right edge, so
+ * display-size lines break a little earlier than the body copy below
+ * (design-rules §5).
+ */
+.title-xl,
+.title-lg {
+  max-width: 90%;
+}
 .title-md {
   font-size: var(--t-h3);
 }
@@ -316,7 +345,6 @@ hr {
 
 .measure {
   max-width: var(--measure);
-  margin-inline: auto;
 }
 
 /* -------------------------------------------------- glossary term bubbles */
@@ -527,7 +555,7 @@ hr {
 
 /* Tertiary: quiet, unboxed. */
 .button--tertiary {
-  font-size: var(--t-base);
+  font-size: var(--t-button);
   font-weight: 300;
   letter-spacing: 0;
   padding: 1.3rem;

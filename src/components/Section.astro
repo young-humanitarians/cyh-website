@@ -15,7 +15,6 @@ interface Props {
   heading?: string | undefined;
   intro?: string | undefined;
   headingLevel?: 'h2' | 'h3';
-  narrow?: boolean;
   /** Suppresses the top padding so two blocks can read as one section. */
   flush?: boolean;
 }
@@ -26,7 +25,6 @@ const {
   heading,
   intro,
   headingLevel = 'h2',
-  narrow = false,
   flush = false,
 } = Astro.props;
 
@@ -40,7 +38,7 @@ const labelId = anchor ? `${anchor}-heading` : undefined;
   id={anchor}
   aria-labelledby={heading ? labelId : undefined}
 >
-  <div class:list={['wrap', narrow && 'wrap--narrow']}>
+  <div class="wrap">
     {
       (heading || intro) && (
         <header class="section__head stack" style="--flow: var(--s-4)">
@@ -66,10 +64,10 @@ const labelId = anchor ? `${anchor}-heading` : undefined;
   }
 
   /*
-   * No width cap: section headings run the full width of their section and
-   * sit flush left, matching the page title. The intro paragraph inside keeps
-   * the reading measure (global .lead), also flush left, so the two share an
-   * edge.
+   * No width cap here: section headings sit flush left, matching the page
+   * title, and take their width from .title-lg in global.css (90% of the
+   * column). The intro paragraph keeps the reading measure (global .lead),
+   * also flush left, so the two share an edge.
    */
 
   .section__head:not(:last-child) {

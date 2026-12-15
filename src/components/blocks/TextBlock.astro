@@ -12,7 +12,7 @@ const { block } = Astro.props;
 const { variant, body, items, actions, ...section } = block;
 ---
 
-<Section {...section} narrow={variant !== 'columns'}>
+<Section {...section}>
   <div class:list={['text', `text--${variant}`]}>
     {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
     {
@@ -33,12 +33,11 @@ const { variant, body, items, actions, ...section } = block;
    * The measure is applied once, to the column, rather than to each paragraph
    * in turn. Capping the children instead left the buttons underneath running
    * the full width of the section while the copy above them stopped short, so
-   * their left edges did not line up; and a left-aligned column inside a
-   * centred section throws all its leftover space to the right.
+   * their left edges did not line up. Not centred: the column sits flush
+   * left so it shares an edge with the page title and section headings.
    */
   .text {
     max-width: var(--measure);
-    margin-inline: auto;
   }
 
   .text > * + * {
@@ -49,14 +48,15 @@ const { variant, body, items, actions, ...section } = block;
    * A single sentence carrying its own weight — the draft's bold one-liners.
    * No cap of its own: at 24ch this wrapped onto four lines of display type
    * and ate the height of a small section. It takes the same reading column
-   * as everything else, which puts it on one or two lines.
+   * as everything else, which puts it on one or two lines. Not balanced,
+   * for the same reason as headings (see global.css): balancing stops its
+   * lines short of the right edge the surrounding copy reaches.
    */
   .text--statement p {
     font-family: var(--f-heading);
     font-size: var(--t-h3);
     font-weight: 500;
     line-height: var(--lh-heading);
-    text-wrap: balance;
   }
 
   .text--lead p {

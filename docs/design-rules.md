@@ -147,7 +147,7 @@ font-size: calc((V - 1) * calc(0.012 * min(100vh, 900px)) + 1rem);
 | h3 | 2.2 | 27.5px | 27.1px | 30.7px | 34.4px | 36.7px | 41.9px |
 | h4 | 1.6 | 21.8px | 21.5px | 23.4px | 25.2px | 26.4px | 29.0px |
 | Large body | 1.5 | 20.8px | 20.6px | 22.1px | 23.7px | 24.6px | 26.8px |
-| Body | 1.0 | 16px at every width |
+| Body | 1.0 | 16px at every width (this repo uses 18px — see below) |
 | Small body | 0.9 | 14.4px (treat as flat) |
 
 **The h1 reaches ~81px, not 64px.** `4rem` is the *value*, not the rendered cap.
@@ -164,10 +164,18 @@ Plain-CSS equivalents, accurate to within a pixel of the live site:
   --t-h3: clamp(1.72rem, 1.44vw + 1rem, 2.62rem); /* 27.5 → 41.9px */
   --t-h4: clamp(1.36rem, 0.72vw + 1rem, 1.81rem); /* 21.8 → 29.0px */
   --t-lg: clamp(1.3rem, 0.6vw + 1rem, 1.68rem);   /* 20.8 → 26.8px */
-  --t-base: 1rem;
+  --t-base: 1rem;                                 /* UI text: nav, ticker */
+  --t-body: 1.125rem;                             /* running copy: 18px */
   --t-sm: 0.9rem;
 }
 ```
+
+**Body copy is 18px, a deliberate departure from the live site's 16px.** With
+text running the full 1600px column (§5), 16px read small. A fluid 16–20px
+was tried; 20px was too large. `--t-body` sets the `body` font size and,
+through `--t-button`, button labels. Nav links, the ticker and other UI text
+stay on the flat 16px `--t-base`, so the navigation row does not grow and
+wrap onto a second line.
 
 ### Type rules
 
@@ -178,6 +186,9 @@ Plain-CSS equivalents, accurate to within a pixel of the live site:
   site is `none`. **Do not add uppercase eyebrows or all-caps meta labels.**
 - No letter-spacing on headings or body. The only tracked text is the primary
   button (`0.1em`).
+- **No `text-wrap: balance`** on headings or statement lines. Balancing splits
+  a heading into lines of equal length, so a two-line heading broke near its
+  middle and stopped far short of the right edge the body copy reaches.
 
 ---
 
@@ -185,20 +196,35 @@ Plain-CSS equivalents, accurate to within a pixel of the live site:
 
 | Token | Value |
 | --- | --- |
-| Max page width | `1800px` |
+| Content width | `1600px` (`--content: 100rem`), plus gutters |
 | Page gutter | `3vw` |
 | Mobile gutter | `6vw` |
 | Content grid | 24 columns desktop / 8 columns mobile, `11px` gutter |
 | Mobile breakpoint | `767px` / `768px` |
 
-**Rule:** the site is wide. Content runs to 1800px, not to a 1152px column.
-Section backgrounds, images and grids go full width.
+**Rule: one column, one left edge.** Every `.wrap` holds the same 1600px
+content column, centred in the window with the gutters either side. The
+logo, nav, page title, section headings, text blocks, grids and footer all
+start at the same x, from top to bottom of every page. Section backgrounds
+and the hero photo still run edge to edge; only the content inside them is
+held to the column.
 
-**Headings run the full width of their section and sit flush left** — the page
-title and every section heading alike, so a page has one left edge from top to
-bottom. Running copy is capped at `--measure` (1200px) and also sits flush
-left, against that same edge. Lists, notes and MDX page bodies are not capped
-at all; they fill their section.
+This is a deliberate departure from the live site's 1800px page. The rebuild
+first used 1800px with text blocks in a narrower column (1200px) centred
+inside it, which put body copy visibly indented from the page title on any
+window wider than about 1310px. 1200px for the whole page was then tried
+and was too narrow; 1700px looked no different from 1600px on most screens.
+
+- **Running copy fills the column.** `--measure` equals the content width,
+  so paragraphs end at the same right edge as grids and the nav. If a
+  narrower reading column is ever reintroduced, keep it flush left; never
+  centre it, or the two left edges come back.
+- **Page titles and section headings** (`.title-xl`, `.title-lg`) stop at
+  90% of the column, so display-size lines break a little earlier than the
+  body copy below them. They sit flush left.
+- **The logo's visible edge** sits on the column edge. The PNG has a
+  transparent margin (113px on a 2422px canvas), which `Header.astro`
+  cancels with a negative margin scaled to the drawn size.
 
 ---
 
@@ -211,7 +237,7 @@ and fill.
 
 | | Primary | Secondary | Tertiary |
 | --- | --- | --- | --- |
-| Font size | `--t-button` (16px) | `--t-button` (16px) | 16px |
+| Font size | `--t-button` (18px) | `--t-button` (18px) | `--t-button` (18px) |
 | Weight | 500 | 500 | 300 |
 | Letter spacing | `0.02em` | `0.02em` | `0` |
 | Line height | 1.2 | 1.2 | 1.2 |
@@ -224,8 +250,8 @@ and fill.
 | Background (black section) | `#FFFFFF` | — | — |
 | Text (black section) | `#000000` | — | — |
 
-At body size that makes a boxed button about 38–40px tall (8px above and
-below the label, 16px beside it), a typical medium button, with its width
+At body size that makes a boxed button about 42–44px tall (9px above and
+below the label, 18px beside it), a typical medium button, with its width
 following the label.
 
 ### Making a new button
@@ -245,16 +271,17 @@ following the label.
   both are in `em` so the shape holds if the label size ever changes.
 - **No minimum width.** The side padding keeps short labels from looking
   cramped; a fixed minimum inflates short labels into large empty blocks.
-- **Touch target about 40px tall, never below 24px** (WCAG 2.5.8, AA). The
-  shared padding gives about 40px. 44px is the stricter AAA level; it was
-  tried and made buttons look oversized, especially inside cards.
+- **Touch target about 42–44px tall, never below 24px** (WCAG 2.5.8, AA).
+  The shared padding gives that at the 18px body size. Don't add padding to
+  reach a fixed 44px or more: extra padding was tried at the old 16px body
+  size and made buttons look oversized, especially inside cards.
 - **Form fields beside a button match its height**: line height 1.2 and the
   same vertical padding. A field that inherits the body line height (1.8)
   comes out taller, and a flex row then stretches the button to match.
 - **Keyboard.** Keep the global `:focus-visible` outline; never remove it
   from a button. Anything a button reveals on hover must also work on focus
   and tap (§11).
-- **Contrast.** At 16px and weight 500 the label is normal-size text, not
+- **Contrast.** At 18px and weight 500 the label is normal-size text, not
   WCAG "large text". White on `#ED000C` is 4.56:1, just above the 4.5:1 AA
   minimum: do not lighten the red, and do not put white text on any lighter
   red.
@@ -493,7 +520,7 @@ what changed and why, so nobody reintroduces them.
 | 9 | Button shape | `border-radius: 999px` | `6.4px` |
 | 10 | Button fill | Ink background, red on hover | Red background, white text |
 | 11 | Button type | `--t-sm`, weight 600, `0.01em` | 1.5 scale, weight 800, `0.1em` |
-| 12 | Page width | `72rem` (1152px) | `1800px`, with a `75rem` (1200px) centred measure for prose |
+| 12 | Page width | `72rem` (1152px) | `1600px` single column, text flush left and full width (see §5) |
 | 13 | Gutter | `clamp(1.25rem, 5vw, 3rem)` | `3vw` / `6vw` mobile |
 | 14 | Uppercase eyebrow | Uppercase, `0.14em` tracked | Sentence case, red, no tracking |
 | 15 | Card meta | Uppercase, `0.08em`, grey | Sentence case, no grey |

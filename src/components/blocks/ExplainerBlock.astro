@@ -20,7 +20,7 @@ const { block } = Astro.props;
 const { term, summary, body, ...section } = block;
 ---
 
-<Section {...section} narrow>
+<Section {...section}>
   <details class="explainer">
     <summary class="explainer__summary">
       <span class="explainer__term">{term}</span>
@@ -38,7 +38,6 @@ const { term, summary, body, ...section } = block;
     border-radius: var(--radius);
     padding: var(--s-5);
     max-width: var(--measure);
-    margin-inline: auto;
   }
 
   .explainer__summary {

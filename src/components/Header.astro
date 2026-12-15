@@ -114,9 +114,17 @@ const { navigation, ui, siteName, logoAlt } = settings;
     flex: none;
   }
 
+  /*
+   * The logo PNG has a transparent margin of 113px on a 2422px canvas
+   * (4.67%). Pulling the image left by that share of its drawn width puts
+   * the visible edge of the circle on the page's left edge, in line with
+   * the page title and body text below it. Recompute if the file changes.
+   */
   .site-header__brand :global(img) {
-    width: 70px;
+    --logo-size: 70px;
+    width: var(--logo-size);
     height: auto;
+    margin-inline-start: calc(var(--logo-size) * -113 / 2422);
     transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -138,7 +146,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
 
   @media (min-width: 62rem) {
     .site-header__brand :global(img) {
-      width: 117px;
+      --logo-size: 117px;
     }
   }
 
