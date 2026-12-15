@@ -3,6 +3,7 @@ import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
 import ActionRow from '~/components/ActionRow.astro';
 import { inline } from '~/lib/inline';
+import { parseCountUp } from '~/lib/countup';
 import type { Block } from '~/lib/blocks';
 
 interface Props {
@@ -11,6 +12,19 @@ interface Props {
 
 const { block } = Astro.props;
 const { items, actions, placeholder, ...section } = block;
+
+/*
+ * A value with a number in it counts up from zero when its card comes into
+ * view (see the script below). It is rendered in three layers:
+ * - the real value as visually hidden text, for screen readers and search
+ *   engines, which should never meet a half-counted number;
+ * - an invisible copy that holds the final width, so the "+" and the label
+ *   do not shift as digits are added;
+ * - the visible number the script counts, laid over that copy.
+ * The visible number starts out as the final value, which is what shows
+ * without JavaScript or with reduced motion.
+ */
+const stats = items.map((item) => ({ ...item, count: parseCountUp(item.value) }));
 ---
 
 <Section {...section}>
@@ -18,9 +32,27 @@ const { items, actions, placeholder, ...section } = block;
   {
     items.length > 0 && (
       <dl class="stats">
-        {items.map((item) => (
+        {stats.map((item) => (
           <div class="stats__item">
-            <dt class="stats__value">{item.value}</dt>
+            {item.count ? (
+              <dt class="stats__value">
+                <span class="visually-hidden">{item.value}</span>
+                <span class="count" aria-hidden="true">
+                  <span class="count__sizer">{item.value}</span>
+                  <span
+                    class="count__live"
+                    data-count-to={item.count.to}
+                    data-count-sep={item.count.separator}
+                    data-count-before={item.count.before}
+                    data-count-after={item.count.after}
+                  >
+                    {item.value}
+                  </span>
+                </span>
+              </dt>
+            ) : (
+              <dt class="stats__value">{item.value}</dt>
+            )}
             <dd class="stats__label" set:html={inline(item.label)} />
           </div>
         ))}
@@ -29,6 +61,86 @@ const { items, actions, placeholder, ...section } = block;
   }
   <ActionRow actions={actions} />
 </Section>
+
+<script>
+  /*
+   * Counts each stat from zero to its value when its card is mostly in view,
+   * and resets it once the card has left the screen entirely, so it counts
+   * again every time the reader comes back to it.
+   *
+   * An IntersectionObserver, not a scroll listener: the browser reports when
+   * a card crosses the thresholds, and nothing runs while the reader scrolls.
+   * This is the one piece of motion on the site that is time-based rather
+   * than scroll-driven; see design-rules §10.
+   */
+  import { countAt, formatCount } from '~/lib/countup';
+
+  const DURATION = 1650;
+  const START_AT = 0.6;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  interface Counter {
+    el: HTMLElement;
+    to: number;
+    frame: number;
+    armed: boolean;
+  }
+
+  function show(counter: Counter, n: number) {
+    const { countBefore = '', countSep = '', countAfter = '' } = counter.el.dataset;
+    counter.el.textContent = countBefore + formatCount(n, countSep) + countAfter;
+  }
+
+  function run(counter: Counter) {
+    cancelAnimationFrame(counter.frame);
+    if (reduceMotion.matches) {
+      show(counter, counter.to);
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min((now - start) / DURATION, 1);
+      show(counter, countAt(t, counter.to));
+      if (t < 1) counter.frame = requestAnimationFrame(step);
+    };
+    counter.frame = requestAnimationFrame(step);
+  }
+
+  function reset(counter: Counter) {
+    cancelAnimationFrame(counter.frame);
+    counter.armed = true;
+    show(counter, reduceMotion.matches ? counter.to : 0);
+  }
+
+  const counters = new Map<Element, Counter>();
+  for (const el of document.querySelectorAll<HTMLElement>('.count__live[data-count-to]')) {
+    const card = el.closest('.stats__item');
+    if (card) counters.set(card, { el, to: Number(el.dataset.countTo), frame: 0, armed: true });
+  }
+
+  if (counters.size > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const counter = counters.get(entry.target);
+          if (!counter) continue;
+          if (!entry.isIntersecting) {
+            reset(counter);
+          } else if (entry.intersectionRatio >= START_AT && counter.armed) {
+            counter.armed = false;
+            run(counter);
+          }
+        }
+      },
+      { threshold: [0, START_AT] },
+    );
+    for (const [card, counter] of counters) {
+      reset(counter);
+      observer.observe(card);
+    }
+  }
+</script>
 
 <style>
   .stats {
@@ -48,6 +160,21 @@ const { items, actions, placeholder, ...section } = block;
     font-size: var(--t-h2);
     font-weight: 500;
     line-height: 1.1;
+    /* Every digit the same width, so the number does not jitter as it counts. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The sizer and the live number share one grid cell, one on top of the other. */
+  .count {
+    display: inline-grid;
+  }
+
+  .count > * {
+    grid-area: 1 / 1;
+  }
+
+  .count__sizer {
+    visibility: hidden;
   }
 
   .stats__label {

@@ -435,6 +435,27 @@ Rules:
 | White sections lift and fade in as they arrive | 24px, 0.25→1 |
 | Themed bands rise over the section above them | 32px |
 
+**The stat count-up** is an exception to the scroll-driven rule, asked for
+by the project owner in December 2026. The figures in a stats block (the home
+page's "Four years, one growing movement.") count from zero to their value
+over 1.65s when a card is 60% in view, and reset once it has left the screen,
+so they count again every time the reader returns. All figures land at the
+same moment: large ones ease out, small ones count more steadily, so that
+every figure is still changing until about 85% of the way through (a single
+ease made "5" stop halfway while "72'000" was still counting). It is
+time-based because a count tied to the scroll position, tried first as a
+CSS odometer, did not work; a timed count cannot be started from CSS alone.
+It is the one place the site's motion uses JavaScript: an
+`IntersectionObserver` in `StatsBlock.astro`, never a scroll listener. The
+final values are in the HTML, so without JavaScript, or under
+`prefers-reduced-motion`, the numbers simply show. Screen readers get the
+real value as visually hidden text; the counting number is `aria-hidden`. An
+invisible copy of the final value holds the width, so nothing beside the
+number shifts while it counts. Text around the number ("+", "million") and
+its thousands separator stay as typed; a value without a whole number in it
+does not count. Don't extend this to other numbers or text without asking the
+project owner.
+
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.
 
