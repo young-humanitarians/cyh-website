@@ -31,7 +31,7 @@ const stats = items.map((item) => ({ ...item, count: parseCountUp(item.value) })
   {items.length === 0 && placeholder && <Placeholder text={placeholder} />}
   {
     items.length > 0 && (
-      <dl class="stats">
+      <dl class="stats" style={`--stat-count: ${items.length}`}>
         {stats.map((item) => (
           <div class="stats__item">
             {item.count ? (
@@ -150,16 +150,37 @@ const stats = items.map((item) => ({ ...item, count: parseCountUp(item.value) })
     margin: 0;
   }
 
+  /*
+   * On wide screens every stat sits in one row, one equal column each, so a
+   * seventh figure (the Impact page has seven) never drops onto a row of its
+   * own. Below 75rem that many columns would be too narrow to read, so the
+   * cards wrap as many to a row as fit.
+   */
+  @media (min-width: 75rem) {
+    .stats {
+      grid-template-columns: repeat(var(--stat-count), minmax(0, 1fr));
+    }
+  }
+
   .stats__item {
     padding-block-start: var(--s-4);
     border-block-start: 2px solid var(--c-accent);
+    /* The value below sizes itself against its card's width. */
+    container-type: inline-size;
   }
 
+  /*
+   * A figure stays on one line. In a narrow column it shrinks to fit rather
+   * than wrap: at 22cqi a value up to about 4.5em wide fits its card, which
+   * covers "5 million" (about 4em) with room for a figure like "100'000+".
+   * Where the card is wide enough, the h2 size wins.
+   */
   .stats__value {
     font-family: var(--f-heading);
-    font-size: var(--t-h2);
+    font-size: min(var(--t-h2), 22cqi);
     font-weight: 500;
     line-height: 1.1;
+    white-space: nowrap;
     /* Every digit the same width, so the number does not jitter as it counts. */
     font-variant-numeric: tabular-nums;
   }
