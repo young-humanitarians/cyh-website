@@ -9,9 +9,14 @@ import type { Action } from '~/lib/blocks';
 interface Props {
   actions?: readonly Action[] | readonly { label: string; href: string }[];
   align?: 'start' | 'center';
+  /**
+   * Set by the template, not by content: true where the row closes a block
+   * instead of following running text, which allows a one-step larger label.
+   */
+  standalone?: boolean;
 }
 
-const { actions = [], align = 'start' } = Astro.props;
+const { actions = [], align = 'start', standalone = false } = Astro.props;
 
 const TIER_CLASS = {
   primary: '',
@@ -22,7 +27,11 @@ const TIER_CLASS = {
 
 {
   actions.length > 0 && (
-    <p class:list={['button-row', align === 'center' && 'button-row--center']}>
+    <p class:list={[
+        'button-row',
+        align === 'center' && 'button-row--center',
+        standalone && 'button-row--standalone',
+      ]}>
       {actions.map((action) => {
         const tier = ('tier' in action ? action.tier : 'primary') as keyof typeof TIER_CLASS;
         const external = isExternal(action.href);

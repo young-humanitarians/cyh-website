@@ -43,6 +43,14 @@
   --t-lg: clamp(1.3rem, 0.6vw + 1rem, 1.68rem);
   --t-base: 1rem;
   --t-sm: 0.9rem;
+  /*
+   * Button labels, sized against the text next to them: the same size as
+   * body text by default, and at most one step up (1.25, a major third) for
+   * a button row that stands on its own at the end of a block. See
+   * docs/design-rules.md §6, "Button size relative to text".
+   */
+  --t-button: var(--t-base);
+  --t-button-standalone: 1.25rem;
 
   --lh-heading: 1.4;
   --lh-body: 1.8;
@@ -478,8 +486,8 @@ hr {
   justify-content: center;
   gap: var(--s-2);
   font-family: var(--f-body);
-  font-size: var(--t-lg);
-  font-weight: 800;
+  font-size: var(--t-button);
+  font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.2;
   padding: 1em 0.6em;
@@ -503,12 +511,15 @@ hr {
   border-color: var(--c-btn-bg);
 }
 
-/* Secondary: outlined, no horizontal padding — reads as a marked text link. */
+/*
+ * Secondary: outlined. The live site has no horizontal padding here; the
+ * revamp adds the primary's 0.6em so a long label doesn't touch its border.
+ */
 .button--secondary {
-  font-size: clamp(1.06rem, 0.12vw + 1rem, 1.14rem);
+  font-size: var(--t-button);
   font-weight: 500;
   letter-spacing: 0.02em;
-  padding: 1.1em 0;
+  padding: 1.1em 0.6em;
   border-width: 1px;
   border-color: var(--c-fg);
   background: transparent;
@@ -544,6 +555,15 @@ hr {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-4);
+}
+
+/*
+ * A row that closes a block rather than following running text (after stats,
+ * cards, a collection or a logo list). Tertiary stays at body size: it is
+ * styled as a text link and should read as one.
+ */
+.button-row--standalone .button:not(.button--tertiary) {
+  font-size: var(--t-button-standalone);
 }
 
 /* ------------------------------------------------------------------ grid */

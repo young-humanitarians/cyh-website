@@ -208,11 +208,11 @@ Three tiers, all Poppins, all `6.4px` corner radius. **Not pills.**
 
 | | Primary | Secondary | Tertiary |
 | --- | --- | --- | --- |
-| Font size (`V`) | 1.5 (→ 20.8–26.8px) | 1.1 (→ 17–18.2px) | 1.0 (16px) |
-| Weight | **800** | 500 | 300 |
+| Font size | `--t-button` (16px); `--t-button-standalone` (20px) in a standalone row | same as primary | 16px always |
+| Weight | 500 | 500 | 300 |
 | Letter spacing | `0.1em` | `0.02em` | `0` |
 | Line height | 1.2 | 1.2 | 1.2 |
-| Padding | `1em 0.6em` | `1.1em 0em` | `1.3rem 1.3rem` |
+| Padding | `1em 0.6em` | `1.1em 0.6em` | `1.3rem 1.3rem` |
 | Border width | `2px` | `1px` | — |
 | Radius | `6.4px` | `6.4px` | `6.4px` |
 | Background (white section) | `#ED000C` | theme-dependent | theme-dependent |
@@ -223,20 +223,51 @@ Three tiers, all Poppins, all `6.4px` corner radius. **Not pills.**
 Two things to know before you "fix" these:
 
 - **Primary buttons are tall and narrow-sided** — `padding: 1em 0.6em` means
-  roughly 24px top/bottom against 14px left/right at typical sizes. This is the
+  16px top/bottom against about 10px left/right at body size. This is the
   live design, verified in the served CSS
   (`padding-top: var(--primary-button-padding-y)` / `padding-right:
   var(--primary-button-padding-x)`). Reproduce it; do not silently swap the axes.
-- **Secondary buttons have zero horizontal padding** (`0em`), so they read as an
-  underlined/outlined text link rather than a filled control.
+- **Secondary buttons have the primary's side padding** (`0.6em`). The live
+  site uses `0em`, so the outline sits directly on the text. Combined with
+  `min-width: 12rem`, short labels looked fine (centred in the minimum width)
+  but any label wider than 12rem, such as "See all press coverage", touched
+  its border. The revamp departs from the live site here on purpose; don't
+  set it back to `0em`.
 
 One addition this repo makes, not present in the Squarespace tokens: primary
 buttons carry `min-width: 12rem`. With only 0.6em of horizontal padding, a
 short label like "Donate" would otherwise render as a cramped sliver. The
 min-width only bites on short labels; longer ones are already wider than it.
 
-Primary button text at weight 800 and ~21px+ counts as large text, so
-white-on-red clears WCAG AA comfortably there.
+### Button size relative to text (a departure from the live site)
+
+The live site sets primary labels at `V` 1.5 (20.8–26.8px, weight 800) and
+secondary at `V` 1.1 (17–18.2px). Next to 16px body text that is 1.3× to
+1.68×, and below about 800px wide the size is pinned at its floor, so the
+buttons looked oversized on phones and did not shrink with the window. The
+revamp replaces that with one rule:
+
+- **A button label is the same size as the text next to it** — body size,
+  `--t-button` (16px).
+- **A button row that closes a block on its own** (after stats, cards, a
+  collection or a logo list, not after running text) may go **one step up**,
+  1.25× (a major third): `--t-button-standalone`, 20px. Templates opt in with
+  `<ActionRow standalone>`; content cannot set it.
+- **Never more than about 1.33×** the adjacent text. Beyond that a label
+  competes with h4 and the hierarchy blurs.
+- Tertiary buttons stay at body size everywhere: they read as links.
+
+Both sizes are tokens in `global.css`, so a different ratio is one change.
+Primary weight dropped from 800 to 500 at the same time; at 16px, 800 read as
+heavy enough to look like a different typeface beside the 300 body text.
+
+Open question: rows directly under a lead paragraph (page headers, CTA blocks,
+Summit pages) still use 16px, although the adjacent lead is 21–27px.
+
+**Contrast.** At 16px and weight 500 the label is normal-size text, so it no
+longer counts as WCAG "large text". White on `#ED000C` is 4.56:1, just above
+the 4.5:1 AA minimum. It passes, with almost no margin: do not lighten the
+red, and do not put white text on any lighter red.
 
 ---
 
@@ -456,7 +487,12 @@ what changed and why, so nobody reintroduces them.
 
 Verified against the built CSS: the only colours the site emits are `#000`,
 `#fff`, `#ed000c`, `#b10000` and `transparent`; the only font weights are 300,
-400, 500 and 800; there is no `text-transform` and no negative tracking.
+400 and 500; there is no `text-transform` and no negative tracking.
+
+Row 11 has since been revised on purpose: button labels are now sized
+against the adjacent text, at weight 500 (see §6, "Button size relative to
+text"). That is a chosen departure from the live site, not a regression;
+don't restore the 1.5 scale or weight 800 without reading §6 first.
 
 ### The one thing still open: the heading font
 
