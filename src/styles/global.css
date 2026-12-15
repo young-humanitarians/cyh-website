@@ -45,7 +45,7 @@
   --t-sm: 0.9rem;
   /*
    * Button labels are body size, wherever the button sits. See
-   * docs/design-rules.md §6, "Button size relative to text".
+   * docs/design-rules.md §6.
    */
   --t-button: var(--t-base);
 
@@ -473,9 +473,9 @@ hr {
 /* --------------------------------------------------------------- buttons */
 
 /*
- * Three tiers, matching the live site's tokens exactly. Note the primary
- * button's padding: 1em vertical against 0.6em horizontal. That is the live
- * design (verified in the served CSS) — do not swap the axes.
+ * Three tiers. Shape, size and tracking depart from the live site on
+ * purpose: wider than tall, body-size labels, body-like tracking, and no
+ * minimum width. See docs/design-rules.md §6 before changing them.
  */
 .button {
   display: inline-flex;
@@ -485,10 +485,9 @@ hr {
   font-family: var(--f-body);
   font-size: var(--t-button);
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
   line-height: 1.2;
-  padding: 1em 0.6em;
-  min-width: 12rem;
+  padding: 0.75em 1.25em;
   text-align: center;
   text-decoration: none;
   border: 2px solid var(--c-btn-bg);
@@ -509,14 +508,11 @@ hr {
 }
 
 /*
- * Secondary: outlined. The live site has no horizontal padding here; the
- * revamp adds the primary's 0.6em so a long label doesn't touch its border.
+ * Secondary: outlined. It shares the primary's size, weight, tracking and
+ * padding, so the two boxed tiers have one shape (the live site gave it no
+ * horizontal padding, which made long labels touch the border).
  */
 .button--secondary {
-  font-size: var(--t-button);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  padding: 1em 0.6em;
   border-width: 1px;
   border-color: var(--c-fg);
   background: transparent;

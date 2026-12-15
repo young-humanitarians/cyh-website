@@ -204,15 +204,19 @@ at all; they fill their section.
 
 ## 6. Buttons
 
-Three tiers, all Poppins, all `6.4px` corner radius. **Not pills.**
+Three tiers, all Poppins, all `6.4px` corner radius. **Not pills.** The
+values live on `.button`, `.button--secondary` and `.button--tertiary` in
+`global.css`; secondary inherits everything from `.button` except its border
+and fill.
 
 | | Primary | Secondary | Tertiary |
 | --- | --- | --- | --- |
 | Font size | `--t-button` (16px) | `--t-button` (16px) | 16px |
 | Weight | 500 | 500 | 300 |
-| Letter spacing | `0.1em` | `0.02em` | `0` |
+| Letter spacing | `0.02em` | `0.02em` | `0` |
 | Line height | 1.2 | 1.2 | 1.2 |
-| Padding | `1em 0.6em` | `1em 0.6em` (live site: `1.1em 0em`) | `1.3rem 1.3rem` |
+| Padding | `0.75em 1.25em` | `0.75em 1.25em` | `1.3rem 1.3rem` |
+| Minimum width | none | none | none |
 | Border width | `2px` | `1px` | — |
 | Radius | `6.4px` | `6.4px` | `6.4px` |
 | Background (white section) | `#ED000C` | theme-dependent | theme-dependent |
@@ -220,52 +224,61 @@ Three tiers, all Poppins, all `6.4px` corner radius. **Not pills.**
 | Background (black section) | `#FFFFFF` | — | — |
 | Text (black section) | `#000000` | — | — |
 
-Two things to know before you "fix" these:
+At body size that makes a boxed button about 45–47px tall (12px above and
+below the label, 20px beside it), with its width following the label.
 
-- **Primary buttons are tall and narrow-sided** — `padding: 1em 0.6em` means
-  16px top/bottom against about 10px left/right at body size. This is the
-  live design, verified in the served CSS
-  (`padding-top: var(--primary-button-padding-y)` / `padding-right:
-  var(--primary-button-padding-x)`). Reproduce it; do not silently swap the axes.
-- **Secondary buttons have the primary's side padding** (`0.6em`). The live
-  site uses `0em`, so the outline sits directly on the text. Combined with
-  `min-width: 12rem`, short labels looked fine (centred in the minimum width)
-  but any label wider than 12rem, such as "See all press coverage", touched
-  its border. The revamp departs from the live site here on purpose; don't
-  set it back to `0em`.
+### Making a new button
 
-One addition this repo makes, not present in the Squarespace tokens: primary
-buttons carry `min-width: 12rem`. With only 0.6em of horizontal padding, a
-short label like "Donate" would otherwise render as a cramped sliver. The
-min-width only bites on short labels; longer ones are already wider than it.
+- **Use the existing classes.** A call to action is `<a class="button">`,
+  plus `button--secondary` or `button--tertiary` for the lower tiers; in a
+  block, render it through `ActionRow` so content picks the tier. A real
+  `<button>` element takes the same classes. Don't restyle size, weight,
+  tracking or padding per component; if a button looks wrong somewhere, fix
+  the shared rule or raise it as a design question.
+- **One tier per job.** Primary for the action the section exists for,
+  secondary for "see more" style actions, tertiary for quiet links that
+  happen to sit in a button row. Size never signals importance: the tiers
+  do that through fill, outline and weight.
+- **Label at body size**, the same as the text around it (see below).
+- **Wider than tall.** Side padding is larger than the vertical padding, and
+  both are in `em` so the shape holds if the label size ever changes.
+- **No minimum width.** The side padding keeps short labels from looking
+  cramped; a fixed minimum inflates short labels into large empty blocks.
+- **Touch target at least 44px tall.** The shared padding already gives
+  this; keep it if you ever change the padding or line height.
+- **Keyboard.** Keep the global `:focus-visible` outline; never remove it
+  from a button. Anything a button reveals on hover must also work on focus
+  and tap (§11).
+- **Contrast.** At 16px and weight 500 the label is normal-size text, not
+  WCAG "large text". White on `#ED000C` is 4.56:1, just above the 4.5:1 AA
+  minimum: do not lighten the red, and do not put white text on any lighter
+  red.
 
-### Button size relative to text (a departure from the live site)
+### How this departs from the live site, and why
 
-The live site sets primary labels at `V` 1.5 (20.8–26.8px, weight 800) and
-secondary at `V` 1.1 (17–18.2px). Next to 16px body text that is 1.3× to
-1.68×, and below about 800px wide the size is pinned at its floor, so the
-buttons looked oversized on phones and did not shrink with the window. The
-revamp replaces that with one rule:
+The live site's buttons were tried first and changed on purpose. Don't
+restore any of these:
 
-- **Every button label is body size**, `--t-button` (16px), wherever the
-  button sits.
-- A one-step-larger label for buttons that close a block on their own (after
-  stats, cards, a collection or a logo list) was tried at 20px and at 18px
-  and rejected: a "see all" button ended up larger than its siblings next to
-  text, and the step read as inconsistency rather than emphasis. If a larger
-  size is ever reconsidered, stay within one step of a modular scale (1.2 to
-  1.25×) and never past about 1.33× the adjacent text, where a label starts
-  to compete with h4.
+| Property | Live site | Now | Why |
+| --- | --- | --- | --- |
+| Label size | Primary `V` 1.5 (20.8–26.8px); secondary `V` 1.1 (17–18.2px) | 16px | 1.3–1.68× the body text, pinned at its floor below ~800px, so buttons looked oversized on phones and did not shrink with the window |
+| Primary weight | 800 | 500 | At 16px, 800 looked like a different typeface beside the 300 body text |
+| Primary tracking | `0.1em` | `0.02em` | Tuned for the heavy 800 weight; at 500 it spread the label out and made it look loud |
+| Padding | Primary `1em 0.6em`; secondary `1.1em 0em` | `0.75em 1.25em` for both | Taller than wide read as cartoonish; secondary labels with no side padding touched their border |
+| Minimum width | `12rem` (added by this repo, not on the live site) | none | Turned "Register here" into a 192px red block, about 30px of empty fill each side |
 
-Primary weight dropped from 800 to 500 at the same time; at 16px, 800 read as
-heavy enough to look like a different typeface beside the 300 body text.
-Secondary buttons share the primary's padding, `1em 0.6em`, so the two boxed
-tiers have one shape.
+**Rejected: a larger label for standalone buttons.** A one-step-larger label
+for buttons that close a block on their own (after stats, cards, a
+collection or a logo list) was tried at 20px and at 18px. A "see all" button
+ended up larger than its siblings next to text, and the step read as
+inconsistency rather than emphasis. If a larger size is ever reconsidered,
+stay within one step of a modular scale (1.2 to 1.25×) and never past about
+1.33× the adjacent text, where a label starts to compete with h4.
 
-**Contrast.** At 16px and weight 500 the label is normal-size text, so it no
-longer counts as WCAG "large text". White on `#ED000C` is 4.56:1, just above
-the 4.5:1 AA minimum. It passes, with almost no margin: do not lighten the
-red, and do not put white text on any lighter red.
+**Known effect: a filled button looks larger than an outlined one** of the
+same size. If primary buttons still read as heavier than secondary ones,
+the remedy is slightly less padding on the primary, not a different label
+size.
 
 ---
 
@@ -487,10 +500,11 @@ Verified against the built CSS: the only colours the site emits are `#000`,
 `#fff`, `#ed000c`, `#b10000` and `transparent`; the only font weights are 300,
 400 and 500; there is no `text-transform` and no negative tracking.
 
-Row 11 has since been revised on purpose: button labels are now sized
-against the adjacent text, at weight 500 (see §6, "Button size relative to
-text"). That is a chosen departure from the live site, not a regression;
-don't restore the 1.5 scale or weight 800 without reading §6 first.
+Row 11 has since been revised on purpose: button labels are body size at
+weight 500, with `0.02em` tracking and `0.75em 1.25em` padding (see §6, "How
+this departs from the live site, and why"). That is a chosen departure, not a
+regression; don't restore the 1.5 scale, weight 800 or the tall padding
+without reading §6 first.
 
 ### The one thing still open: the heading font
 
