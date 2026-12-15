@@ -109,9 +109,14 @@ const year = new Date().getFullYear();
     margin-block-start: var(--s-2);
   }
 
+  /*
+   * 20rem keeps the email field to about 200px, enough for a typical address;
+   * at 28rem it ran to ~320px. The field's flex-basis must stay small enough
+   * for field + gap + button to fit, or the button wraps onto its own line.
+   */
   .newsletter-form {
     margin-block-start: var(--s-5);
-    max-width: 28rem;
+    max-width: 20rem;
   }
 
   .newsletter-form__label {
@@ -127,10 +132,16 @@ const year = new Date().getFullYear();
   }
 
   .newsletter-form__input {
-    flex: 1 1 14rem;
+    flex: 1 1 10rem;
     min-width: 0;
-    padding: 0.8em 1em;
+    /*
+     * Sized like a button (line height 1.2, 0.5em vertical padding). With
+     * the inherited body line height of 1.8 the field was ~57px tall, and the
+     * flex row stretched the Subscribe button to match.
+     */
+    padding: 0.5em 0.75em;
     font: inherit;
+    line-height: 1.2;
     color: var(--c-black);
     background: var(--c-white);
     border: 1px solid var(--c-white);

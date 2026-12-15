@@ -215,7 +215,7 @@ and fill.
 | Weight | 500 | 500 | 300 |
 | Letter spacing | `0.02em` | `0.02em` | `0` |
 | Line height | 1.2 | 1.2 | 1.2 |
-| Padding | `0.75em 1.25em` | `0.75em 1.25em` | `1.3rem 1.3rem` |
+| Padding | `0.5em 1em` | `0.5em 1em` | `1.3rem 1.3rem` |
 | Minimum width | none | none | none |
 | Border width | `2px` | `1px` | — |
 | Radius | `6.4px` | `6.4px` | `6.4px` |
@@ -224,8 +224,9 @@ and fill.
 | Background (black section) | `#FFFFFF` | — | — |
 | Text (black section) | `#000000` | — | — |
 
-At body size that makes a boxed button about 45–47px tall (12px above and
-below the label, 20px beside it), with its width following the label.
+At body size that makes a boxed button about 38–40px tall (8px above and
+below the label, 16px beside it), a typical medium button, with its width
+following the label.
 
 ### Making a new button
 
@@ -244,8 +245,12 @@ below the label, 20px beside it), with its width following the label.
   both are in `em` so the shape holds if the label size ever changes.
 - **No minimum width.** The side padding keeps short labels from looking
   cramped; a fixed minimum inflates short labels into large empty blocks.
-- **Touch target at least 44px tall.** The shared padding already gives
-  this; keep it if you ever change the padding or line height.
+- **Touch target about 40px tall, never below 24px** (WCAG 2.5.8, AA). The
+  shared padding gives about 40px. 44px is the stricter AAA level; it was
+  tried and made buttons look oversized, especially inside cards.
+- **Form fields beside a button match its height**: line height 1.2 and the
+  same vertical padding. A field that inherits the body line height (1.8)
+  comes out taller, and a flex row then stretches the button to match.
 - **Keyboard.** Keep the global `:focus-visible` outline; never remove it
   from a button. Anything a button reveals on hover must also work on focus
   and tap (§11).
@@ -264,7 +269,7 @@ restore any of these:
 | Label size | Primary `V` 1.5 (20.8–26.8px); secondary `V` 1.1 (17–18.2px) | 16px | 1.3–1.68× the body text, pinned at its floor below ~800px, so buttons looked oversized on phones and did not shrink with the window |
 | Primary weight | 800 | 500 | At 16px, 800 looked like a different typeface beside the 300 body text |
 | Primary tracking | `0.1em` | `0.02em` | Tuned for the heavy 800 weight; at 500 it spread the label out and made it look loud |
-| Padding | Primary `1em 0.6em`; secondary `1.1em 0em` | `0.75em 1.25em` for both | Taller than wide read as cartoonish; secondary labels with no side padding touched their border |
+| Padding | Primary `1em 0.6em`; secondary `1.1em 0em` | `0.5em 1em` for both | Taller than wide read as cartoonish; secondary labels with no side padding touched their border. `0.75em 1.25em` (~47px tall) was tried next and still looked oversized |
 | Minimum width | `12rem` (added by this repo, not on the live site) | none | Turned "Register here" into a 192px red block, about 30px of empty fill each side |
 
 **Rejected: a larger label for standalone buttons.** A one-step-larger label
@@ -501,7 +506,7 @@ Verified against the built CSS: the only colours the site emits are `#000`,
 400 and 500; there is no `text-transform` and no negative tracking.
 
 Row 11 has since been revised on purpose: button labels are body size at
-weight 500, with `0.02em` tracking and `0.75em 1.25em` padding (see §6, "How
+weight 500, with `0.02em` tracking and `0.5em 1em` padding (see §6, "How
 this departs from the live site, and why"). That is a chosen departure, not a
 regression; don't restore the 1.5 scale, weight 800 or the tall padding
 without reading §6 first.
