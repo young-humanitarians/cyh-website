@@ -334,7 +334,7 @@ hr {
 /* A button reset — inside a sentence this has to read as a word, not a control. */
 .term__word {
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   color: inherit;
   padding: 0;
   border: 0;
