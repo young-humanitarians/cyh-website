@@ -110,6 +110,20 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   integrations: [mdx(), ...keystaticIntegrations],
+  /*
+   * Poll for file changes in dev. In the Codespaces dev container, edits to a
+   * component's <style> block were not reliably reaching the browser: the
+   * page picked up new markup while the component's style module kept
+   * serving the CSS from when the server started, so new layout rules
+   * silently never applied. Polling is the usual remedy for file watching in
+   * containers; at 300ms its cost is negligible. Dev only: it does not affect
+   * the build.
+   */
+  vite: {
+    server: {
+      watch: { usePolling: true, interval: 300 },
+    },
+  },
   fonts: [
     {
       // Body face, matching the live site. Weight 300 is the default body
