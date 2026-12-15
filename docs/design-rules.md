@@ -208,11 +208,11 @@ Three tiers, all Poppins, all `6.4px` corner radius. **Not pills.**
 
 | | Primary | Secondary | Tertiary |
 | --- | --- | --- | --- |
-| Font size | `--t-button` (16px); `--t-button-standalone` (20px) in a standalone row | same as primary | 16px always |
+| Font size | `--t-button` (16px) | `--t-button` (16px) | 16px |
 | Weight | 500 | 500 | 300 |
 | Letter spacing | `0.1em` | `0.02em` | `0` |
 | Line height | 1.2 | 1.2 | 1.2 |
-| Padding | `1em 0.6em` | `1.1em 0.6em` | `1.3rem 1.3rem` |
+| Padding | `1em 0.6em` | `1em 0.6em` (live site: `1.1em 0em`) | `1.3rem 1.3rem` |
 | Border width | `2px` | `1px` | — |
 | Radius | `6.4px` | `6.4px` | `6.4px` |
 | Background (white section) | `#ED000C` | theme-dependent | theme-dependent |
@@ -247,22 +247,20 @@ secondary at `V` 1.1 (17–18.2px). Next to 16px body text that is 1.3× to
 buttons looked oversized on phones and did not shrink with the window. The
 revamp replaces that with one rule:
 
-- **A button label is the same size as the text next to it** — body size,
-  `--t-button` (16px).
-- **A button row that closes a block on its own** (after stats, cards, a
-  collection or a logo list, not after running text) may go **one step up**,
-  1.25× (a major third): `--t-button-standalone`, 20px. Templates opt in with
-  `<ActionRow standalone>`; content cannot set it.
-- **Never more than about 1.33×** the adjacent text. Beyond that a label
-  competes with h4 and the hierarchy blurs.
-- Tertiary buttons stay at body size everywhere: they read as links.
+- **Every button label is body size**, `--t-button` (16px), wherever the
+  button sits.
+- A one-step-larger label for buttons that close a block on their own (after
+  stats, cards, a collection or a logo list) was tried at 20px and at 18px
+  and rejected: a "see all" button ended up larger than its siblings next to
+  text, and the step read as inconsistency rather than emphasis. If a larger
+  size is ever reconsidered, stay within one step of a modular scale (1.2 to
+  1.25×) and never past about 1.33× the adjacent text, where a label starts
+  to compete with h4.
 
-Both sizes are tokens in `global.css`, so a different ratio is one change.
 Primary weight dropped from 800 to 500 at the same time; at 16px, 800 read as
 heavy enough to look like a different typeface beside the 300 body text.
-
-Open question: rows directly under a lead paragraph (page headers, CTA blocks,
-Summit pages) still use 16px, although the adjacent lead is 21–27px.
+Secondary buttons share the primary's padding, `1em 0.6em`, so the two boxed
+tiers have one shape.
 
 **Contrast.** At 16px and weight 500 the label is normal-size text, so it no
 longer counts as WCAG "large text". White on `#ED000C` is 4.56:1, just above
