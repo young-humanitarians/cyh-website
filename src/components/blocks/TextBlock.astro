@@ -45,6 +45,17 @@ const { variant, body, items, actions, ...section } = block;
   }
 
   /*
+   * One blank line of body text (one line height, at body size) between the
+   * copy and its buttons. The rule above never reached the button row: it is
+   * rendered by ActionRow, so it does not carry this component's scope
+   * attribute, and the buttons sat directly under the last line of text.
+   * 1em here is the body size: the row is a <p> that inherits it.
+   */
+  .text > :global(.button-row) {
+    margin-block-start: calc(var(--lh-body) * 1em);
+  }
+
+  /*
    * A single sentence carrying its own weight — the draft's bold one-liners.
    * No cap of its own: at 24ch this wrapped onto four lines of display type
    * and ate the height of a small section. It takes the same reading column

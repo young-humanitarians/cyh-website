@@ -256,16 +256,19 @@ hr {
 /*
  * The page header is a white surface with a bottom padding of its own, so the
  * first white section under it doubles up the same way. The lead line and the
- * first section belong together, so the pair is held to half an --s-9 — a
- * full one left the lead stranded above a wide band of nothing. The header
- * carries the whole gap and the section none of it.
+ * first section belong together, so the pair is held to --s-6 (32px). A full
+ * --s-9 left the lead stranded above a wide band of nothing, and even half of
+ * one (~59px) made the gap under the hero buttons more than twice the 24px
+ * gap above them. --s-6 plus the half-leading above the first line of copy
+ * reads about even with the lead-to-buttons gap. The header carries the
+ * whole gap and the section none of it.
  *
  * Not where a ticker strip closes the header: the strip cancels the header's
  * bottom padding with a negative margin of --s-8, which only works while the
  * padding stays at --s-8.
  */
 .page-header:not([data-theme], :has(> .ticker)):has(+ .section:not([data-theme])) {
-  padding-block-end: calc(var(--s-9) / 2);
+  padding-block-end: var(--s-6);
 }
 
 .page-header:not([data-theme], :has(> .ticker)) + .section:not([data-theme]) {
