@@ -85,9 +85,12 @@ const { navigation, ui, siteName, logoAlt } = settings;
 
 <style>
   /*
-   * Logo left, navigation right; full width; not sticky, not transparent.
-   * Logo 117px on desktop and at most 70px on mobile, matching the live site
-   * (docs/design-rules.md §7).
+   * Logo left, navigation right; full width; not transparent. Logo 117px on
+   * desktop and at most 70px on mobile, matching the live site
+   * (docs/design-rules.md §7). Where scroll-driven animations run, the header
+   * floats and shrinks as the page scrolls; that lives with the other scroll
+   * effects in global.css, and needs --logo-size to stay the one value the
+   * logo's width and margin are drawn from.
    */
   .site-header {
     background: var(--c-white);

@@ -324,10 +324,34 @@ size.
 | Vertical padding | `2vw` desktop, `6vw` mobile |
 | Background | White (`--solidHeaderBackgroundColor: #FFFFFF`) |
 | Nav link colour | Black; red (`#ED000C`) for hover/active |
-| Fixed / sticky | **No** (`tweak-fixed-header: false`) |
+| Fixed / sticky | Live site: **no** (`tweak-fixed-header: false`). This repo: **yes**, floating and shrinking (see below) |
 | Transparent | **No** (`tweak-transparent-header: false`) |
 
-The header scrolls away with the page. Do not make it sticky.
+**The header floats: a deliberate departure from the live site**, asked for
+by the project owner in December 2026. On the live site it scrolls away with
+the page. Here it is sticky, and over the first 200px of scroll it shrinks
+from its resting size (logo 117px desktop / 70px mobile, padding `2vw` /
+`6vw`) to a compact bar (logo 60px, padding `0.625rem`, about 81px tall;
+48px and `--s-2` at about 65px was too narrow), while
+a 1px black hairline fades in along its bottom edge. At the top of any page
+it looks exactly as the table above says.
+
+- It is built as a scroll-driven animation (`animation-timeline:
+  scroll(root)`) in the scroll motion section of `global.css`, behind both
+  guards from §10. Where those don't apply (Firefox, reduced motion), the
+  header is **not** sticky and scrolls away as before. Don't make it sticky
+  outside the guards: pinned at full size it covers about 175px of every
+  screen.
+- `overflow-anchor: none` is set on `html` with it. The shrinking header
+  pulls the page up as it scrolls; scroll anchoring would then move the
+  scroll position, which resizes the header again, and the page judders.
+- `scroll-padding-block-start: 6rem` keeps jump links (`#numbers` and the
+  like) from landing under the bar.
+- An open small-screen menu scrolls inside the header, so its last items
+  stay reachable.
+- The logo's size is the registered custom property `--logo-size`, which is
+  what the animation changes; the logo's width and its edge-alignment margin
+  (§5) both derive from it.
 
 Navigation structure (mirrors `src/content/settings/site.yaml`):
 
@@ -434,6 +458,7 @@ Rules:
 | Gallery photographs pan within their frames, alternate ones twice as far | 16px / 32px |
 | White sections lift and fade in as they arrive | 24px, 0.25→1 |
 | Themed bands rise over the section above them | 32px |
+| Header shrinks to a compact floating bar over the first 200px of scroll (§7) | ~110px of height |
 
 **The stat count-up** is an exception to the scroll-driven rule, asked for
 by the project owner in December 2026. The figures in a stats block (the home

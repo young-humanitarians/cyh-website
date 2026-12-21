@@ -647,8 +647,104 @@ hr {
  * so every effect here would silently stop working in the built site while
  * continuing to work in dev. Leave them as longhands.
  */
+
+/*
+ * Registered so the floating header below can animate the logo size: an
+ * unregistered custom property cannot be interpolated and would jump.
+ */
+@property --logo-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 70px;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /*
+     * -- the header floats, shrinking as the page scrolls under it --
+     *
+     * A deliberate departure from the live site, whose header scrolls away
+     * (design-rules §7). At the top of a page the header is exactly its
+     * resting size; over the first 200px of scroll the logo and padding
+     * shrink to a compact bar, and a black hairline appears along its bottom
+     * edge so it reads as floating over the content. Pinned at full size it
+     * would cover about 175px of every screen.
+     *
+     * Only here, behind both guards: where the shrink cannot run, the header
+     * is not sticky at all and scrolls away as before, rather than pinning a
+     * full-size bar over the page.
+     */
+    html {
+      /* Jump links (#numbers and the like) stop below the floating bar. */
+      scroll-padding-block-start: 6rem;
+      /*
+       * The shrinking header pulls the page up as it scrolls. Scroll
+       * anchoring would compensate by changing the scroll position, which
+       * moves the animation, which resizes the header again: a feedback
+       * loop that makes the page judder near the top.
+       */
+      overflow-anchor: none;
+    }
+
+    .site-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 50;
+      border-block-end: 1px solid transparent;
+      animation-name: header-float;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 200px;
+    }
+
+    .site-header__inner {
+      animation-name: header-float-inner;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 200px;
+    }
+
+    .site-header__brand img {
+      animation-name: header-float-logo;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 200px;
+    }
+
+    @keyframes header-float {
+      to {
+        border-block-end-color: var(--c-black);
+      }
+    }
+
+    @keyframes header-float-inner {
+      to {
+        padding-block: 0.625rem;
+      }
+    }
+
+    @keyframes header-float-logo {
+      to {
+        --logo-size: 60px;
+      }
+    }
+
+    /*
+     * An open small-screen menu would otherwise run off the bottom of the
+     * screen with no way to reach its last items, since the bar no longer
+     * scrolls away. It scrolls inside the header instead.
+     */
+    @media (max-width: 61.99rem) {
+      .site-nav[data-open] {
+        max-height: calc(100dvh - 6rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+
     /* -- the hero banner lags behind the page, so it reads as further back -- */
 
     /*
