@@ -95,9 +95,30 @@ const block = ({ image }: SchemaContext) =>
       value: z.object({
         ...blockBase,
         variant: z.enum(['default', 'statement', 'lead', 'columns']).default('default'),
+        /**
+         * A short opening line above the body, set bolder and a little
+         * larger ("A movement of Zuversicht."). Takes inline markup, so a
+         * glossary term in it keeps its pop-up.
+         */
+        opening: optionalText,
         body: paragraphs,
         items: z.array(z.string()).default([]),
         actions: z.array(action).default([]),
+        /**
+         * A YouTube video beside the text: right of it on wide screens,
+         * below it on narrow ones. Only shown when `embedUrl` is set. The
+         * thumbnail is stored locally and YouTube's player loads only when
+         * the reader presses play (see VideoEmbed.astro).
+         */
+        video: z
+          .object({
+            /** Privacy-mode embed URL: https://www.youtube-nocookie.com/embed/<id> */
+            embedUrl: optionalText,
+            title: optionalText,
+            credit: optionalText,
+            thumbnail: image().nullish(),
+          })
+          .optional(),
       }),
     }),
 

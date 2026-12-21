@@ -133,12 +133,43 @@ const sectionsField = fields.array(
           ],
           defaultValue: 'default',
         }),
+        opening: fields.text({
+          label: 'Opening line',
+          description:
+            'Optional. A short line above the text, set bolder and a little larger, e.g. “A movement of Zuversicht.”',
+        }),
         body: paragraphArray(),
         items: fields.array(fields.text({ label: 'Item', multiline: true }), {
           label: 'Bullet list',
           itemLabel: (props) => props.value?.slice(0, 60) || 'Item',
         }),
         actions: actionArray(),
+        video: fields.object(
+          {
+            embedUrl: fields.text({
+              label: 'YouTube embed address',
+              description:
+                'Leave empty for no video. Use the privacy-mode address: https://www.youtube-nocookie.com/embed/ followed by the video ID.',
+            }),
+            title: fields.text({ label: 'Caption: title' }),
+            credit: fields.text({
+              label: 'Caption: credit',
+              description: 'e.g. “Kay von Mérey · TEDxSchaan”.',
+            }),
+            thumbnail: fields.image({
+              label: 'Thumbnail',
+              description:
+                'Shown with a play button until the reader presses play. 16:9, at least 1280 × 720.',
+              directory: 'src/assets/pages',
+              publicPath: '../../assets/pages/',
+            }),
+          },
+          {
+            label: 'Video beside the text',
+            description:
+              'Shown to the right of the text on wide screens and below it on phones. YouTube only loads when the reader presses play.',
+          },
+        ),
       }),
 
       explainer: fields.object({

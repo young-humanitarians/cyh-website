@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * A YouTube video that costs nothing until the reader asks for it: a locally
+ * stored thumbnail with a play button, swapped for YouTube's player on click.
+ *
+ * Until then no request goes to YouTube at all, which keeps the page fast and
+ * sets no third-party cookies before the reader has chosen to watch. The
+ * player uses the privacy-mode domain (youtube-nocookie.com).
+ *
+ * The play control is a link to the video on YouTube, so it is keyboard
+ * reachable and still works without JavaScript; the script below turns the
+ * click into an in-page player instead. The click is the reader's own, so
+ * starting playback then (`autoplay=1`) is not autoplay on page load.
+ */
+interface Props {
+  /** https://www.youtube-nocookie.com/embed/<id> */
+  embedUrl: string;
+  title?: string | undefined;
+  credit?: string | undefined;
+  thumbnail?: ImageMetadata | null | undefined;
+}
+
+const { embedUrl, title, credit, thumbnail } = Astro.props;
+const { ui } = await getSiteSettings();
+
+const id = embedUrl.split(/[/?#]/).filter(Boolean).at(-1) ?? '';
+const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+const playerUrl = `${embedUrl}${embedUrl.includes('?') ? '&' : '?'}autoplay=1&playsinline=1`;
+const label = title ? `${ui.playVideo}: ${title}` : ui.playVideo;
+---
+
+<figure class="video-embed">
+  <div class="video-embed__frame">
+    <a
+      class="video-embed__play"
+      href={watchUrl}
+      aria-label={label}
+      data-video-embed={playerUrl}
+      data-video-title={title ?? ''}
+    >
+      {
+        thumbnail && (
+          <Image
+            class="video-embed__thumbnail"
+            src={thumbnail}
+            alt=""
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 62rem) 45vw, 100vw"
+            loading="lazy"
+          />
+        )
+      }
+      <span class="video-embed__icon" aria-hidden="true"></span>
+    </a>
+  </div>
+  {
+    (title || credit) && (
+      <figcaption class="video-embed__caption">
+        {title && <span class="video-embed__title">{title}</span>}
+        {credit && <span class="video-embed__credit">{credit}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .video-embed {
+    margin: 0;
+  }
+
+  /* The video's own 16:9, before and after the player loads. */
+  .video-embed__frame {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--c-black);
+  }
+
+  .video-embed__play {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Rounded corners would clip the focus ring; draw it inside instead. */
+  .video-embed__play:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .video-embed__thumbnail {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /*
+   * The play button: red, with a white triangle, large enough to be the
+   * obvious thing to press. Dark red on hover and focus, the site's own
+   * hover pair.
+   */
+  .video-embed__icon {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 4.5rem;
+    height: 3.25rem;
+    border-radius: var(--radius);
+    background: var(--c-red);
+    transition: background-color 100ms ease;
+  }
+
+  .video-embed__icon::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 54%;
+    translate: -50% -50%;
+    border-block: 0.6875rem solid transparent;
+    border-inline-start: 1.125rem solid var(--c-white);
+  }
+
+  .video-embed__play:hover .video-embed__icon,
+  .video-embed__play:focus-visible .video-embed__icon {
+    background: var(--c-red-dark);
+  }
+
+  .video-embed__frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-embed__caption {
+    display: grid;
+    gap: var(--s-1);
+    margin-block-start: var(--s-3);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .video-embed__title {
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  /*
+   * Swaps the thumbnail for YouTube's player when the reader presses play,
+   * and moves focus into it so keyboard users land on the player's controls.
+   * Delegated from the document, so any number of embeds share one listener.
+   */
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[data-video-embed]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+
+    const iframe = document.createElement('iframe');
+    iframe.src = link.dataset.videoEmbed ?? '';
+    iframe.title = link.dataset.videoTitle || link.getAttribute('aria-label') || '';
+    iframe.allow =
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    // YouTube refuses to play embeds that send no referrer.
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+    link.replaceWith(iframe);
+    iframe.focus();
+  });
+</script>

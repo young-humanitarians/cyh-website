@@ -1,6 +1,7 @@
 ---
 import Section from '~/components/Section.astro';
 import ActionRow from '~/components/ActionRow.astro';
+import VideoEmbed from '~/components/VideoEmbed.astro';
 import { inline } from '~/lib/inline';
 import type { Block } from '~/lib/blocks';
 
@@ -9,11 +10,21 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { variant, body, items, actions, ...section } = block;
+const { variant, opening, body, items, actions, video, ...section } = block;
+
+/*
+ * The opening line is the section's heading when it has no other, so screen
+ * reader users can find the section by it; under a real heading it is a
+ * plain paragraph, so there are never two headings at the same level.
+ */
+const OpeningTag = section.heading ? 'p' : 'h2';
+const embedUrl = video?.embedUrl;
 ---
 
 <Section {...section}>
+  <div class:list={[embedUrl && 'text-media']}>
   <div class:list={['text', `text--${variant}`]}>
+    {opening && <OpeningTag class="text__opening" set:html={inline(opening)} />}
     {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
     {
       items.length > 0 && (
@@ -25,6 +36,17 @@ const { variant, body, items, actions, ...section } = block;
       )
     }
     <ActionRow actions={actions} />
+  </div>
+  {
+    embedUrl && (
+      <VideoEmbed
+        embedUrl={embedUrl}
+        title={video?.title}
+        credit={video?.credit}
+        thumbnail={video?.thumbnail}
+      />
+    )
+  }
   </div>
 </Section>
 
@@ -38,6 +60,40 @@ const { variant, body, items, actions, ...section } = block;
    */
   .text {
     max-width: var(--measure);
+    /* The size of this block's running text; the opening line builds on it. */
+    --text-size: var(--t-body);
+  }
+
+  /*
+   * Text and a video side by side on wide screens, text first; stacked, video
+   * below, on narrow ones. Two equal columns: at 21px lead size a half-width
+   * column is a comfortable line length anyway.
+   */
+  .text-media {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  @media (min-width: 62rem) {
+    .text-media {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: start;
+    }
+  }
+
+  /*
+   * "A movement of Zuversicht.": bolder than the text under it and 2pt
+   * larger, at the project owner's request. Body face, not the heading face,
+   * even when it is the section's h2, so it reads as the first line of the
+   * text rather than as a title.
+   */
+  .text__opening {
+    margin: 0;
+    font-family: var(--f-body);
+    font-size: calc(var(--text-size) + 4pt);
+    font-weight: 500;
+    line-height: var(--lh-body);
   }
 
   .text > * + * {
@@ -76,8 +132,12 @@ const { variant, body, items, actions, ...section } = block;
    * large for several paragraphs of running text. Flat rather than fluid;
    * it is already --t-lg's phone size, so phones are unchanged.
    */
-  .text--lead p {
-    font-size: 1.3125rem;
+  .text--lead {
+    --text-size: 1.3125rem;
+  }
+
+  .text--lead p:not(.text__opening) {
+    font-size: var(--text-size);
   }
 
   /* Two columns of running copy on wide screens, one on narrow. */
