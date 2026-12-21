@@ -118,6 +118,11 @@ section needs a different background to set it apart, it is `light`
 - **the page header (hero), where a page indicates it**, as the home page
   does.
 
+"Page header" here means the top section of a page's content: its title,
+lead and buttons (`PageHeader.astro`). It is not the **site header**, the
+floating bar with the logo and menu (`Header.astro`, §7). The site header is
+always white, on every page, including over a black page header.
+
 No content section in the body of a page is black. This replaces the live
 site's rhythm of one black emphasis band per page, and the earlier rule here
 that allowed one black band per page. The `light` theme sets text, headings
