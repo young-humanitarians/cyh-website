@@ -37,9 +37,11 @@ non-technical volunteers through Keystatic.
   before writing or changing any CSS, component styling or page layout. It is
   derived from the live site at https://circleofyounghumanitarians.ch/, which
   is the source of truth for the visual design.
-- The palette is exactly four colours: `#000000`, `#FFFFFF`, `#ED000C`,
-  `#B10000`. No greys, no tinted surfaces, no uppercase text, no negative
-  letter-spacing.
+- The palette is four colours, `#000000`, `#FFFFFF`, `#ED000C`, `#B10000`,
+  plus `#F7F7F7` used only as a section background. Black backgrounds are
+  for the footer and, where a page asks for it, the page header; any other
+  section that needs a different background is `#F7F7F7` (§3 of the rule
+  book). No other greys, no uppercase text, no negative letter-spacing.
 - **Subtle scroll animations are welcome and encouraged** — this is a
   deliberate departure from the static live site. Follow the motion rules in
   section 10 of `docs/design-rules.md`: CSS scroll-driven animations only

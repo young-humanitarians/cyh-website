@@ -41,12 +41,19 @@ The live site uses **exactly four colours**. There is no grey scale, no tinted
 surface, no secondary hue. This is the single most important rule in this
 document: the design gets its force from black, white and one red.
 
+**One addition, by decision of the project owner (December 2026):** a very
+light neutral, `#F7F7F7`, as the background of a section that needs to stand
+apart from the white ones (§3). It is a section background and nothing else:
+never a text, border, divider, card or button colour. The site therefore has
+five colours; there is still no grey scale.
+
 | Role | Squarespace var | HSL (authoritative) | Hex |
 | --- | --- | --- | --- |
 | Accent red | `--accent-hsl` | `hsl(356.96 100% 46.47%)` | `#ED000C` |
 | Dark accent red | `--darkAccent-hsl` | `hsl(0 100% 34.71%)` | `#B10000` |
 | Black | `--black-hsl` | `hsl(0 0% 0%)` | `#000000` |
 | White | `--white-hsl` / `--lightAccent-hsl` | `hsl(0 0% 100%)` | `#FFFFFF` |
+| Very light neutral (this site only, not on the live site) | — | `hsl(0 0% 96.86%)` | `#F7F7F7` |
 
 `--lightAccent-hsl` is white — i.e. the "light accent" slot is not a tinted
 off-white, it is plain white. Do not introduce one.
@@ -58,7 +65,8 @@ off-white, it is plain white. Do not introduce one.
   `--paragraphMediumColor` to `hsla(var(--black-hsl),1)` on white sections.
 - **Do not invent grey tokens** for muted text, card borders, dividers or sunk
   backgrounds. If something needs to be visually secondary, use size, weight or
-  whitespace — not a grey.
+  whitespace — not a grey. The one exception is `#F7F7F7` as a whole-section
+  background (§3); it is not a licence for any other grey.
 - **Red is for accent only**: primary buttons, links, active navigation state.
   It is never a text colour for body copy and never a large background fill
   outside a deliberate `bright` section (§3).
@@ -83,6 +91,9 @@ fill, weight and border, not hue.
 | White on `#B10000` | 7.32:1 | AAA large, AA normal comfortably |
 | Black on `#B10000` | 2.87:1 | **Fails** — never do this |
 | White on black | 21:1 | Maximum |
+| Black on `#F7F7F7` | 19.6:1 | Maximum, in practice |
+| `#B10000` on `#F7F7F7` | 6.8:1 | AA normal text comfortably |
+| `#ED000C` on `#F7F7F7` | 4.3:1 | **Fails AA for normal text** — on a light section, text-sized red (links, eyebrows) must be `#B10000`; red stays fine as a button fill |
 
 ---
 
@@ -95,19 +106,33 @@ The live site uses only two of the ten available themes.
 | --- | --- | --- | --- | --- | --- |
 | `white` (default) | white | black | black | red bg / white text | **yes** — nearly every section |
 | `black` | black | white | white | white bg / black text | **yes** — one section per page |
+| `light` | `#F7F7F7` | black | black | red bg / white text | **the only alternative section background** (see the rule below) |
 | `bright` | red | white | white | white bg / red text | available, unused |
-| `light`, `dark`, `*-bold`, `bright-inverse` | — | — | — | — | unused |
+| `dark`, `*-bold`, `bright-inverse` | — | — | — | — | unused |
 
-Every page follows the same rhythm: white content sections, plus **one black
-section** used as a full-bleed emphasis band, plus the footer.
+**Rule (project owner, December 2026):** content sections are white. Where a
+section needs a different background to set it apart, it is `light`
+(`#F7F7F7`), never black. Black backgrounds are reserved for:
 
-**Rule:** default to white. Use black sparingly — at most one black band per
-page, plus, where the page needs it, a black page header. Do not use the
-unused themes without a decision to change the design language.
+- **the footer**, and
+- **the page header (hero), where a page indicates it**, as the home page
+  does.
+
+No content section in the body of a page is black. This replaces the live
+site's rhythm of one black emphasis band per page, and the earlier rule here
+that allowed one black band per page. The `light` theme sets text, headings
+and links exactly as on white; only the background changes. Do not use the
+other unused themes without a decision to change the design language.
+
+**Not yet applied to the site.** When this was written, several sections in
+the body of pages still used the `black` theme (for example the home page's
+"Featured in" band); `global.css` has no `light` theme yet; and the `theme`
+field in the content schema and Keystatic offers `black` for sections. These
+are to be moved to `light` or white, with the option set to match, when the
+rule is implemented.
 
 The home page header (title, lead and buttons under the video) is black, at
-the project owner's request in December 2026, alongside the "Featured in"
-band. A black page header keeps the **red** primary button rather than the
+the project owner's request in December 2026. A black page header keeps the **red** primary button rather than the
 white one in the table above, also at the owner's request; the secondary
 button turns white as usual (`PageHeader.astro`).
 
@@ -582,7 +607,9 @@ Observed section order, consistent across pages:
   newsletter.
 - **Content pages** (`about-us`, `impact`, `get-involved`, `support`) — hero
   banner where the page has a photo → h1 page title → 2–4 white content
-  sections → one black emphasis band → newsletter.
+  sections, any that need setting apart on `#F7F7F7` (§3) → newsletter.
+  (The live site ends with one black emphasis band; this site does not,
+  because black is reserved for the footer and the page header.)
 - **Summit pages** — content sections → partners/supporters → social → terms →
   newsletter.
 
@@ -616,10 +643,11 @@ what changed and why, so nobody reintroduces them.
 | 15 | Card meta | Uppercase, `0.08em`, grey | Sentence case, no grey |
 | 16 | Card borders | `1px solid var(--c-rule)` grey | 1px solid black hairline |
 | 17 | Logo size | 84px / 64px | 117px / 70px |
-| 18 | Section tinting | `.section--sunk` warm grey | `[data-theme="black"]` band |
+| 18 | Section tinting | `.section--sunk` warm grey | `[data-theme="black"]` band; since December 2026 to become `light` (`#F7F7F7`), see §3 |
 
-Verified against the built CSS: the only colours the site emits are `#000`,
-`#fff`, `#ed000c`, `#b10000` and `transparent`; the only font weights are 300,
+Verified against the built CSS at the time: the only colours the site
+emitted were `#000`, `#fff`, `#ed000c`, `#b10000` and `transparent` (the
+`#F7F7F7` section background in §3 was added to the rules later); the only font weights are 300,
 400 and 500; there is no `text-transform` and no negative tracking.
 
 Row 11 has since been revised on purpose: button labels are body size at
@@ -645,13 +673,17 @@ the new domain and allowlist it. Until then, Inter stands.
 
 Before considering any styling task done:
 
-- [ ] No colour used other than `#000000`, `#FFFFFF`, `#ED000C`, `#B10000`
+- [ ] No colour used other than `#000000`, `#FFFFFF`, `#ED000C`, `#B10000`,
+      and `#F7F7F7` as a section background only (§2, §3)
+- [ ] No black background except the footer and a page header that asks
+      for it (§3)
 - [ ] No `text-transform: uppercase`
 - [ ] No negative `letter-spacing`
 - [ ] Any scroll motion is inside both `@supports (animation-timeline: view())`
       and `@media (prefers-reduced-motion: no-preference)`, travels 20–40px,
       and is written with longhand properties (§10)
-- [ ] No grey text, grey borders or tinted backgrounds
+- [ ] No grey text, grey borders or tinted backgrounds, apart from the
+      `#F7F7F7` section background
 - [ ] Buttons are `6.4px` radius, not pills
 - [ ] Body copy is Poppins 300 / 1.8
 - [ ] Headings are 500 / 1.4 / tracking 0
