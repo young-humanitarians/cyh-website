@@ -321,7 +321,7 @@ size.
 | Layout | Logo left, navigation right (`logoLeftNavRight`) |
 | Width | Full bleed |
 | Logo height | `117px` desktop, max `70px` mobile |
-| Vertical padding | `2vw` desktop, `6vw` mobile |
+| Vertical padding | Live site: `2vw` desktop, `6vw` mobile. This repo: reduced so the header is about a quarter shorter, never below `0.75rem` (see `Header.astro`) |
 | Background | White (`--solidHeaderBackgroundColor: #FFFFFF`) |
 | Nav link colour | Black; red (`#ED000C`) for hover/active |
 | Fixed / sticky | Live site: **no** (`tweak-fixed-header: false`). This repo: **yes**, floating and shrinking (see below) |
@@ -392,6 +392,14 @@ container — plain monochrome glyphs.
   (`hero.focus`) saying what has to survive the crop — usually the cardboard
   sign. `PageHeader.astro` compensates per breakpoint so the chosen point
   stays put as the window changes.
+- **A hero can be a video instead of a photo** (`hero.video`). The home page
+  uses one, `public/videos/cyh-intro-lights.mp4`, in place of its photo band
+  and the red ticker strip that ran across it. A video banner keeps its own
+  3:1 shape instead of the photo band's fixed height, so nothing at its edges
+  is cropped. It plays silently on a loop, and has a pause/play button (see
+  §10 for why that is required). Give it a `videoLabel` saying what it shows,
+  unless it is purely decorative; without one it is hidden from screen
+  readers.
 - The home page also carries a multi-image gallery.
 - The logo is the CYH seal (red circle mark). Never recolour it, never place it
   on red.
@@ -480,6 +488,17 @@ number shifts while it counts. Text around the number ("+", "million") and
 its thousands separator stay as typed; a value without a whole number in it
 does not count. Don't extend this to other numbers or text without asking the
 project owner.
+
+**The hero video** is a further exception, asked for by the project owner in
+December 2026: ambient motion that is not scroll-linked. It is allowed on
+these terms, which must stay: it is silent; it never moves for a reader who
+has asked for reduced motion (it has `autoplay`, so browsers start the loop
+without waiting for a script, and a script pauses it on its first frame,
+with a play button, when `prefers-reduced-motion` is `reduce`); and a
+pause/play button sits in its corner, a bare white glyph with no box,
+because motion that starts by itself and runs longer than five seconds must
+be stoppable (WCAG 2.2.2). The button's labels are the `pauseVideo` and
+`playVideo` interface strings.
 
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.

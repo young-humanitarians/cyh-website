@@ -14,6 +14,10 @@ non-technical volunteers through Keystatic.
 - Images uploaded by editors go to `src/assets/` (processed) or
   `public/images/` (as-is). Do not reference external image URLs for content
   images.
+- Video goes in `public/videos/` and is published as-is: Astro does not
+  process video, so compress it before committing (short, silent MP4,
+  ideally under about 15 MB; GitHub rejects files over 100 MB). Reference it
+  from content as `/videos/<file>.mp4` and build its URL with `href()`.
 - Keystatic config (`keystatic.config.ts`) must stay in sync with the content
   collection schemas. When adding a collection or field, update both.
 - The site must build fully static (`output: 'static'`). No server-side
@@ -109,6 +113,7 @@ What the site is built from, and where it lives:
 | `Wayfinder.docx` | **Not in the repo** | Referenced by the revamp draft as the new copy for the Humanitarian Wayfinder page, but never supplied. Until it arrives, that page carries text from the old site. Its "This page is awaiting its new text" band is a deliberate, visible gap; leave it in place until the new copy replaces it. |
 | PDFs (annual reports, press, ICRC magazines) | `public/downloads/` | Linked from the pages; carried over from the old site. |
 | Photos and logos | `src/assets/` | |
+| Video | `public/videos/` | The home page hero video, `cyh-intro-lights.mp4`. |
 
 If a task depends on the revamp draft or `Wayfinder.docx`, ask the owner for
 them; don't reconstruct their contents from memory or from code comments. If

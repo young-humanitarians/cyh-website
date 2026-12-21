@@ -458,6 +458,19 @@ export default config({
               description: 'Required whenever there is an image.',
               multiline: true,
             }),
+            video: fields.file({
+              label: 'Video',
+              description:
+                'Replaces the image. A short, silent MP4 loop, ideally 3:1 (e.g. 1536 × 512) and under about 15 MB.',
+              directory: 'public/videos',
+              publicPath: '/videos/',
+            }),
+            videoLabel: fields.text({
+              label: 'Video description',
+              description:
+                'What the video shows, for screen readers. Leave empty only if it is purely decorative.',
+              multiline: true,
+            }),
             focus: fields.select({
               label: 'Focal point',
               description:
@@ -971,6 +984,8 @@ export default config({
             organigramHint: fields.text({ label: 'Organigram: hint', multiline: true }),
             mapCountries: fields.text({ label: 'Map: countries label' }),
             readMore: fields.text({ label: 'Read more' }),
+            pauseVideo: fields.text({ label: 'Hero video: pause button' }),
+            playVideo: fields.text({ label: 'Hero video: play button' }),
             visitPartner: fields.text({
               label: 'Partner card button',
               description: 'Followed by the partner’s domain, e.g. “Visit” → “Visit msf.ch”.',

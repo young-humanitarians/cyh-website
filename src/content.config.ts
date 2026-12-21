@@ -330,6 +330,17 @@ const pages = defineCollection({
           /** Required whenever an image is set; describes it for screen readers. */
           imageAlt: optionalText,
           /**
+           * A silent looping video in place of the image, as a path under
+           * public/, e.g. /videos/cyh-intro-lights.mp4. Takes precedence over
+           * `image`. Shown at a 3:1 band, uncropped for a 3:1 file.
+           */
+          video: optionalText,
+          /**
+           * What the video shows, for screen readers. Leave empty only if the
+           * video is purely decorative; it is then hidden from them.
+           */
+          videoLabel: optionalText,
+          /**
            * Which part of the hero image stays visible. The banner is a slim
            * band across a tall photo, so most of the frame is cropped away;
            * this says what the band should be centred on. See PageHeader.astro.
@@ -652,6 +663,9 @@ const settings = defineCollection({
       readMore: z.string(),
       /** Partner cards: "Visit" + the partner's domain, e.g. "Visit msf.ch". */
       visitPartner: z.string(),
+      /** The hero video's pause and play button. */
+      pauseVideo: z.string(),
+      playVideo: z.string(),
     }),
   }),
 });
