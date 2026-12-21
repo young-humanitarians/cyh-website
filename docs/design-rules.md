@@ -102,8 +102,14 @@ Every page follows the same rhythm: white content sections, plus **one black
 section** used as a full-bleed emphasis band, plus the footer.
 
 **Rule:** default to white. Use black sparingly — at most one black band per
-page. Do not use the unused themes without a decision to change the design
-language.
+page, plus, where the page needs it, a black page header. Do not use the
+unused themes without a decision to change the design language.
+
+The home page header (title, lead and buttons under the video) is black, at
+the project owner's request in December 2026, alongside the "Featured in"
+band. A black page header keeps the **red** primary button rather than the
+white one in the table above, also at the owner's request; the secondary
+button turns white as usual (`PageHeader.astro`).
 
 ---
 

@@ -43,6 +43,11 @@ interface Props {
   /** Scrolling call-to-action strip; see HeroTicker.astro. */
   ticker?: { text?: string | undefined; href?: string | undefined } | undefined;
   theme?: 'white' | 'black' | 'bright';
+  /**
+   * Shrinks the title so it fits on one line on wider screens. Tuned to the
+   * home page heading's measured width; see `.page-header__title--fit`.
+   */
+  fitTitle?: boolean;
 }
 
 const {
@@ -59,6 +64,7 @@ const {
   actions = [],
   ticker,
   theme = 'white',
+  fitTitle = false,
 } = Astro.props;
 
 /**
@@ -183,9 +189,12 @@ const videoSources = [video, videoFallback]
     )
   }
 
-  <div class="wrap stack" style="--flow: var(--s-5)">
+  <div
+    class:list={['wrap stack', fitTitle && 'page-header__body--fit']}
+    style="--flow: var(--s-5)"
+  >
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class="title-xl">{heading ?? title}</h1>
+    <h1 class:list={['title-xl', fitTitle && 'page-header__title--fit']}>{heading ?? title}</h1>
     {lead && <p class="lead" set:html={inline(lead)} />}
     <ActionRow actions={actions} />
   </div>
@@ -283,6 +292,50 @@ const videoSources = [video, videoFallback]
    * 480px tall on a 1440px window, 125px on a phone. `cover` only crops if a
    * file of another shape is uploaded.
    */
+  /*
+   * The home page title, at the project owner's request: section-heading
+   * size (--t-h2) rather than --t-h1, so it sits in proportion with the rest
+   * of the page, and on one line wherever that is possible.
+   *
+   * "You already have something to contribute." in Inter 500 measures
+   * 20.31em (from the font file, without kerning). Page titles may use 90%
+   * of the column (.title-xl), so the largest size that fits is
+   * 90 / 20.31 = 4.43cqi of the column; 4.35cqi leaves a little slack.
+   * Re-measure if the heading changes: a longer one will wrap again, which
+   * is harmless.
+   *
+   * The fit only applies where it still leaves the title at --t-h2's own
+   * minimum, 2.08rem: 2.08rem / 4.35% is a 47.8rem column, a window of
+   * about 820px. Narrower, it keeps --t-h2 and wraps, rather than shrinking
+   * towards body size (a single line on a phone would need about 14px).
+   */
+  .page-header__title--fit {
+    font-size: var(--t-h2);
+  }
+
+  .page-header__body--fit {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 47.8rem) {
+    .page-header__title--fit {
+      font-size: min(4.35cqi, var(--t-h2));
+    }
+  }
+
+  /*
+   * A black page header keeps the red primary button, at the project
+   * owner's request ("the buttons should stay the same"), rather than the
+   * black theme's white one (design-rules §3). White on red reads the same
+   * on black as on white, and its hover (white, red text) shows on both.
+   * The secondary button cannot stay black on black, so it takes the
+   * theme's white outline as usual.
+   */
+  .page-header[data-theme='black'] {
+    --c-btn-bg: var(--c-red);
+    --c-btn-fg: var(--c-white);
+  }
+
   .page-header__banner--video {
     height: auto;
     aspect-ratio: 3 / 1;
