@@ -461,7 +461,14 @@ export default config({
             video: fields.file({
               label: 'Video',
               description:
-                'Replaces the image. A short, silent MP4 loop, ideally 3:1 (e.g. 1536 × 512) and under about 15 MB.',
+                'Replaces the image. A short, silent loop, ideally 3:1 (e.g. 3072 × 1024) and under about 15 MB. WebM or MP4; for a WebM, add an MP4 fallback below.',
+              directory: 'public/videos',
+              publicPath: '/videos/',
+            }),
+            videoFallback: fields.file({
+              label: 'Video (MP4 fallback)',
+              description:
+                'The same video as an MP4, for browsers that cannot play the one above (older iPhones and Macs cannot play AV1 WebM). Leave empty if the video above is an MP4.',
               directory: 'public/videos',
               publicPath: '/videos/',
             }),

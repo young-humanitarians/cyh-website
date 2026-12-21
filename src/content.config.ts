@@ -336,6 +336,12 @@ const pages = defineCollection({
            */
           video: optionalText,
           /**
+           * The same video as an MP4, for browsers that cannot play `video`.
+           * Needed when `video` is a WebM in AV1, which older Safari cannot
+           * decode. Browsers take the first file they can play.
+           */
+          videoFallback: optionalText,
+          /**
            * What the video shows, for screen readers. Leave empty only if the
            * video is purely decorative; it is then hidden from them.
            */

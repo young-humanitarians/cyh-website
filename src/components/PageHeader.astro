@@ -6,6 +6,7 @@ import HeroTicker from '~/components/HeroTicker.astro';
 import { inline } from '~/lib/inline';
 import { getSiteSettings } from '~/lib/site';
 import { href } from '~/lib/urls';
+import { videoType } from '~/lib/video';
 import type { Action } from '~/lib/blocks';
 
 /**
@@ -34,6 +35,8 @@ interface Props {
   focus?: Focus;
   /** A silent looping video under public/, shown in place of the image. */
   video?: string | undefined;
+  /** The same video in a format every browser plays, tried second. */
+  videoFallback?: string | undefined;
   /** What the video shows; without it the video is treated as decorative. */
   videoLabel?: string | undefined;
   actions?: readonly Action[] | readonly { label: string; href: string }[];
@@ -51,6 +54,7 @@ const {
   imageAlt,
   focus = 'middle',
   video,
+  videoFallback,
   videoLabel,
   actions = [],
   ticker,
@@ -110,6 +114,10 @@ const bandPositions = image
 const tickerText = ticker?.text;
 const { ui } = await getSiteSettings();
 const hasBanner = Boolean(video || image);
+/* Browsers play the first source they can, so the preferred file comes first. */
+const videoSources = [video, videoFallback]
+  .filter((path): path is string => Boolean(path))
+  .map((path) => ({ src: href(path), type: videoType(path) }));
 ---
 
 <div
@@ -129,7 +137,6 @@ const hasBanner = Boolean(video || image);
         */}
         <video
           class="page-header__video"
-          src={href(video)}
           autoplay
           muted
           loop
@@ -139,7 +146,11 @@ const hasBanner = Boolean(video || image);
           aria-label={videoLabel}
           aria-hidden={videoLabel ? undefined : 'true'}
           data-hero-video
-        />
+        >
+          {videoSources.map((source) => (
+            <source src={source.src} type={source.type} />
+          ))}
+        </video>
         <button
           type="button"
           class="page-header__video-toggle"

@@ -393,10 +393,13 @@ container — plain monochrome glyphs.
   sign. `PageHeader.astro` compensates per breakpoint so the chosen point
   stays put as the window changes.
 - **A hero can be a video instead of a photo** (`hero.video`). The home page
-  uses one, `public/videos/cyh-intro-lights.mp4`, in place of its photo band
+  uses one, `public/videos/cyh-intro-lights.webm`, in place of its photo band
   and the red ticker strip that ran across it. A video banner keeps its own
   3:1 shape instead of the photo band's fixed height, so nothing at its edges
-  is cropped. It plays silently on a loop, and has a pause/play button (see
+  is cropped. A WebM in AV1 needs an MP4 `videoFallback` alongside it, since
+  Safari only plays AV1 on recent hardware; `src/lib/video.ts` labels each
+  file with its exact codec so a browser skips one it cannot play. It plays
+  silently on a loop, and has a pause/play button (see
   §10 for why that is required). Give it a `videoLabel` saying what it shows,
   unless it is purely decorative; without one it is hidden from screen
   readers.
