@@ -116,6 +116,12 @@ const year = new Date().getFullYear();
       column-gap: clamp(var(--s-7), 8vw, 7rem);
       align-items: start;
     }
+
+    /* The contact block sits against the right edge, ending where the
+       divider below ends; its lines stay left-aligned within it. */
+    .site-footer__contact {
+      justify-self: end;
+    }
   }
 
   .site-footer__note {
