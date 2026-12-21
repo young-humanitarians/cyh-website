@@ -825,6 +825,40 @@ hr {
       }
     }
 
+    /*
+     * -- a glossary term's underline draws itself, left to right --
+     *
+     * The static underline (a text-decoration) is swapped for a 2px
+     * background bar that grows from nothing to the word's full width as
+     * the word scrolls up the lower part of the screen. Line height and
+     * bottom padding put the bar exactly where the text-decoration sat for
+     * Poppins: 0.075em underline position + 0.2em offset below the
+     * baseline. Where this cannot run, the ordinary underline stays.
+     */
+    .term__word {
+      text-decoration-line: none;
+      line-height: 1.25;
+      padding-block-end: 2px;
+      background-image: linear-gradient(var(--c-accent), var(--c-accent));
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 100% 2px;
+      animation-name: term-underline;
+      animation-timing-function: ease-out;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: cover 10vh cover 35vh;
+    }
+
+    @keyframes term-underline {
+      from {
+        background-size: 0% 2px;
+      }
+      to {
+        background-size: 100% 2px;
+      }
+    }
+
     /* -- sections lift into place as they arrive -- */
 
     .section:not([data-theme]) {
