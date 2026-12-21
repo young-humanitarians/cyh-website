@@ -96,8 +96,8 @@ footer:
 
 ui:
   skipToContent: Zum Inhalt springen
-  openMenu: Menü öffnen
-  closeMenu: Menü schliessen
+  openMenu: Menu
+  closeMenu: Close Menu
   mainNavigation: Hauptnavigation
   footerNavigation: Fussnavigation
   socialNavigation: Soziale Netzwerke

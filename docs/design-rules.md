@@ -286,6 +286,15 @@ following the label.
   minimum: do not lighten the red, and do not put white text on any lighter
   red.
 
+### The one unboxed button: the small-screen menu toggle
+
+The "Menu" / "Close Menu" toggle in the header (small screens only) has no
+border, no fill and no side padding, at the project owner's request in
+December 2026. It is a deliberate one-off: it stands in for the nav row and
+ends on the page's right edge like it. Don't extend it to other buttons, and
+don't box it again. It keeps its 44px touch target and the global focus
+outline.
+
 ### How this departs from the live site, and why
 
 The live site's buttons were tried first and changed on purpose. Don't
