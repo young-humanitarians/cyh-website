@@ -150,6 +150,7 @@ const sectionsField = fields.array(
         { label: 'List from a collection', value: 'collection' },
         { label: 'Ways to donate', value: 'donation' },
         { label: 'Pathways diagram', value: 'pathways' },
+        { label: 'Media logos (“Featured in”)', value: 'press' },
         { label: 'Call to action', value: 'cta' },
       ],
       defaultValue: 'text',
@@ -403,6 +404,49 @@ const sectionsField = fields.array(
             action: fields.object(linkFields, { label: 'Button' }),
           }),
           { label: 'Ways to give', itemLabel: (props) => props.fields.title.value || 'Method' },
+        ),
+      }),
+
+      press: fields.object({
+        heading: fields.text({ label: 'Heading', description: 'Centred above the logos.' }),
+        anchor: sectionBase.anchor,
+        logos: fields.array(
+          fields.object({
+            name: fields.text({
+              label: 'Outlet',
+              description: 'The name of the paper, broadcaster or event. Read out in place of the logo.',
+              validation: { isRequired: true },
+            }),
+            // A path, not an image field, for the same reason as flowStage above.
+            image: fields.text({
+              label: 'Logo file',
+              description:
+                'Path to the file, e.g. ../../assets/media-logos/nzz.png. Upload new logos to src/assets/media-logos/ first.',
+            }),
+            width: fields.integer({
+              label: 'Width in pixels',
+              description:
+                'Set by eye so that every logo looks about as heavy as the others: wide, thin wordmarks wider, compact marks narrower. Most sit between 70 and 150.',
+              defaultValue: 110,
+            }),
+            tone: fields.select({
+              label: 'Shown as',
+              options: [
+                { label: 'Grey', value: 'grey' },
+                { label: 'Solid black (for logos with white lettering)', value: 'black' },
+              ],
+              defaultValue: 'grey',
+            }),
+            newRow: fields.checkbox({ label: 'Start a new row with this logo' }),
+          }),
+          { label: 'Logos', itemLabel: (props) => props.fields.name.value || 'Logo' },
+        ),
+        link: fields.object(
+          {
+            label: fields.text({ label: 'Link text' }),
+            href: fields.text({ label: 'Link target', description: 'An internal path like /impact#featured.' }),
+          },
+          { label: 'Link under the logos', description: 'Leave both blank for none.' },
         ),
       }),
 

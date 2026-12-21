@@ -367,6 +367,35 @@ const block = ({ image }: SchemaContext) =>
       }),
     }),
 
+    /**
+     * A compact, centred row of media logos ("Featured in"), shown muted in
+     * greyscale, with a quiet text link under them. Always on the light
+     * #F7F7F7 background, so it has no `theme`. See PressBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('press'),
+      value: z.object({
+        anchor: optionalText,
+        heading: optionalText,
+        logos: z
+          .array(
+            z.object({
+              /** The outlet's name, used as the logo's alt text. */
+              name: z.string(),
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              /** Display width in px, set by eye so the logos weigh the same. */
+              width: z.number().default(110),
+              /** "black" for logos with white parts that greyscale would lose. */
+              tone: z.enum(['grey', 'black']).default('grey'),
+              /** Start a new row with this logo. */
+              newRow: z.boolean().default(false),
+            }),
+          )
+          .default([]),
+        link: link.optional(),
+      }),
+    }),
+
     /** A closing call to action, usually on a black band. */
     z.object({
       discriminant: z.literal('cta'),

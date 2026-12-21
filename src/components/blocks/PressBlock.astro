@@ -1,0 +1,208 @@
+---
+import { Image } from 'astro:assets';
+import { href, isExternal } from '~/lib/urls';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * "Featured in": a compact, centred cloud of media logos with a quiet text
+ * link under them. The home page's last section, before the footer.
+ *
+ * Always on the light #F7F7F7 background (design-rules §3), so, like
+ * PathwaysBlock, it renders its own <section> rather than going through
+ * Section.astro, whose themes do not include the light one yet.
+ *
+ * The logos are an owner-approved exception to "logos in their own colours"
+ * (design-rules §9): they show as muted greyscale and darken on hover. Each
+ * one's width is set by eye in the content, so the marks weigh the same
+ * rather than measuring the same. `multiply` lets the white background of a
+ * logo file (Blick's, for one) take on the section's background. Logos with
+ * white lettering (TEDxSchaan) are turned solid black instead, since
+ * greyscale would keep those letters white and lose them.
+ *
+ * The logos are not links, so the hover darkening is decoration only;
+ * nothing is hidden from touch or keyboard users (§11).
+ */
+interface Props {
+  block: Block<'press'>;
+}
+
+const { block } = Astro.props;
+const { anchor, heading, logos, link } = block;
+const headingId = anchor ? `${anchor}-heading` : undefined;
+
+/* Split the list into rows where an entry starts a new one. */
+const rows: (typeof logos)[] = [];
+for (const logo of logos) {
+  if (logo.newRow || rows.length === 0) rows.push([]);
+  rows[rows.length - 1]!.push(logo);
+}
+
+const hasLink = Boolean(link?.label && link?.href);
+const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<section
+  class="section press-section"
+  data-theme="light"
+  id={anchor}
+  aria-labelledby={heading ? headingId : undefined}
+>
+  <div class="wrap">
+    {heading && <h2 id={headingId} class="press__title" set:html={inline(heading)} />}
+
+    {
+      rows.length > 0 && (
+        <ul class="press__logos" role="list">
+          {rows.map((row, i) => (
+            <li class:list={['press__row', i > 0 && 'press__row--offset']}>
+              <ul class="press__row-list" role="list">
+                {row.map((logo) => (
+                  <li
+                    class:list={['press__mark', logo.tone === 'black' && 'press__mark--black']}
+                    style={`--w: ${logo.width}px`}
+                  >
+                    {logo.image ? (
+                      <Image
+                        src={logo.image}
+                        alt={logo.name}
+                        widths={[logo.width, logo.width * 2]}
+                        sizes={`${logo.width}px`}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span class="press__name">{logo.name}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      hasLink && link && (
+        <p class="press__more">
+          <a href={isExternal(link.href) ? link.href : href(link.href)} {...linkAttrs}>
+            {link.label} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .press-section {
+    /* The light section background (design-rules §2, §3). */
+    --c-bg: hsl(0 0% 96.86%);
+    /* Same size as the Skill Activation heading above it on the home page. */
+    --text-size: clamp(1.125rem, 0.48vw + 1.01rem, 1.3125rem);
+    text-align: center;
+    /* Compact: about half the usual section padding (--s-9). */
+    padding-block: var(--s-7);
+  }
+
+  .press__title {
+    margin: 0 0 var(--s-5);
+    font-family: var(--f-body);
+    font-size: calc(var(--text-size) * 1.25);
+    font-weight: 500;
+    line-height: var(--lh-body);
+  }
+
+  .press__logos,
+  .press__row-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .press__logos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .press__row-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-5) clamp(1.25rem, 3.7vw, 2.75rem);
+  }
+
+  /* The second row sits a little wider apart, so the two rows stagger. */
+  .press__row--offset .press__row-list {
+    column-gap: clamp(1.5rem, 4.8vw, 3.25rem);
+  }
+
+  .press__mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--w);
+    max-width: 100%;
+    min-height: 3rem;
+  }
+
+  .press__mark :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 3.3rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    mix-blend-mode: multiply;
+    opacity: 0.58;
+    transition: opacity 200ms ease;
+  }
+
+  .press__mark--black :global(img) {
+    filter: brightness(0);
+  }
+
+  .press__mark:hover :global(img) {
+    opacity: 0.95;
+  }
+
+  /* Until a logo file is added, the outlet's name stands in. */
+  .press__name {
+    font-weight: 500;
+  }
+
+  .press__more {
+    margin: var(--s-5) 0 0;
+  }
+
+  /* A quiet link: black text and underline, dark red on hover (§2: red text
+     on #F7F7F7 is #B10000). */
+  .press__more a {
+    color: var(--c-fg);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+
+  .press__more a:hover {
+    color: var(--c-red-dark);
+  }
+
+  @media (max-width: 40rem) {
+    .press__mark {
+      width: min(var(--w), 7.25rem);
+      min-height: 2.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press__mark :global(img) {
+      transition: none;
+    }
+  }
+</style>

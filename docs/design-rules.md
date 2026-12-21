@@ -450,6 +450,14 @@ container — plain monochrome glyphs.
   December 2026. They are 512px squares on a transparent background and are
   shown whole, scaled but never cropped or stretched. They stay inside that
   diagram; don't spread them to other sections as decoration.
+- **One exception to "unfiltered": the "Featured in" media logos** at the end
+  of the home page (`src/assets/media-logos/`, PressBlock.astro), at the
+  project owner's request in December 2026. They show as muted greyscale
+  (`grayscale(1)` at 58% opacity, `multiply` so white logo backgrounds take
+  the section colour) and darken on hover; a logo with white lettering is
+  turned solid black instead (`brightness(0)`). Each is sized by eye for equal
+  visual weight, never cropped or stretched. Partner logos elsewhere keep
+  their own colours.
 - Images are presented **uncropped and unfiltered** — no duotone, no red
   overlay, no rounded corners on photos.
 - Event thumbnails are **1:1 square**.

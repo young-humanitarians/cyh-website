@@ -13,6 +13,7 @@ import CollectionBlock from '~/components/blocks/CollectionBlock.astro';
 import DonationBlock from '~/components/blocks/DonationBlock.astro';
 import CtaBlock from '~/components/blocks/CtaBlock.astro';
 import PathwaysBlock from '~/components/blocks/PathwaysBlock.astro';
+import PressBlock from '~/components/blocks/PressBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -59,6 +60,8 @@ const blocks = flattenSections(sections);
         return <CtaBlock block={block} />;
       case 'pathways':
         return <PathwaysBlock block={block} />;
+      case 'press':
+        return <PressBlock block={block} />;
     }
   })
 }
