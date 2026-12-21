@@ -148,6 +148,10 @@ repo must be treated as public.
   site.
 - Pull requests into `dev` get their own temporary Azure preview, which is
   removed when the PR closes.
+- `staticwebapp.config.json` at the repo root configures the Azure preview.
+  It exists because Azure served `.mp4` as `application/octet-stream`, which
+  Safari, the browser the MP4 fallback is for, may refuse to play. It sits
+  outside `public/` so it is not published to GitHub Pages.
 - Every internal URL is built from `ASTRO_SITE` and `ASTRO_BASE`
   (`astro.config.mjs`). They default to the GitHub Pages values; the Azure
   workflow overrides them. Never hardcode the base path. Build internal
