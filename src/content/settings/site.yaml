@@ -73,21 +73,22 @@ social:
     href: https://open.spotify.com/show/7tmFop3ZEWJn95nYs7gGY2
 
 newsletter:
-  heading: Stay Up to Date with the CYH Newsletter
+  heading: Stay connected.
   description: >-
-    Skill Activation stories, upcoming events and Summit updates, and the questions we are
-    working on next.
-  emailLabel: Email Address
+    Our newsletter brings you stories of skills in action, upcoming events and Summit updates.
+  emailLabel: Email address
+  placeholder: Your email address
   buttonLabel: Subscribe
   actionUrl: http://eepurl.com/iSgX--
 
 footer:
   addressLines:
-    - Circle of Young Humanitarians
     - Schulhausstrasse 36
-    - 8002 Zürich
+    - 8002 Zürich, Switzerland
   email: info@young-humanitarians.ch
   legalLinks:
+    - label: Imprint
+      href: /imprint
     - label: Data Protection
       href: /data-protection
     - label: Participation Conditions

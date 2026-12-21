@@ -13,42 +13,53 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer" data-theme="black">
-  <div class="wrap site-footer__inner">
-    <section class="site-footer__newsletter" aria-labelledby="newsletter-heading">
-      <h2 id="newsletter-heading" class="title-md">{newsletter.heading}</h2>
-      {newsletter.description && <p class="site-footer__note">{newsletter.description}</p>}
+  <div class="wrap">
+    <div class="site-footer__main">
+      <section class="site-footer__newsletter" aria-labelledby="newsletter-heading">
+        <h2 id="newsletter-heading" class="title-md">{newsletter.heading}</h2>
+        {newsletter.description && <p class="site-footer__note">{newsletter.description}</p>}
 
-      <form
-        class="newsletter-form"
-        action={newsletter.actionUrl}
-        method="post"
-        target="_blank"
-      >
-        <label class="newsletter-form__label" for="newsletter-email">
-          {newsletter.emailLabel}
-        </label>
-        <div class="newsletter-form__row">
-          <input
-            class="newsletter-form__input"
-            id="newsletter-email"
-            type="email"
-            name="EMAIL"
-            autocomplete="email"
-            required
-          />
-          <button class="button" type="submit">{newsletter.buttonLabel}</button>
-        </div>
-      </form>
-    </section>
+        <form
+          class="newsletter-form"
+          action={newsletter.actionUrl}
+          method="post"
+          target="_blank"
+        >
+          <label class="newsletter-form__label" for="newsletter-email">
+            {newsletter.emailLabel}
+          </label>
+          <div class="newsletter-form__row">
+            <input
+              class="newsletter-form__input"
+              id="newsletter-email"
+              type="email"
+              name="EMAIL"
+              autocomplete="email"
+              placeholder={newsletter.placeholder}
+              required
+            />
+            <button class="button" type="submit">{newsletter.buttonLabel}</button>
+          </div>
+        </form>
+      </section>
 
-    <div class="site-footer__meta">
-      <address class="site-footer__address">
-        {footer.addressLines.map((line) => <span>{line}</span>)}
-        <a href={`mailto:${footer.email}`}>{footer.email}</a>
-      </address>
+      <section class="site-footer__contact" aria-labelledby="footer-contact-heading">
+        <h2 id="footer-contact-heading" class="site-footer__org">{siteName}</h2>
+        <address class="site-footer__address">
+          {footer.addressLines.map((line) => <span>{line}</span>)}
+        </address>
+        <p class="site-footer__email">
+          <a href={`mailto:${footer.email}`}>{footer.email}</a>
+        </p>
+        <SocialLinks items={settings.social} label={ui.socialNavigation} variant="text" />
+      </section>
+    </div>
 
-      <SocialLinks items={settings.social} label={ui.socialNavigation} />
-
+    <div class="site-footer__bottom">
+      <p class="site-footer__copyright">
+        {footer.copyright}
+        {' '}{year}
+      </p>
       {
         footer.legalLinks.length > 0 && (
           <nav aria-label={ui.footerNavigation}>
@@ -63,19 +74,24 @@ const year = new Date().getFullYear();
         )
       }
     </div>
-
-    <p class="site-footer__copyright">
-      {footer.copyright}
-      {' '}{year}
-      <span class="visually-hidden">— {siteName}</span>
-    </p>
   </div>
 </footer>
 
 <style>
-  /* The footer is the page's black band; tokens come from [data-theme]. */
+  /*
+   * The page's black band; tokens come from [data-theme]. Two columns on
+   * wide screens (newsletter left, contact right), stacked on narrow ones,
+   * then a divided bottom row: copyright left, legal links right.
+   *
+   * The field outline, the divider and the legal links' underlines are white
+   * at reduced opacity: the owner asked for a subtle grey there (December
+   * 2026), and this keeps them derived from the palette. See
+   * docs/design-rules.md §8.
+   */
   .site-footer {
-    padding-block: var(--s-8) var(--s-6);
+    --hairline: rgb(255 255 255 / 0.22);
+    --outline: rgb(255 255 255 / 0.55);
+    padding-block: var(--s-8) var(--s-5);
     background: var(--c-bg);
     color: var(--c-fg);
   }
@@ -89,34 +105,27 @@ const year = new Date().getFullYear();
     text-decoration-color: var(--c-red);
   }
 
-  .site-footer__inner {
+  .site-footer__main {
     display: grid;
     gap: var(--s-7);
   }
 
   @media (min-width: 52rem) {
-    .site-footer__inner {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    .site-footer__main {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr);
+      column-gap: clamp(var(--s-7), 8vw, 7rem);
       align-items: start;
-    }
-
-    .site-footer__copyright {
-      grid-column: 1 / -1;
     }
   }
 
   .site-footer__note {
-    margin-block-start: var(--s-2);
+    margin-block-start: var(--s-3);
+    max-width: 34rem;
   }
 
-  /*
-   * 20rem keeps the email field to about 200px, enough for a typical address;
-   * at 28rem it ran to ~320px. The field's flex-basis must stay small enough
-   * for field + gap + button to fit, or the button wraps onto its own line.
-   */
   .newsletter-form {
-    margin-block-start: var(--s-5);
-    max-width: 20rem;
+    margin-block-start: var(--s-6);
+    max-width: 30rem;
   }
 
   .newsletter-form__label {
@@ -125,31 +134,37 @@ const year = new Date().getFullYear();
     margin-block-end: var(--s-2);
   }
 
+  /* The button wraps under the field only when there is no room beside it. */
   .newsletter-form__row {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-3);
+    gap: var(--s-2);
   }
 
   .newsletter-form__input {
-    flex: 1 1 10rem;
+    flex: 1 1 14rem;
     min-width: 0;
-    /*
-     * Sized like a button (line height 1.2, 0.5em vertical padding). With
-     * the inherited body line height of 1.8 the field was ~57px tall, and the
-     * flex row stretched the Subscribe button to match.
-     */
-    padding: 0.5em 0.75em;
+    padding: 0.75em 0.9em;
     font: inherit;
     line-height: 1.2;
-    color: var(--c-black);
-    background: var(--c-white);
-    border: 1px solid var(--c-white);
+    color: var(--c-white);
+    background: var(--c-black);
+    border: 1px solid var(--outline);
     border-radius: var(--radius);
+  }
+
+  .newsletter-form__input::placeholder {
+    color: var(--c-white);
+    opacity: 0.6;
+  }
+
+  .newsletter-form__input:hover {
+    border-color: var(--c-white);
   }
 
   /* Red on black is the one place the accent reads as a control here. */
   .newsletter-form :global(.button) {
+    flex: 0 0 auto;
     background: var(--c-red);
     border-color: var(--c-red);
     color: var(--c-white);
@@ -162,15 +177,39 @@ const year = new Date().getFullYear();
     color: var(--c-black);
   }
 
-  .site-footer__meta {
-    display: grid;
-    gap: var(--s-5);
+  .site-footer__org {
+    font-family: var(--f-body);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: 1.3;
   }
 
   .site-footer__address {
     display: grid;
     gap: var(--s-1);
+    margin-block-start: var(--s-4);
     font-style: normal;
+  }
+
+  .site-footer__email {
+    margin-block-start: var(--s-3);
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer__contact :global(.social) {
+    margin-block-start: var(--s-5);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-6);
+    margin-block-start: var(--s-7);
+    padding-block-start: var(--s-5);
+    border-block-start: 1px solid var(--hairline);
+    font-size: var(--t-sm);
   }
 
   .site-footer__links {
@@ -182,9 +221,8 @@ const year = new Date().getFullYear();
     padding: 0;
   }
 
-  .site-footer__copyright {
-    padding-block-start: var(--s-5);
-    border-block-start: 1px solid var(--c-white);
-    font-size: var(--t-sm);
+  .site-footer__links a {
+    text-decoration-color: var(--outline);
+    text-underline-offset: 0.3em;
   }
 </style>

@@ -428,15 +428,25 @@ Top-level items with children are folders — the parent is not itself a link.
 
 ## 8. Footer and newsletter
 
-Every page ends with the same two elements, in this order:
+Every page ends with the same black footer (Footer.astro), redesigned at the
+project owner's request in December 2026:
 
-1. **Newsletter block** — heading "Stay Up to Date with the CYH Newsletter",
-   Mailchimp form, single email field plus submit.
-2. **Footer** — address, social links (Instagram, LinkedIn, Spotify), legal
-   links, copyright.
+1. **Two columns**, stacked on narrow screens. Left: the newsletter, heading
+   "Stay connected.", a short line, then the Mailchimp form, one email field
+   on black with a thin outline and the red Subscribe button. Right: the
+   organisation's name, address, email, and the social channels (Instagram,
+   LinkedIn, YouTube, Spotify) as underlined text links, not icons.
+2. **Bottom row**, under a thin divider: copyright on the left; Imprint, Data
+   Protection and Participation Conditions on the right.
 
-Social icons on the live site: `24px`, `14px` gap, no border radius, no
-container — plain monochrome glyphs.
+The field outline, the divider and the underlines of the legal and social
+links are the one place grey-looking lines are allowed: white at reduced
+opacity (55% for the outline and underlines, 22% for the divider), so they
+stay derived from the palette. Text in the footer stays white.
+
+Where social icons are used instead (SocialLinks.astro still offers them),
+they follow the live site: `24px`, `14px` gap, no border radius, no container,
+plain monochrome glyphs.
 
 ---
 

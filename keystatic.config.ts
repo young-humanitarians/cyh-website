@@ -1093,6 +1093,7 @@ export default config({
             heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
             description: fields.text({ label: 'Description', multiline: true }),
             emailLabel: fields.text({ label: 'Email field label', validation: { isRequired: true } }),
+            placeholder: fields.text({ label: 'Hint inside the email field' }),
             buttonLabel: fields.text({ label: 'Button label', validation: { isRequired: true } }),
             actionUrl: fields.text({ label: 'Mailchimp form URL', validation: { isRequired: true } }),
           },

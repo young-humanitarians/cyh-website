@@ -4,9 +4,19 @@ import type { SiteSettings } from '~/lib/site';
 interface Props {
   items: SiteSettings['social'];
   label: string;
+  /** "text" shows each platform's name as an underlined link instead of its glyph. */
+  variant?: 'icons' | 'text';
 }
 
-const { items, label } = Astro.props;
+const { items, label, variant = 'icons' } = Astro.props;
+
+/** Brand names, shown as-is in every language. */
+const names: Record<Props['items'][number]['platform'], string> = {
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+  youtube: 'YouTube',
+  spotify: 'Spotify',
+};
 
 /** Simple monochrome glyphs so no icon package is needed. */
 const paths: Record<Props['items'][number]['platform'], string> = {
@@ -24,15 +34,21 @@ const paths: Record<Props['items'][number]['platform'], string> = {
 {
   items.length > 0 && (
     <nav aria-label={label}>
-      <ul class="social">
+      <ul class:list={['social', variant === 'text' && 'social--text']}>
         {items.map((item) => (
           <li>
-            <a class="social__link" href={item.href} rel="me noopener" target="_blank">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d={paths[item.platform]} fill="currentColor" />
-              </svg>
-              <span class="visually-hidden">{item.label}</span>
-            </a>
+            {variant === 'text' ? (
+              <a class="social__text" href={item.href} rel="me noopener" target="_blank">
+                {names[item.platform]}
+              </a>
+            ) : (
+              <a class="social__link" href={item.href} rel="me noopener" target="_blank">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d={paths[item.platform]} fill="currentColor" />
+                </svg>
+                <span class="visually-hidden">{item.label}</span>
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -66,6 +82,21 @@ const paths: Record<Props['items'][number]['platform'], string> = {
 
   .social__link:hover {
     color: var(--c-red);
+  }
+
+  /* Text links: the footer's choice since December 2026 (design-rules §8). */
+  .social--text {
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+
+  .social__text {
+    text-decoration-color: rgb(255 255 255 / 0.55);
+    text-underline-offset: 0.3em;
+  }
+
+  .social__text:hover {
+    text-decoration-color: var(--c-red);
   }
 
   .social__link svg {

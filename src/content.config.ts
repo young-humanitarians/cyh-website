@@ -733,6 +733,8 @@ const settings = defineCollection({
       heading: z.string(),
       description: optionalText,
       emailLabel: z.string(),
+      /** Hint text inside the empty email field. */
+      placeholder: optionalText,
       buttonLabel: z.string(),
       actionUrl: z.string(),
     }),
