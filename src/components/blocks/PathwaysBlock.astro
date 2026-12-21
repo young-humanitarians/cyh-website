@@ -1,0 +1,725 @@
+---
+import { Image } from 'astro:assets';
+import ActionRow from '~/components/ActionRow.astro';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * A centred diagram that flows down the page, joined by a thin red line: a
+ * first stage, a central stage inside a ring, a label where the line splits,
+ * two pathways side by side, and the outcome where they join again. Under it,
+ * a closing statement and the buttons. The home page's Skill Activation.
+ *
+ * Always on the light #F7F7F7 background (design-rules §3), so it renders its
+ * own <section> rather than going through Section.astro, whose themes do not
+ * include the light one yet.
+ *
+ * The line is a set of small SVGs, one per segment, each sitting in its own
+ * space between the stages, so it can never run over an illustration or a
+ * line of text. Straight segments that have to stretch with the layout (the
+ * fork, the join, the columns' tails and the phone layout's spine) use
+ * `preserveAspectRatio="none"` with a non-scaling stroke; the arrows are
+ * fixed-size, so their heads never distort. The two columns have no gap
+ * between them, only padding inside, so their centres sit at exactly a
+ * quarter and three quarters of the width, where the fork and the join put
+ * their ends.
+ *
+ * Phones get a different arrangement, not a shrunk copy: the pathways stack,
+ * the line runs down a spine on their left with an arrow into each, and
+ * rejoins the centre above the outcome. Each layout's segments carry
+ * `flow__desk` or `flow__mob`, and only one set is displayed.
+ *
+ * The segments draw themselves as the reader scrolls (see the end of the
+ * styles). Without support for that, or with reduced motion, they are simply
+ * drawn. All decoration is aria-hidden; a screen reader hears the stages in
+ * order, the pathways as a list of two.
+ */
+interface Props {
+  block: Block<'pathways'>;
+}
+
+const { block } = Astro.props;
+const { anchor, heading, start, centre, branchLabel, pathways, outcome, closing, actions } =
+  block;
+const headingId = anchor ? `${anchor}-heading` : undefined;
+
+/* Illustrations show at 9–11rem; 400px covers that on a 2× screen. */
+const artWidths = [200, 400];
+---
+
+<section
+  class="section flow-section"
+  data-theme="light"
+  id={anchor}
+  aria-labelledby={heading && headingId ? headingId : undefined}
+>
+  <div class="wrap">
+    {heading && <h2 id={headingId} class="flow__title" set:html={inline(heading)} />}
+
+    <div class="flow">
+      <div class="flow__stage">
+        {
+          start.image && (
+            <Image
+              class="flow__art"
+              src={start.image}
+              alt={start.alt ?? ''}
+              widths={artWidths}
+              sizes="11rem"
+            />
+          )
+        }
+        <h3 class="flow__name">{start.title}</h3>
+        {start.text && <p class="flow__text" set:html={inline(start.text)} />}
+      </div>
+
+      <svg
+        class="flow__line flow__line--down flow__conn flow__conn--to-ring"
+        width="16"
+        height="48"
+        viewBox="0 0 16 48"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M8 0V48"></path>
+      </svg>
+
+      <div class="flow__stage">
+        <div class="flow__ring">
+          <svg
+            class="flow__line flow__line--down flow__ring-line"
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M50 .75A49.25 49.25 0 0 0 50 99.25M50 .75A49.25 49.25 0 0 1 50 99.25"></path>
+          </svg>
+          {
+            centre.image && (
+              <Image
+                class="flow__ring-art"
+                src={centre.image}
+                alt={centre.alt ?? ''}
+                widths={artWidths}
+                sizes="11rem"
+              />
+            )
+          }
+        </div>
+        <h3 class="flow__name">{centre.title}</h3>
+        {centre.text && <p class="flow__text" set:html={inline(centre.text)} />}
+      </div>
+
+      <svg
+        class="flow__line flow__line--down flow__conn flow__conn--plain"
+        width="16"
+        height="32"
+        viewBox="0 0 16 32"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M8 0V32"></path>
+      </svg>
+      {branchLabel && <p class="flow__label">{branchLabel}</p>}
+      <svg
+        class="flow__line flow__line--down flow__conn flow__conn--stub"
+        width="16"
+        height="20"
+        viewBox="0 0 16 20"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M8 0V20"></path>
+      </svg>
+
+      <div class="flow__split">
+        <div class="flow__fork flow__desk" aria-hidden="true">
+          <svg class="flow__line flow__line--fork-l" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M100 .75H50V24"></path>
+          </svg>
+          <svg class="flow__line flow__line--fork-r" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0 .75H50V24"></path>
+          </svg>
+        </div>
+        <svg
+          class="flow__line flow__line--fork-m flow__bend flow__mob"
+          viewBox="0 0 100 24"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M100 .75H0V24"></path>
+        </svg>
+
+        <div class="flow__branches">
+          <svg
+            class="flow__line flow__line--down flow__spine flow__mob"
+            viewBox="0 0 16 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M8 0V100"></path>
+          </svg>
+          <ul class="flow__paths" role="list">
+            {
+              pathways.map((path) => (
+                <li class="flow__path">
+                  <svg
+                    class="flow__line flow__line--down flow__conn flow__desk"
+                    width="16"
+                    height="32"
+                    viewBox="0 0 16 32"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M8 0V30.5M3.5 26L8 30.5L12.5 26" />
+                  </svg>
+                  <svg
+                    class="flow__line flow__line--right flow__tick flow__mob"
+                    width="24"
+                    height="12"
+                    viewBox="0 0 24 12"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M0 6H22.5M18 1.5L22.5 6L18 10.5" />
+                  </svg>
+                  {path.image && (
+                    <Image
+                      class="flow__art"
+                      src={path.image}
+                      alt={path.alt ?? ''}
+                      widths={artWidths}
+                      sizes="(min-width: 48rem) 11rem, 8rem"
+                    />
+                  )}
+                  <h3 class="flow__name">{path.title}</h3>
+                  {path.text && <p class="flow__text" set:html={inline(path.text)} />}
+                  <svg
+                    class="flow__line flow__line--down flow__tail flow__desk"
+                    viewBox="0 0 16 100"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M8 0V100" />
+                  </svg>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="flow__join flow__desk" aria-hidden="true">
+          <svg class="flow__line flow__line--join-l" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M50 0V23.25H100"></path>
+          </svg>
+          <svg class="flow__line flow__line--join-r" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M50 0V23.25H0"></path>
+          </svg>
+        </div>
+        <svg
+          class="flow__line flow__line--join-m flow__bend flow__mob"
+          viewBox="0 0 100 24"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M0 0V23.25H100"></path>
+        </svg>
+      </div>
+
+      <svg
+        class="flow__line flow__line--down flow__conn"
+        width="16"
+        height="48"
+        viewBox="0 0 16 48"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M8 0V46.5M3.5 42L8 46.5L12.5 42"></path>
+      </svg>
+
+      <div class="flow__stage">
+        <h3 class="flow__name">{outcome.title}</h3>
+        {outcome.text && <p class="flow__text" set:html={inline(outcome.text)} />}
+      </div>
+    </div>
+
+    {
+      closing && (
+        <>
+          <div class="flow__rule" aria-hidden="true" />
+          <p class="flow__closing" set:html={inline(closing)} />
+        </>
+      )
+    }
+    <ActionRow actions={actions} align="center" />
+  </div>
+</section>
+
+<style>
+  .flow-section {
+    /* The light section background (design-rules §2, §3). Text, links and
+       buttons stay exactly as on white. */
+    --c-bg: hsl(0 0% 96.86%);
+    /* Matches a lead text block, so the heading below can match its
+       opening line ("A movement of Zuversicht."). */
+    --text-size: clamp(1.125rem, 0.48vw + 1.01rem, 1.3125rem);
+    /* Illustrations, and the ring around the centre one. */
+    --art: 9rem;
+    --ring: 10rem;
+    --ring-art: 9.5rem;
+    --path-art: 8rem;
+    /* Phones: where the spine runs, and how far the pathways sit from it. */
+    --spine: 0.75rem;
+    --indent: 3.25rem;
+    /*
+     * The illustrations are 512px squares with 14–28% transparent margin
+     * around the drawing. Pulling the space in by 14% of their width keeps
+     * the arrows close to what they point at and the titles close to their
+     * pictures, without cropping anything that is drawn.
+     */
+    --trim: -0.14;
+  }
+
+  @media (min-width: 48rem) {
+    .flow-section {
+      --art: 11rem;
+      --ring: 11.5rem;
+      --ring-art: 11rem;
+      --path-art: 11rem;
+    }
+  }
+
+  /* Centred, unlike other section headings: the whole diagram is centred. */
+  .flow__title {
+    margin: 0 0 var(--s-7);
+    font-family: var(--f-body);
+    font-size: calc(var(--text-size) * 1.25);
+    font-weight: 500;
+    line-height: var(--lh-body);
+    text-align: center;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .flow__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 34rem;
+    text-align: center;
+  }
+
+  .flow__art {
+    display: block;
+    width: var(--art);
+    height: auto;
+    margin-block: calc(var(--art) * var(--trim));
+  }
+
+  .flow__name {
+    margin: var(--s-3) 0 0;
+    font-size: var(--t-lg);
+  }
+
+  .flow__ring + .flow__name {
+    margin-block-start: var(--s-5);
+  }
+
+  .flow__text {
+    margin: var(--s-2) 0 0;
+  }
+
+  .flow__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--ring);
+    height: var(--ring);
+  }
+
+  .flow__ring-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .flow__ring-art {
+    display: block;
+    width: var(--ring-art);
+    height: auto;
+  }
+
+  /* -- the line -- */
+
+  .flow__line {
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: var(--c-red);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .flow__line path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Fixed-size connectors between stages; the arrow tip stops short. */
+  .flow__conn {
+    flex: none;
+    margin-block: var(--s-4) var(--s-2);
+  }
+
+  /* Down to the label, and on from it to the fork: no arrow, no gap. */
+  .flow__conn--plain {
+    margin-block-end: 0;
+  }
+
+  .flow__conn--stub {
+    margin-block: 0;
+  }
+
+  /* Into the ring: no arrow, and 2px into the ring's box so the line meets
+     the ring itself, which then carries on round both sides. */
+  .flow__conn--to-ring {
+    margin-block-end: -2px;
+  }
+
+  /* Out of the join and down to the outcome: no gap, so the bracket and
+     the last line read as one. */
+  .flow__split + .flow__conn {
+    margin-block-start: 0;
+  }
+
+  .flow__label {
+    margin: var(--s-1) 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    /* Text-sized red on #F7F7F7 must be the dark red (design-rules §2). */
+    color: var(--c-red-dark);
+  }
+
+  .flow__split {
+    width: 100%;
+    max-width: 60rem;
+  }
+
+  .flow__branches {
+    position: relative;
+  }
+
+  .flow__paths {
+    display: grid;
+    gap: var(--s-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* -- phones: the pathways stack beside a spine -- */
+
+  .flow__bend {
+    width: calc(50% - var(--spine));
+    height: 1.5rem;
+    margin-inline-start: var(--spine);
+  }
+
+  .flow__spine {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--spine) - 8px);
+    width: 16px;
+    height: 100%;
+  }
+
+  .flow__path {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline-start: var(--indent);
+  }
+
+  .flow__path .flow__art {
+    width: var(--path-art);
+    margin-block: 0 calc(var(--path-art) * var(--trim));
+  }
+
+  /* An arrow off the spine into the middle of each illustration. */
+  .flow__tick {
+    position: absolute;
+    inset-block-start: calc(var(--path-art) / 2 - 6px);
+    inset-inline-start: var(--spine);
+  }
+
+  .flow__desk {
+    display: none;
+  }
+
+  /* -- wider screens: two equal columns between a fork and a join -- */
+
+  @media (min-width: 48rem) {
+    .flow__mob {
+      display: none;
+    }
+
+    .flow__fork,
+    .flow__join {
+      display: flex;
+      height: 1.5rem;
+    }
+
+    .flow__fork > svg,
+    .flow__join > svg {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+    }
+
+    /* minmax(0, …): plain 1fr lets a long word widen one column, and the
+       fork and join rely on the columns being exactly equal. */
+    .flow__paths {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .flow__path {
+      align-items: center;
+      padding-inline: var(--s-5);
+      text-align: center;
+    }
+
+    .flow__path > .flow__conn {
+      display: block;
+      margin-block-start: 0;
+    }
+
+    .flow__path .flow__art {
+      margin-block: calc(var(--path-art) * var(--trim));
+    }
+
+    /* Runs from the end of the text to the bottom of the column, so both
+       columns reach the join at the same height. */
+    .flow__tail {
+      display: block;
+      flex: 1 0 var(--s-6);
+      /* Without this an SVG's viewBox gives it a minimum height of its own
+         (100px here), which would stretch the shorter column. */
+      min-height: 0;
+      width: 16px;
+      margin-block-start: var(--s-4);
+    }
+  }
+
+  /* A short static rule under the outcome, before the closing statement. */
+  .flow__rule {
+    width: 2.75rem;
+    height: 3px;
+    margin: var(--s-6) auto 0;
+    background: var(--c-red);
+  }
+
+  .flow__closing {
+    max-width: 44rem;
+    margin: var(--s-6) auto 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+    text-align: center;
+  }
+
+  .flow-section :global(.button-row) {
+    margin-block-start: var(--s-5);
+  }
+
+  /* Secondary buttons on a light section have a white fill; the black
+     hover stays (design-rules §6). */
+  .flow-section :global(.button--secondary:not(:hover)) {
+    background: var(--c-white);
+  }
+
+  /*
+   * -- the line draws itself as the reader scrolls --
+   *
+   * Each segment is revealed by a clip-path that grows in the direction the
+   * line travels: down, out from the centre at the fork, in towards it at the
+   * join. Every segment runs on its own view() timeline, from when its top
+   * reaches 60% of the way down the screen to when its bottom reaches 55%, so
+   * the drawn end follows a point just below the middle of the screen like a
+   * pen. The two halves of the fork sit at the same height, so they draw out
+   * at the same moment; the two columns' tails end at the same height, so the
+   * line reaches the join from both sides together. It is tied to the scroll
+   * position, so it never repeats on its own, and scrolling back up undraws
+   * it. Insets of -4px leave room for the round line ends.
+   *
+   * Behind both guards from design-rules §10, longhands only. Without either,
+   * nothing is clipped and the line is simply there.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .flow__line {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 40vh entry-crossing calc(100% + 45vh);
+      }
+
+      .flow__line--down {
+        animation-name: flow-down;
+      }
+
+      /*
+       * "Two pathways" appears as the line reaches it, over about 4vh of
+       * scrolling, as its top passes 55% of the way down the screen, where
+       * the line above it finishes. A deliberate exception, kept at the
+       * project owner's request, to the "no fade-ins from zero" rule in
+       * design-rules §10.
+       */
+      .flow__label {
+        animation-name: flow-appear;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover 44vh cover 48vh;
+      }
+
+      @keyframes flow-appear {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .flow__line--right {
+        animation-name: flow-right;
+      }
+      .flow__line--fork-l {
+        animation-name: flow-fork-l;
+      }
+      .flow__line--fork-r {
+        animation-name: flow-fork-r;
+      }
+      .flow__line--fork-m {
+        animation-name: flow-fork-m;
+      }
+      .flow__line--join-l {
+        animation-name: flow-join-l;
+      }
+      .flow__line--join-r {
+        animation-name: flow-join-r;
+      }
+      .flow__line--join-m {
+        animation-name: flow-join-m;
+      }
+
+      @keyframes flow-down {
+        from {
+          clip-path: inset(-4px -4px calc(100% + 4px) -4px);
+        }
+        to {
+          clip-path: inset(-4px);
+        }
+      }
+
+      @keyframes flow-right {
+        from {
+          clip-path: inset(-4px calc(100% + 4px) -4px -4px);
+        }
+        to {
+          clip-path: inset(-4px);
+        }
+      }
+
+      /* Fork, left half: out from the centre (its right edge) along the top,
+         then down at its middle into the left column. */
+      @keyframes flow-fork-l {
+        0% {
+          clip-path: inset(-4px -4px calc(100% - 4px) calc(100% + 4px));
+        }
+        50% {
+          clip-path: inset(-4px -4px calc(100% - 4px) calc(50% - 4px));
+        }
+        100% {
+          clip-path: inset(-4px -4px -4px calc(50% - 4px));
+        }
+      }
+
+      @keyframes flow-fork-r {
+        0% {
+          clip-path: inset(-4px calc(100% + 4px) calc(100% - 4px) -4px);
+        }
+        50% {
+          clip-path: inset(-4px calc(50% - 4px) calc(100% - 4px) -4px);
+        }
+        100% {
+          clip-path: inset(-4px calc(50% - 4px) -4px -4px);
+        }
+      }
+
+      /* Phones: from the centre out to the spine, then down it. */
+      @keyframes flow-fork-m {
+        0% {
+          clip-path: inset(-4px -4px calc(100% - 4px) calc(100% + 4px));
+        }
+        50% {
+          clip-path: inset(-4px -4px calc(100% - 4px) -4px);
+        }
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+
+      /* Join, left half: down out of the left column, then along the
+         bottom in to the centre (its right edge). */
+      @keyframes flow-join-l {
+        0% {
+          clip-path: inset(-4px calc(50% - 4px) calc(100% + 4px) -4px);
+        }
+        50% {
+          clip-path: inset(-4px calc(50% - 4px) -4px -4px);
+        }
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+
+      @keyframes flow-join-r {
+        0% {
+          clip-path: inset(-4px -4px calc(100% + 4px) calc(50% - 4px));
+        }
+        50% {
+          clip-path: inset(-4px -4px -4px calc(50% - 4px));
+        }
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+
+      /* Phones: down the end of the spine, then back in to the centre. */
+      @keyframes flow-join-m {
+        0% {
+          clip-path: inset(-4px calc(100% - 4px) calc(100% + 4px) -4px);
+        }
+        50% {
+          clip-path: inset(-4px calc(100% - 4px) -4px -4px);
+        }
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+    }
+  }
+</style>

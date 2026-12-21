@@ -106,7 +106,7 @@ The live site uses only two of the ten available themes.
 | --- | --- | --- | --- | --- | --- |
 | `white` (default) | white | black | black | red bg / white text | **yes** — nearly every section |
 | `black` | black | white | white | white bg / black text | **yes** — one section per page |
-| `light` | `#F7F7F7` | black | black | red bg / white text | **the only alternative section background** (see the rule below) |
+| `light` | `#F7F7F7` | black | black | red bg / white text (secondary: white bg, see §6) | **the only alternative section background** (see the rule below) |
 | `bright` | red | white | white | white bg / red text | available, unused |
 | `dark`, `*-bold`, `bright-inverse` | — | — | — | — | unused |
 
@@ -128,6 +128,11 @@ site's rhythm of one black emphasis band per page, and the earlier rule here
 that allowed one black band per page. The `light` theme sets text, headings
 and links exactly as on white; only the background changes. Do not use the
 other unused themes without a decision to change the design language.
+
+**First use.** The home page's Skill Activation diagram (`PathwaysBlock.astro`)
+is a `light` section. Its background is set in that component's own styles,
+not in `global.css`, so it is the only light section so far; the rest of the
+paragraph below still applies.
 
 **Not yet applied to the site.** When this was written, several sections in
 the body of pages still used the `black` theme (for example the home page's
@@ -255,6 +260,12 @@ and was too narrow; 1700px looked no different from 1600px on most screens.
   so paragraphs end at the same right edge as grids and the nav. If a
   narrower reading column is ever reintroduced, keep it flush left; never
   centre it, or the two left edges come back.
+- **One centred section: the Skill Activation diagram** on the home page
+  (`PathwaysBlock.astro`), at the project owner's request in December 2026.
+  It is a diagram that flows down the middle of the page, so its heading,
+  stages, closing statement and button are centred on the column's centre
+  line. Everything else on the page keeps the single left edge; don't take
+  this as licence to centre ordinary text sections.
 - **Page titles and section headings** (`.title-xl`, `.title-lg`) stop at
   90% of the column, so display-size lines break a little earlier than the
   body copy below them. They sit flush left.
@@ -289,6 +300,13 @@ and fill.
 At body size that makes a boxed button about 42–44px tall (9px above and
 below the label, 18px beside it), a typical medium button, with its width
 following the label.
+
+**Secondary buttons on a light (`#F7F7F7`) section have a white
+background**, at the project owner's request in December 2026, instead of
+the transparent fill they have on white. The black border and label stay,
+and so does the hover: black background, white label, as everywhere else.
+Today this is set in `PathwaysBlock.astro`, the only light section; when the
+`light` theme reaches `global.css` (§3), it belongs there.
 
 ### Making a new button
 
@@ -426,6 +444,12 @@ container — plain monochrome glyphs.
 
 - Photography is documentary: real people at real CYH events. No stock imagery,
   no illustration, no icon sets beyond the social glyphs.
+- **One exception: the Skill Activation illustrations**, four hand-drawn line
+  drawings in black and red (`src/assets/icons/*-512.png`), used in the
+  pathways diagram on the home page at the project owner's request in
+  December 2026. They are 512px squares on a transparent background and are
+  shown whole, scaled but never cropped or stretched. They stay inside that
+  diagram; don't spread them to other sections as decoration.
 - Images are presented **uncropped and unfiltered** — no duotone, no red
   overlay, no rounded corners on photos.
 - Event thumbnails are **1:1 square**.
@@ -522,6 +546,21 @@ Rules:
 | White sections lift and fade in as they arrive | 24px, 0.25→1 |
 | Themed bands rise over the section above them | 32px |
 | Header shrinks to a compact floating bar over the first 200px of scroll (§7) | ~110px of height |
+| The Skill Activation diagram's red line draws itself (see below) | — (no travel) |
+
+**The Skill Activation line** draws itself as the reader scrolls, asked for
+by the project owner in December 2026. It is a different kind of motion from
+the rest of this table, nothing moves, so the 20–40px travel budget does not
+apply; every other rule does. It is a CSS scroll-driven animation in
+`PathwaysBlock.astro`, longhands, behind both guards. Each segment of the line
+is revealed by a `clip-path` on its own `view()` timeline, from when its top
+reaches 60% of the way down the screen to when its bottom reaches 55%, so the
+drawn end follows a point just below the middle of the screen, like a pen.
+At the fork it draws out to both pathways at once, and at the join it
+reaches the centre from both sides together. It is tied to the scroll
+position, so it never loops: scrolling back up undraws it. Without support,
+or under reduced motion, the line is simply there in full. Don't add drawn
+lines elsewhere without asking the project owner.
 
 **The stat count-up** is an exception to the scroll-driven rule, asked for
 by the project owner in December 2026. The figures in a stats block (the home

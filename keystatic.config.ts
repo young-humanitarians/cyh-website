@@ -94,6 +94,39 @@ const paragraphArray = (label = 'Paragraphs') =>
   });
 
 /**
+ * One stage of a pathways diagram. Mirrors `flowStage` in
+ * src/content.config.ts.
+ *
+ * The illustration is a text field holding a file path, not an image field,
+ * on purpose: Keystatic's image field only finds files in a folder named
+ * after the page (src/assets/icons/home/), so it would read the diagram's
+ * illustrations, which sit directly in src/assets/icons/, as missing and drop
+ * them the next time the page was saved.
+ */
+const flowStage = (label: string, description?: string) =>
+  fields.object(
+    {
+      title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+      text: fields.text({
+        label: 'Text',
+        description: '**bold**, *italic* and [links](/path) work.',
+        multiline: true,
+      }),
+      image: fields.text({
+        label: 'Illustration',
+        description:
+          'Path to the file, e.g. ../../assets/icons/humanitarian-lens-512.png. Upload new illustrations to src/assets/icons/ first. Leave blank for none.',
+      }),
+      alt: fields.text({
+        label: 'Illustration description',
+        description:
+          'Leave blank when the title already says what the illustration shows: it is then treated as decorative.',
+      }),
+    },
+    { label, description },
+  );
+
+/**
  * Page sections.
  *
  * Stored as { discriminant, value }, which is both what this conditional
@@ -116,6 +149,7 @@ const sectionsField = fields.array(
         { label: 'Organigram', value: 'organigram' },
         { label: 'List from a collection', value: 'collection' },
         { label: 'Ways to donate', value: 'donation' },
+        { label: 'Pathways diagram', value: 'pathways' },
         { label: 'Call to action', value: 'cta' },
       ],
       defaultValue: 'text',
@@ -372,6 +406,38 @@ const sectionsField = fields.array(
         ),
       }),
 
+      pathways: fields.object({
+        heading: fields.text({
+          label: 'Heading',
+          description: 'Centred above the diagram, set like the opening line of a text section.',
+        }),
+        anchor: sectionBase.anchor,
+        start: flowStage('First stage'),
+        centre: flowStage('Centre stage', 'Shown inside the red ring at the centre of the diagram.'),
+        branchLabel: fields.text({
+          label: 'Label where the line splits',
+          description: 'Short, e.g. “Two pathways”.',
+        }),
+        pathways: fields.array(flowStage('Pathway'), {
+          label: 'Pathways',
+          description: 'Exactly two: the line splits into two columns and joins again below them.',
+          itemLabel: (props) => props.fields.title.value || 'Pathway',
+          validation: { length: { min: 2, max: 2 } },
+        }),
+        outcome: fields.object(
+          {
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            text: fields.text({ label: 'Text', multiline: true }),
+          },
+          { label: 'Shared outcome', description: 'Where the two pathways join again.' },
+        ),
+        closing: fields.text({
+          label: 'Closing statement',
+          description: 'Set large under the diagram, above the buttons.',
+          multiline: true,
+        }),
+        actions: actionArray(),
+      }),
       cta: fields.object({
         ...sectionBase,
         body: paragraphArray(),

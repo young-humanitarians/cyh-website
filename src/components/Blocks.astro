@@ -12,6 +12,7 @@ import OrganigramBlock from '~/components/blocks/OrganigramBlock.astro';
 import CollectionBlock from '~/components/blocks/CollectionBlock.astro';
 import DonationBlock from '~/components/blocks/DonationBlock.astro';
 import CtaBlock from '~/components/blocks/CtaBlock.astro';
+import PathwaysBlock from '~/components/blocks/PathwaysBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -56,6 +57,8 @@ const blocks = flattenSections(sections);
         return <DonationBlock block={block} />;
       case 'cta':
         return <CtaBlock block={block} />;
+      case 'pathways':
+        return <PathwaysBlock block={block} />;
     }
   })
 }

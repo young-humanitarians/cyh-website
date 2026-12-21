@@ -79,6 +79,27 @@ const seo = z
 const paragraphs = z.array(z.string()).default([]);
 
 /**
+ * One stage of a pathways diagram: a title, a sentence and an optional
+ * illustration.
+ *
+ * The illustration is a path to a file, written as
+ * `../../assets/icons/<file>.png`. In Keystatic it is a plain text field,
+ * not an image field: Keystatic's image field only finds files in a folder
+ * named after the page (`src/assets/icons/home/`), so it would read these
+ * illustrations, which sit directly in `src/assets/icons/`, as missing and
+ * drop them the next time the page was saved. A blank field means no
+ * illustration. With no `alt`, the illustration is decorative: the title
+ * beside it already says what it shows.
+ */
+const flowStage = (image: SchemaContext['image']) =>
+  z.object({
+    title: z.string(),
+    text: optionalText,
+    image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+    alt: optionalText,
+  });
+
+/**
  * One page section.
  *
  * Stored as `{ discriminant, value }` because that is the shape Keystatic's
@@ -316,6 +337,33 @@ const block = ({ image }: SchemaContext) =>
             }),
           )
           .default([]),
+      }),
+    }),
+
+    /**
+     * A centred diagram that flows down the page: a starting stage, a
+     * central stage drawn inside a ring, two parallel pathways and the
+     * outcome they share, joined by a red line (the home page's Skill
+     * Activation). Always on the light #F7F7F7 background, so it has no
+     * `theme`. See PathwaysBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('pathways'),
+      value: z.object({
+        anchor: optionalText,
+        /** Centred line above the diagram, set like a text block's opening line. */
+        heading: optionalText,
+        start: flowStage(image),
+        /** Shown inside the ring, at the centre of the diagram. */
+        centre: flowStage(image),
+        /** Small label where the line splits, e.g. "Two pathways". */
+        branchLabel: optionalText,
+        /** Exactly two: the line splits into two columns and joins again. */
+        pathways: z.array(flowStage(image)).length(2),
+        outcome: z.object({ title: z.string(), text: optionalText }),
+        /** Statement under the diagram, above the buttons. */
+        closing: optionalText,
+        actions: z.array(action).default([]),
       }),
     }),
 
