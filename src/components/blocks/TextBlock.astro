@@ -91,7 +91,8 @@ const embedUrl = video?.embedUrl;
   .text__opening {
     margin: 0;
     font-family: var(--f-body);
-    font-size: calc(var(--text-size) + 4pt);
+    /* 4pt above the text at the 21px lead size; scales down with it on phones. */
+    font-size: calc(var(--text-size) * 1.25);
     font-weight: 500;
     line-height: var(--lh-body);
   }
@@ -129,11 +130,13 @@ const embedUrl = video?.embedUrl;
   /*
    * 21px, between body copy (18px) and the page header's lead (--t-lg,
    * about 25px on a laptop), at the project owner's request: --t-lg was too
-   * large for several paragraphs of running text. Flat rather than fluid;
-   * it is already --t-lg's phone size, so phones are unchanged.
+   * large for several paragraphs of running text. It shrinks to body size
+   * on phones (see below).
    */
   .text--lead {
-    --text-size: 1.3125rem;
+    /* 18px (body size) on phones, growing to 21px by about 1000px wide:
+       at a fixed 21px a phone line held only five or six words. */
+    --text-size: clamp(1.125rem, 0.48vw + 1.01rem, 1.3125rem);
   }
 
   .text--lead p:not(.text__opening) {
