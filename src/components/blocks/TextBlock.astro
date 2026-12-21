@@ -70,8 +70,14 @@ const { variant, body, items, actions, ...section } = block;
     line-height: var(--lh-heading);
   }
 
+  /*
+   * 21px, between body copy (18px) and the page header's lead (--t-lg,
+   * about 25px on a laptop), at the project owner's request: --t-lg was too
+   * large for several paragraphs of running text. Flat rather than fluid;
+   * it is already --t-lg's phone size, so phones are unchanged.
+   */
   .text--lead p {
-    font-size: var(--t-lg);
+    font-size: 1.3125rem;
   }
 
   /* Two columns of running copy on wide screens, one on narrow. */
