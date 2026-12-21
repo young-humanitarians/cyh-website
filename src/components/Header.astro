@@ -103,12 +103,28 @@ const { navigation, ui, siteName, logoAlt } = settings;
     justify-content: space-between;
     gap: var(--s-5);
     flex-wrap: wrap;
-    padding-block: 6vw;
+    /*
+     * About a quarter shorter than the live site's header (logo plus
+     * 6vw / 2vw of padding), taken entirely out of the padding so the logo
+     * and nav keep their size. Each formula solves 0.75 × (logo + 2 × live
+     * padding) = logo + 2 × padding for that breakpoint's logo size; 2px
+     * more on each side then gives the logo a little breathing room. Never
+     * below 0.75rem, which keeps it above the floating header's compact
+     * padding of 0.625rem (global.css): any less and the bar would gain
+     * padding as it "shrank" on scroll.
+     */
+    padding-block: max(0.75rem, 4.5vw - 6.75px);
   }
 
   @media (min-width: 48rem) {
     .site-header__inner {
-      padding-block: 2vw;
+      padding-block: max(0.75rem, 1.5vw - 6.75px);
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .site-header__inner {
+      padding-block: max(0.75rem, 1.5vw - 12.625px);
     }
   }
 
