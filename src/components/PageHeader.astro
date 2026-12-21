@@ -288,6 +288,33 @@ const videoSources = [video, videoFallback]
     aspect-ratio: 3 / 1;
   }
 
+  /*
+   * On landscape screens the video grows when the reader zooms in, as the
+   * text does, instead of staying the same size on screen (design-rules §9).
+   *
+   * Browser zoom makes the window narrower in CSS pixels, so a width-based
+   * size (the 3:1 strip) never changes on screen. The rem floor does: it
+   * grows with zoom like the text, and once it is taller than the strip the
+   * video's sides are cropped (`cover`). Two limits keep it in check:
+   * - 70svh: it stops growing at 70% of the window's height, so the page
+   *   title always shows below it however far the reader zooms.
+   * - landscape only: zoom keeps a laptop landscape, while a phone held
+   *   upright is portrait, so phones keep the plain strip. A width
+   *   breakpoint could not tell a zoomed laptop from a phone.
+   * max() keeps it never shorter than the strip, so nothing is ever cropped
+   * off the top or bottom.
+   */
+  .page-header {
+    container-type: inline-size;
+  }
+
+  @media (orientation: landscape) {
+    .page-header__banner--video {
+      aspect-ratio: auto;
+      height: max(100cqi / 3, min(30rem, 70svh));
+    }
+  }
+
   .page-header__video {
     display: block;
     width: 100%;

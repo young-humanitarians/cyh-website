@@ -405,7 +405,14 @@ container — plain monochrome glyphs.
   uses one, `public/videos/cyh-intro-lights.webm`, in place of its photo band
   and the red ticker strip that ran across it. A video banner keeps its own
   3:1 shape instead of the photo band's fixed height, so nothing at its edges
-  is cropped. A WebM in AV1 needs an MP4 `videoFallback` alongside it, since
+  is cropped. On landscape screens it also grows when the reader zooms in,
+  as the text does, until it fills 70% of the window's height, cropping its
+  sides as it goes; phones held upright keep the plain strip. Browser zoom
+  makes the window narrower in CSS pixels, so a width-based size alone never
+  changes on screen and looked like a mistake next to the growing text. A
+  width breakpoint was tried first and rejected: it cannot tell a zoomed
+  laptop from a phone, which orientation can, and it made the video jump
+  back to a strip past about 185% zoom. A WebM in AV1 needs an MP4 `videoFallback` alongside it, since
   Safari only plays AV1 on recent hardware; `src/lib/video.ts` labels each
   file with its exact codec so a browser skips one it cannot play. It plays
   silently on a loop, and has a pause/play button (see
