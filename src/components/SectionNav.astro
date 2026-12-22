@@ -102,12 +102,15 @@ const { ui } = await getSiteSettings();
     text-decoration: none;
   }
 
+  /* Bright red on hover and on the current entry, as in the main menu, at
+     the owner's request (December 2026), though it falls below AA beside a
+     #F7F7F7 section. */
   .sidenav__link:hover {
-    color: var(--c-red-dark);
+    color: var(--c-red);
   }
 
   .sidenav__link[aria-current] {
-    color: var(--c-red-dark);
+    color: var(--c-red);
     border-inline-start-color: var(--c-red);
   }
 

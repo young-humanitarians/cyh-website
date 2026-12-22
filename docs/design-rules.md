@@ -441,8 +441,11 @@ anchor link closes it.
 **Section sidebar.** A long page made of distinct sections (Who We Are) can
 list them under a small semibold "On this page" heading (`SectionNav.astro`,
 the page's `sideNav` field): a thin black line with the entries beside it,
-the section being read marked in dark red with a red bar. The highlight is
-driven by an IntersectionObserver, not a scroll listener.
+the section being read marked in red with a red bar, and entries turning red
+on hover. Both use the bright `#ED000C`, as in the main menu, at the project
+owner's request in December 2026, although it falls below AA contrast
+beside a `#F7F7F7` section (§2). The highlight is driven by an
+IntersectionObserver, not a scroll listener.
 
 From 68.75rem (1100px) the list floats in the left margin and stays in view
 as the sections scroll. The sections' text column narrows on both sides to
