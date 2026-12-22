@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import LogoCloud from '~/components/LogoCloud.astro';
 import { href, isExternal } from '~/lib/urls';
 import { inline } from '~/lib/inline';
 import type { Block } from '~/lib/blocks';
@@ -12,16 +12,8 @@ import type { Block } from '~/lib/blocks';
  * PathwaysBlock, it renders its own <section> rather than going through
  * Section.astro, whose themes do not include the light one yet.
  *
- * The logos are an owner-approved exception to "logos in their own colours"
- * (design-rules §9): they show as muted greyscale and darken on hover. Each
- * one's width is set by eye in the content, so the marks weigh the same
- * rather than measuring the same. `multiply` lets the white background of a
- * logo file (Blick's, for one) take on the section's background. Logos with
- * white lettering (TEDxSchaan) are turned solid black instead, since
- * greyscale would keep those letters white and lose them.
- *
- * The logos are not links, so the hover darkening is decoration only;
- * nothing is hidden from touch or keyboard users (§11).
+ * The logos themselves are LogoCloud.astro, shared with the partner logos
+ * on Who We Are; their greyscale treatment is explained there.
  */
 interface Props {
   block: Block<'press'>;
@@ -30,13 +22,6 @@ interface Props {
 const { block } = Astro.props;
 const { anchor, heading, logos, link } = block;
 const headingId = anchor ? `${anchor}-heading` : undefined;
-
-/* Split the list into rows where an entry starts a new one. */
-const rows: (typeof logos)[] = [];
-for (const logo of logos) {
-  if (logo.newRow || rows.length === 0) rows.push([]);
-  rows[rows.length - 1]!.push(logo);
-}
 
 const hasLink = Boolean(link?.label && link?.href);
 const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noopener' } : {};
@@ -51,36 +36,7 @@ const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noop
   <div class="wrap">
     {heading && <h2 id={headingId} class="press__title" set:html={inline(heading)} />}
 
-    {
-      rows.length > 0 && (
-        <ul class="press__logos" role="list">
-          {rows.map((row, i) => (
-            <li class:list={['press__row', i > 0 && 'press__row--offset']}>
-              <ul class="press__row-list" role="list">
-                {row.map((logo) => (
-                  <li
-                    class:list={['press__mark', logo.tone === 'black' && 'press__mark--black']}
-                    style={`--w: ${logo.width}px`}
-                  >
-                    {logo.image ? (
-                      <Image
-                        src={logo.image}
-                        alt={logo.name}
-                        widths={[logo.width, logo.width * 2]}
-                        sizes={`${logo.width}px`}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span class="press__name">{logo.name}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    <LogoCloud logos={logos} />
 
     {
       hasLink && link && (
@@ -113,68 +69,6 @@ const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noop
     line-height: var(--lh-body);
   }
 
-  .press__logos,
-  .press__row-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .press__logos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-5);
-    max-width: 52rem;
-    margin-inline: auto;
-  }
-
-  .press__row-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-5) clamp(1.25rem, 3.7vw, 2.75rem);
-  }
-
-  /* The second row sits a little wider apart, so the two rows stagger. */
-  .press__row--offset .press__row-list {
-    column-gap: clamp(1.5rem, 4.8vw, 3.25rem);
-  }
-
-  .press__mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--w);
-    max-width: 100%;
-    min-height: 3rem;
-  }
-
-  .press__mark :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 3.3rem;
-    object-fit: contain;
-    filter: grayscale(1);
-    mix-blend-mode: multiply;
-    opacity: 0.58;
-    transition: opacity 200ms ease;
-  }
-
-  .press__mark--black :global(img) {
-    filter: brightness(0);
-  }
-
-  .press__mark:hover :global(img) {
-    opacity: 0.95;
-  }
-
-  /* Until a logo file is added, the outlet's name stands in. */
-  .press__name {
-    font-weight: 500;
-  }
-
   .press__more {
     margin: var(--s-5) 0 0;
   }
@@ -191,18 +85,5 @@ const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noop
 
   .press__more a:hover {
     color: var(--c-red-dark);
-  }
-
-  @media (max-width: 40rem) {
-    .press__mark {
-      width: min(var(--w), 7.25rem);
-      min-height: 2.6rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .press__mark :global(img) {
-      transition: none;
-    }
   }
 </style>

@@ -1,0 +1,231 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * One line of logos sliding slowly sideways, without end: the partner logos
+ * under the partner columns on Who We Are (PartnerColumnsBlock).
+ *
+ * The logos keep their own colours (design-rules §9) and all stand at one
+ * height, so the files must be cropped tight to the logo. `multiply` lets a
+ * white background in a logo file take on the section's background.
+ *
+ * The line is the list followed by enough copies to fill the widest window;
+ * the copies are hidden from screen readers, so each partner is read out
+ * once. The track slides left by one copy's width and starts over, which
+ * lands exactly where it began.
+ *
+ * There are no navigation buttons, at the owner's request: clicking or
+ * tapping the line pauses it and starts it again. Under it lies a
+ * transparent button covering the whole line, so the same toggle works from
+ * the keyboard (Tab, then Enter or Space) and is announced as "Pause the
+ * partner logos" / "Play the partner logos". Motion that starts by itself
+ * must be stoppable (WCAG 2.2.2). It only moves once the script has run and
+ * the reader has not asked for reduced motion; such a reader can still start
+ * it with the button. Without JavaScript the line stands still and there is
+ * no button.
+ */
+interface Logo {
+  name: string;
+  image?: ImageMetadata | undefined;
+}
+
+interface Props {
+  logos: Logo[];
+}
+
+const { logos } = Astro.props;
+const { ui } = await getSiteSettings();
+
+/** Logo height and gap in px at full size, matching --lc-h and --lc-gap. */
+const HEIGHT = 56;
+const GAP = 56;
+/** Slide speed, slow enough to read the names as they pass. */
+const SPEED = 30;
+/** Wider than any window the section's content box can be. */
+const WIDEST = 1600;
+
+/** Each logo's width at the shared height, from the file's own shape. */
+const marks = logos.map((logo) => ({
+  ...logo,
+  width: logo.image ? Math.round((HEIGHT * logo.image.width) / logo.image.height) : 160,
+}));
+
+const copyWidth = marks.reduce((sum, mark) => sum + mark.width + GAP, 0);
+/* Enough copies that one copy's slide never shows a gap at the end. */
+const copies = Math.max(2, Math.ceil(WIDEST / Math.max(copyWidth, 1)) + 1);
+const duration = Math.round(copyWidth / SPEED);
+---
+
+{
+  marks.length > 0 && (
+    <div class="lc" data-logo-carousel>
+      <div class="lc__viewport">
+        <div class="lc__track" style={`--lc-copies: ${copies}; --lc-duration: ${duration}s`}>
+          {Array.from({ length: copies }, (_, copy) => (
+            <ul class="lc__list" role="list" aria-hidden={copy > 0 ? 'true' : undefined}>
+              {marks.map((mark) => (
+                <li class="lc__mark">
+                  {mark.image ? (
+                    <Image
+                      src={mark.image}
+                      alt={copy > 0 ? '' : mark.name}
+                      widths={[mark.width, mark.width * 2]}
+                      sizes={`${mark.width}px`}
+                      style={`--lc-ratio: ${mark.image.width} / ${mark.image.height}`}
+                    />
+                  ) : (
+                    <span class="lc__name">{mark.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+      <button
+        type="button"
+        class="lc__toggle"
+        data-logo-carousel-toggle
+        data-label-pause={ui.logoCarouselPause}
+        data-label-play={ui.logoCarouselPlay}
+        hidden
+      >
+        <span class="visually-hidden" data-logo-carousel-label>
+          {ui.logoCarouselPause}
+        </span>
+      </button>
+    </div>
+  )
+}
+
+<style>
+  .lc {
+    /* Matches HEIGHT and GAP in the frontmatter. */
+    --lc-h: 3.5rem;
+    --lc-gap: 3.5rem;
+    position: relative;
+  }
+
+  /* The ends fade out, so logos slide in and out rather than being cut. */
+  .lc__viewport {
+    overflow: hidden;
+    padding-block: var(--s-3);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .lc__track {
+    display: flex;
+    width: max-content;
+  }
+
+  .lc__list {
+    display: flex;
+    align-items: center;
+    gap: var(--lc-gap);
+    margin: 0;
+    /* The gap after the last logo, so every copy is the same width. */
+    padding: 0 var(--lc-gap) 0 0;
+    list-style: none;
+  }
+
+  .lc__mark {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+
+  .lc__mark :global(img) {
+    display: block;
+    height: var(--lc-h);
+    width: auto;
+    aspect-ratio: var(--lc-ratio);
+    mix-blend-mode: multiply;
+  }
+
+  .lc__name {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* The whole line is the pause/play control. */
+  .lc__toggle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .lc__toggle:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 4px;
+  }
+
+  .lc__toggle[hidden] {
+    display: none;
+  }
+
+  /* Ambient motion, an owner-approved exception (design-rules §10). The
+     script sets data-state, so without it nothing moves. */
+  .lc[data-state] .lc__track {
+    animation-name: lc-slide;
+    animation-duration: var(--lc-duration);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .lc[data-state='paused'] .lc__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes lc-slide {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: calc(-100% / var(--lc-copies)) 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .lc {
+      --lc-h: 2.5rem;
+      --lc-gap: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  /*
+   * The pause/play toggle. It starts the slide for readers who have not
+   * asked for reduced motion; under reduced motion the line waits, paused,
+   * for the reader to press it.
+   */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const carousel of document.querySelectorAll<HTMLElement>('[data-logo-carousel]')) {
+    const toggle = carousel.querySelector<HTMLButtonElement>('[data-logo-carousel-toggle]');
+    const label = toggle?.querySelector<HTMLElement>('[data-logo-carousel-label]');
+    if (!toggle) continue;
+
+    const set = (state: 'playing' | 'paused') => {
+      carousel.dataset.state = state;
+      if (label) {
+        label.textContent =
+          (state === 'paused' ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? '';
+      }
+    };
+
+    toggle.addEventListener('click', () => {
+      set(carousel.dataset.state === 'paused' ? 'playing' : 'paused');
+    });
+
+    toggle.hidden = false;
+    set(reduce ? 'paused' : 'playing');
+  }
+</script>

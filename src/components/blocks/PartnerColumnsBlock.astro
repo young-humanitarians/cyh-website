@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
+import LogoCarousel from '~/components/LogoCarousel.astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
@@ -24,7 +25,9 @@ import type { Block } from '~/lib/blocks';
  * A red line stands in the middle of the gap. With a `bridge` heading it
  * runs on below the columns and branches across their width, an
  * upside-down T, with the heading for the next group of partners centred
- * under it. Both strokes draw themselves on scroll.
+ * under it. Both strokes draw themselves on scroll. A sliding line of
+ * partner logos (LogoCarousel.astro) can follow, closed by a red line like
+ * the T's bar that spreads out the same way.
  *
  * Logos keep their own colours (design-rules §9), with no box, border or
  * shadow. Each one's width is set by eye in the content so the marks weigh
@@ -35,7 +38,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { partners, bridge, bridgeText, placeholder, ...section } = block;
+const { partners, bridge, bridgeText, logos, placeholder, ...section } = block;
 const { ui } = await getSiteSettings();
 
 /** "https://www.icrc.org/" → "icrc.org", for the link label. */
@@ -87,6 +90,14 @@ function domain(url: string): string {
             <div class="pc__bar" aria-hidden="true" />
             <h3 class="pc__bridge" set:html={inline(bridge)} />
             {bridgeText && <p class="pc__bridge-text" set:html={inline(bridgeText)} />}
+          </>
+        )}
+        {logos.length > 0 && (
+          <>
+            <div class="pc__logos">
+              <LogoCarousel logos={logos} />
+            </div>
+            <div class="pc__rule" aria-hidden="true" />
           </>
         )}
       </div>
@@ -165,6 +176,11 @@ function domain(url: string): string {
     text-align: justify;
   }
 
+  /* The partner logo carousel under the text. */
+  .pc__logos {
+    margin-block-start: var(--s-7);
+  }
+
   /* The text under the bridge heading spans the two columns exactly: its
      left edge is the ICRC text's, its right edge the MSF text's. */
   .pc__bridge-text {
@@ -205,8 +221,9 @@ function domain(url: string): string {
     text-underline-offset: 0.2em;
   }
 
-  /* The line belongs to the side-by-side layout only. */
-  .pc__bar {
+  /* The lines belong to the side-by-side layout only. */
+  .pc__bar,
+  .pc__rule {
     display: none;
   }
 
@@ -248,6 +265,23 @@ function domain(url: string): string {
 
     .pc__bridge {
       margin-block-start: var(--s-8);
+    }
+
+    /* The line under the logo cloud: the bar's width and stroke. The box
+       stays still and only its ::before scales, so the box's view timeline
+       is not measured off a moving element. */
+    .pc__rule {
+      display: block;
+      width: calc(0.7 * min(100%, 55rem + var(--pc-gap)));
+      height: 2px;
+      margin: var(--s-8) auto 0;
+    }
+
+    .pc__rule::before {
+      content: '';
+      display: block;
+      height: 100%;
+      background: var(--c-accent);
     }
   }
 
@@ -323,6 +357,26 @@ function domain(url: string): string {
         animation-fill-mode: both;
         animation-timeline: --pc-line;
         animation-range: entry calc(148% + 112px) entry calc(148% + 272px);
+      }
+
+      /*
+       * The line under the logos spreads like the bar, over 160px of
+       * scrolling with the same easing, on its own timeline: it starts once
+       * the line is 40px above the bottom of the window. The ranges are in
+       * px, not vh, because the page runs out of scroll soon after (only
+       * the section's padding and the footer follow).
+       */
+      .pc__rule {
+        view-timeline-name: --pc-rule;
+        view-timeline-axis: block;
+      }
+
+      .pc__rule::before {
+        animation-name: pc-bar;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --pc-rule;
+        animation-range: cover 40px cover 200px;
       }
 
       @keyframes pc-stem {

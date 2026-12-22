@@ -685,6 +685,22 @@ not move until the reader presses Play. Its scrollbar is always visible.
 Same mechanism as the carousel: `requestAnimationFrame` while on screen,
 never a scroll listener to drive the motion.
 
+**The partner logo carousel** under the partner columns on Who We Are
+(`LogoCarousel.astro`) is ambient motion too, asked for by the project
+owner in December 2026: one line of partner logos, in their own colours at
+one shared height, sliding left at 30px a second without end (the list is
+repeated, the copies `aria-hidden`). It has no visible buttons, at the
+owner's request: a transparent button covers the whole line, so a click or
+tap pauses and restarts it, and keyboard users reach the same toggle with
+Tab (it has a focus ring and reads "Pause the partner logos" / "Play the
+partner logos", the `logoCarouselPause` and `logoCarouselPlay` strings).
+Under reduced motion it waits, paused, until the reader starts it; without
+JavaScript it stands still. Under it, a red line like the bar of the
+upside-down T above spreads out from the centre on scroll over the same
+160px; it is a drawn line of the kind the Skill Activation line rules
+cover. Don't reuse the carousel for other content without asking the
+project owner.
+
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.
 

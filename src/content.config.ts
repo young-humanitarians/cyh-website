@@ -119,6 +119,20 @@ const flowStage = (image: SchemaContext['image']) =>
  * from the schema. Components receive the flattened `{ type, ...value }` form
  * via flattenSections() in src/lib/blocks.ts.
  */
+/** One logo in a logo cloud (LogoCloud.astro): the home page's "Featured in". */
+const cloudLogo = ({ image }: SchemaContext) =>
+  z.object({
+    /** The organisation's name, used as the logo's alt text. */
+    name: z.string(),
+    image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+    /** Display width in px, set by eye so the logos weigh the same. */
+    width: z.number().default(110),
+    /** "black" for logos with white parts that greyscale would lose. */
+    tone: z.enum(['grey', 'black']).default('grey'),
+    /** Start a new row with this logo. */
+    newRow: z.boolean().default(false),
+  });
+
 const block = ({ image }: SchemaContext) =>
   z.discriminatedUnion('discriminant', [
     /** Running copy, optionally as a large standalone statement. */
@@ -402,21 +416,7 @@ const block = ({ image }: SchemaContext) =>
       value: z.object({
         anchor: optionalText,
         heading: optionalText,
-        logos: z
-          .array(
-            z.object({
-              /** The outlet's name, used as the logo's alt text. */
-              name: z.string(),
-              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
-              /** Display width in px, set by eye so the logos weigh the same. */
-              width: z.number().default(110),
-              /** "black" for logos with white parts that greyscale would lose. */
-              tone: z.enum(['grey', 'black']).default('grey'),
-              /** Start a new row with this logo. */
-              newRow: z.boolean().default(false),
-            }),
-          )
-          .default([]),
+        logos: z.array(cloudLogo({ image })).default([]),
         link: link.optional(),
       }),
     }),
@@ -438,6 +438,19 @@ const block = ({ image }: SchemaContext) =>
         bridge: optionalText,
         /** Body text under the bridge heading, as wide as the two columns. */
         bridgeText: optionalText,
+        /**
+         * Partner logos under that text, in a carousel (LogoCarousel.astro),
+         * in their own colours at one shared height.
+         */
+        logos: z
+          .array(
+            z.object({
+              /** The organisation's name, used as the logo's alt text. */
+              name: z.string(),
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            }),
+          )
+          .default([]),
         partners: z
           .array(
             z.object({
@@ -897,6 +910,9 @@ const settings = defineCollection({
       carouselPause: z.string(),
       carouselPlay: z.string(),
       closeProfile: z.string(),
+      /** The partner logo carousel on Who We Are. */
+      logoCarouselPause: z.string(),
+      logoCarouselPlay: z.string(),
       /** The "Meet the CYH" directory. */
       directorySearch: z.string(),
       directorySearchPlaceholder: z.string(),

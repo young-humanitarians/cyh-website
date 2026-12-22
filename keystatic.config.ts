@@ -110,6 +110,40 @@ const paragraphArray = (label = 'Paragraphs') =>
  * illustrations, which sit directly in src/assets/icons/, as missing and drop
  * them the next time the page was saved.
  */
+/** A logo cloud's logos: the home page's "Featured in". */
+const cloudLogos = (nameLabel: string, nameDescription: string) =>
+  fields.array(
+    fields.object({
+      name: fields.text({
+        label: nameLabel,
+        description: nameDescription,
+        validation: { isRequired: true },
+      }),
+      // A path, not an image field, for the same reason as flowStage below.
+      image: fields.text({
+        label: 'Logo file',
+        description:
+          'Path to the file, e.g. ../../assets/media-logos/nzz.png. Upload new logos to src/assets/media-logos/ first.',
+      }),
+      width: fields.integer({
+        label: 'Width in pixels',
+        description:
+          'Set by eye so that every logo looks about as heavy as the others: wide, thin wordmarks wider, compact marks narrower. Most sit between 70 and 150.',
+        defaultValue: 110,
+      }),
+      tone: fields.select({
+        label: 'Shown as',
+        options: [
+          { label: 'Grey', value: 'grey' },
+          { label: 'Solid black (for logos with white lettering)', value: 'black' },
+        ],
+        defaultValue: 'grey',
+      }),
+      newRow: fields.checkbox({ label: 'Start a new row with this logo' }),
+    }),
+    { label: 'Logos', itemLabel: (props) => props.fields.name.value || 'Logo' },
+  );
+
 const flowStage = (label: string, description?: string) =>
   fields.object(
     {
@@ -446,37 +480,7 @@ const sectionsField = fields.array(
       press: fields.object({
         heading: fields.text({ label: 'Heading', description: 'Centred above the logos.' }),
         anchor: sectionBase.anchor,
-        logos: fields.array(
-          fields.object({
-            name: fields.text({
-              label: 'Outlet',
-              description: 'The name of the paper, broadcaster or event. Read out in place of the logo.',
-              validation: { isRequired: true },
-            }),
-            // A path, not an image field, for the same reason as flowStage above.
-            image: fields.text({
-              label: 'Logo file',
-              description:
-                'Path to the file, e.g. ../../assets/media-logos/nzz.png. Upload new logos to src/assets/media-logos/ first.',
-            }),
-            width: fields.integer({
-              label: 'Width in pixels',
-              description:
-                'Set by eye so that every logo looks about as heavy as the others: wide, thin wordmarks wider, compact marks narrower. Most sit between 70 and 150.',
-              defaultValue: 110,
-            }),
-            tone: fields.select({
-              label: 'Shown as',
-              options: [
-                { label: 'Grey', value: 'grey' },
-                { label: 'Solid black (for logos with white lettering)', value: 'black' },
-              ],
-              defaultValue: 'grey',
-            }),
-            newRow: fields.checkbox({ label: 'Start a new row with this logo' }),
-          }),
-          { label: 'Logos', itemLabel: (props) => props.fields.name.value || 'Logo' },
-        ),
+        logos: cloudLogos('Outlet', 'The name of the paper, broadcaster or event. Read out in place of the logo.'),
         link: fields.object(
           {
             label: fields.text({ label: 'Link text' }),
@@ -498,6 +502,26 @@ const sectionsField = fields.array(
           description: 'Optional. Under that heading, as wide as the two columns, justified. **bold** and [links](/path) work.',
           multiline: true,
         }),
+        logos: fields.array(
+          fields.object({
+            name: fields.text({
+              label: 'Partner',
+              description: 'Full name. Read out in place of the logo.',
+              validation: { isRequired: true },
+            }),
+            // A path, not an image field, for the same reason as flowStage below.
+            image: fields.text({
+              label: 'Logo file',
+              description:
+                'Path to the file, e.g. ../../assets/media-logos/unhcr.png. Upload new logos to src/assets/media-logos/ first, cropped tight to the logo: every logo is shown at the same height.',
+            }),
+          }),
+          {
+            label: 'Partner logos',
+            description: 'Shown in their own colours in a sliding row under the text for the next group.',
+            itemLabel: (props) => props.fields.name.value || 'Logo',
+          },
+        ),
         partners: fields.array(
           fields.object({
             label: fields.text({
@@ -1318,6 +1342,8 @@ export default config({
             carouselPause: fields.text({ label: 'Carousel: pause' }),
             carouselPlay: fields.text({ label: 'Carousel: play' }),
             closeProfile: fields.text({ label: 'Carousel: close profile' }),
+            logoCarouselPause: fields.text({ label: 'Partner logos: pause (read out, not shown)' }),
+            logoCarouselPlay: fields.text({ label: 'Partner logos: play (read out, not shown)' }),
             directorySearch: fields.text({ label: 'Directory: search label' }),
             directorySearchPlaceholder: fields.text({ label: 'Directory: search placeholder' }),
             directoryFilterBy: fields.text({ label: 'Directory: "Filter by"' }),

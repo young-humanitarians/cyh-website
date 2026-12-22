@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * A compact, centred cloud of logos in rows, the second row staggered
+ * slightly wider. Used by the home page's "Featured in" (PressBlock).
+ *
+ * The logos are an owner-approved exception to "logos in their own colours"
+ * (design-rules §9): they show as muted greyscale and darken on hover. Each
+ * one's width is set by eye in the content, so the marks weigh the same
+ * rather than measuring the same. `multiply` lets a white background in a
+ * logo file take on the section's background. Logos with white lettering
+ * (TEDxSchaan) are turned solid black instead, since greyscale would keep
+ * those letters white and lose them.
+ *
+ * The logos are not links, so the hover darkening is decoration only;
+ * nothing is hidden from touch or keyboard users (§11).
+ */
+interface Logo {
+  name: string;
+  image?: ImageMetadata | undefined;
+  width: number;
+  tone: 'grey' | 'black';
+  newRow: boolean;
+}
+
+interface Props {
+  logos: Logo[];
+}
+
+const { logos } = Astro.props;
+
+/* Split the list into rows where an entry starts a new one. */
+const rows: Logo[][] = [];
+for (const logo of logos) {
+  if (logo.newRow || rows.length === 0) rows.push([]);
+  rows[rows.length - 1]!.push(logo);
+}
+---
+
+{
+  rows.length > 0 && (
+    <ul class="logo-cloud" role="list">
+      {rows.map((row, i) => (
+        <li class:list={['logo-cloud__row', i > 0 && 'logo-cloud__row--offset']}>
+          <ul class="logo-cloud__row-list" role="list">
+            {row.map((logo) => (
+              <li
+                class:list={['logo-cloud__mark', logo.tone === 'black' && 'logo-cloud__mark--black']}
+                style={`--w: ${logo.width}px`}
+              >
+                {logo.image ? (
+                  <Image
+                    src={logo.image}
+                    alt={logo.name}
+                    widths={[logo.width, logo.width * 2]}
+                    sizes={`${logo.width}px`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="logo-cloud__name">{logo.name}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .logo-cloud,
+  .logo-cloud__row-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .logo-cloud {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .logo-cloud__row-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-5) clamp(1.25rem, 3.7vw, 2.75rem);
+  }
+
+  /* The second row sits a little wider apart, so the two rows stagger. */
+  .logo-cloud__row--offset .logo-cloud__row-list {
+    column-gap: clamp(1.5rem, 4.8vw, 3.25rem);
+  }
+
+  .logo-cloud__mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--w);
+    max-width: 100%;
+    min-height: 3rem;
+  }
+
+  .logo-cloud__mark :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 3.3rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    mix-blend-mode: multiply;
+    opacity: 0.58;
+    transition: opacity 200ms ease;
+  }
+
+  .logo-cloud__mark--black :global(img) {
+    filter: brightness(0);
+  }
+
+  .logo-cloud__mark:hover :global(img) {
+    opacity: 0.95;
+  }
+
+  /* Until a logo file is added, the name stands in. */
+  .logo-cloud__name {
+    font-weight: 500;
+  }
+
+  @media (max-width: 40rem) {
+    .logo-cloud__mark {
+      width: min(var(--w), 7.25rem);
+      min-height: 2.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-cloud__mark :global(img) {
+      transition: none;
+    }
+  }
+</style>

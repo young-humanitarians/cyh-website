@@ -143,6 +143,8 @@ ui:
   carouselPause: Pause
   carouselPlay: Play
   closeProfile: Close profile
+  logoCarouselPause: Pause the partner logos
+  logoCarouselPlay: Play the partner logos
   directorySearch: Search the directory
   directorySearchPlaceholder: Search by name, role or keyword…
   directoryFilterBy: Filter by
