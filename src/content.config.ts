@@ -68,6 +68,11 @@ const blockBase = {
    * unfinished so nothing incomplete can pass for finished copy.
    */
   placeholder: optionalText,
+  /**
+   * Leaves the section out of the built page while keeping its settings in
+   * the file, so it can be switched back on without being rebuilt.
+   */
+  hidden: z.boolean().optional(),
 };
 
 const seo = z

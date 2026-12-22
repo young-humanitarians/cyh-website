@@ -26,9 +26,9 @@ export type Action = Block<'text'>['actions'][number];
 
 /** Stored shape → component shape. */
 export function flattenSections(sections: readonly StoredSection[]): PageSection[] {
-  return sections.map(
-    (section) => ({ type: section.discriminant, ...section.value }) as PageSection,
-  );
+  return sections
+    .filter((section) => !('hidden' in section.value && section.value.hidden))
+    .map((section) => ({ type: section.discriminant, ...section.value }) as PageSection);
 }
 
 /**

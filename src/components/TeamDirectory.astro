@@ -346,6 +346,24 @@ const searchId = 'dir-search';
         text.allRoles!,
       );
 
+    /*
+     * A <select> is as wide as its longest option, so "All teams" would take
+     * the room of "Skill Activation & Impact Measurement". Each is sized to
+     * the option showing instead (CSS max-width still caps it).
+     */
+    const measure = document.createElement('span');
+    measure.className = 'dir__measure';
+    measure.setAttribute('aria-hidden', 'true');
+    root.append(measure);
+    const fit = (select: HTMLSelectElement) => {
+      const style = getComputedStyle(select);
+      measure.style.font = style.font;
+      measure.textContent = select.selectedOptions[0]?.text ?? '';
+      const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      select.style.width = `${Math.ceil(measure.getBoundingClientRect().width + padding) + 2}px`;
+    };
+    const fitAll = () => [department, team, role].forEach(fit);
+
     fill(department, affiliations.map((a) => a.d), text.allDepartments!);
     updateTeams();
     updateRoles();
@@ -483,6 +501,7 @@ const searchId = 'dir-search';
       empty.hidden = total > 0;
       clear.hidden = !(search.value || department.value || team.value || role.value);
       renderContext();
+      fitAll();
       renderPager(total ? pages : 1);
       place();
     };
@@ -537,6 +556,9 @@ const searchId = 'dir-search';
     }).observe(grid);
 
     $<HTMLElement>('[data-dir-controls]').hidden = false;
+    // Again once Poppins has loaded, and when the phone size changes the font.
+    document.fonts?.ready.then(fitAll);
+    window.addEventListener('resize', fitAll);
     render();
   }
 </script>
@@ -648,6 +670,13 @@ const searchId = 'dir-search';
     font-weight: 500;
     text-overflow: ellipsis;
     cursor: pointer;
+  }
+
+  .dir__measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: pre;
+    pointer-events: none;
   }
 
   .dir__clear {

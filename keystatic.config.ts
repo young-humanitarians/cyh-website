@@ -77,6 +77,12 @@ const sectionBase = {
       'Shown, clearly marked as unfinished, while this section has no content yet. Delete it once the content is in.',
     multiline: true,
   }),
+  hidden: fields.checkbox({
+    label: 'Hide this section',
+    description:
+      'Leaves it off the page but keeps its settings, so it can be switched back on. Remove any menu or "On this page" link to it as well.',
+    defaultValue: false,
+  }),
 };
 
 const statsArray = fields.array(
