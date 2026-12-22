@@ -48,9 +48,15 @@ const action = z.object({
  */
 const theme = z.enum(['white', 'black', 'bright']).default('white');
 
+/**
+ * A section's background: the page header's options plus `light`, the
+ * #F7F7F7 band (design-rules §3), used to set sections apart without black.
+ */
+const sectionTheme = z.enum(['white', 'light', 'black', 'bright']).default('white');
+
 /** Fields every block shares. */
 const blockBase = {
-  theme,
+  theme: sectionTheme,
   /** Anchor target, so navigation and in-page links can point at a section. */
   anchor: optionalText,
   heading: optionalText,
@@ -478,6 +484,11 @@ const pages = defineCollection({
         .optional(),
       /** Renders the MDX body. Omit to use `sections` only. */
       showBody: z.boolean().default(true),
+      /**
+       * A floating list of the page's sections beside them, highlighting the
+       * one being read. Each entry names a section by its `anchor`.
+       */
+      sideNav: z.array(z.object({ label: z.string(), anchor: z.string() })).default([]),
       sections: z.array(block({ image })).default([]),
       order: z.number().default(0),
     }),
@@ -719,7 +730,10 @@ const settings = defineCollection({
       z.object({
         label: z.string(),
         href: optionalText,
-        children: z.array(link).default([]),
+        /** Sub-menu entries; each can list its own sections (anchor links), shown indented. */
+        children: z
+          .array(link.extend({ children: z.array(link).default([]) }))
+          .default([]),
       }),
     ),
     social: z.array(
@@ -751,6 +765,8 @@ const settings = defineCollection({
       closeMenu: z.string(),
       mainNavigation: z.string(),
       footerNavigation: z.string(),
+      /** Label of the floating list of a page's sections (SectionNav). */
+      sectionNavigation: z.string(),
       socialNavigation: z.string(),
       upcomingEvents: z.string(),
       pastEvents: z.string(),

@@ -1,0 +1,249 @@
+---
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * A list of a page's sections, with the section being read highlighted.
+ * Wraps the page's blocks, which render into the slot; their bands keep
+ * their full-width backgrounds.
+ *
+ * Two forms, never both:
+ *
+ *   floating  — from 62rem (the desktop menu's breakpoint): the list sits at
+ *               the content's left edge and stays in view while the sections
+ *               scroll. The sections' content moves right to make room for
+ *               it, so the two never overlap. This is the owner's chosen
+ *               version (December 2026); a variant that only floated in the
+ *               empty margin, leaving the content centred, needed a screen
+ *               over 2000px wide and was rejected.
+ *   compact   — narrower screens: a collapsible "On this page" menu above
+ *               the first section.
+ *
+ * The highlight comes from an IntersectionObserver watching the sections,
+ * not from a scroll listener (design-rules §10). Without JavaScript both
+ * forms are still working jump links, just without the highlight.
+ */
+interface Props {
+  items: { label: string; anchor: string }[];
+}
+
+const { items } = Astro.props;
+const { ui } = await getSiteSettings();
+---
+
+<div class="with-sidenav" data-sidenav>
+  <div class="sidenav-compact">
+    <div class="wrap">
+      <details class="sidenav-compact__menu" data-sidenav-compact>
+        <summary class="sidenav-compact__summary">{ui.sectionNavigation}</summary>
+        <ul class="sidenav__list" role="list">
+          {
+            items.map((item) => (
+              <li>
+                <a class="sidenav__link" href={`#${item.anchor}`} data-sidenav-link={item.anchor}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <div class="sidenav-layer">
+    <div class="wrap sidenav-layer__wrap">
+    <nav class="sidenav" aria-labelledby="sidenav-heading">
+      <p id="sidenav-heading" class="sidenav__heading">{ui.sectionNavigation}</p>
+      <ul class="sidenav__list" role="list">
+        {
+          items.map((item) => (
+            <li>
+              <a class="sidenav__link" href={`#${item.anchor}`} data-sidenav-link={item.anchor}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    </div>
+  </div>
+
+  <slot />
+</div>
+
+<style>
+  .with-sidenav {
+    --sidenav-width: 11rem;
+    --sidenav-gap: var(--s-7);
+    position: relative;
+  }
+
+  /* -- shared: the thin black line with the red marker on the active entry -- */
+
+  .sidenav__list {
+    display: grid;
+    gap: var(--s-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: 1px solid var(--c-black);
+  }
+
+  .sidenav__link {
+    display: block;
+    /* The marker on the active entry overlays the list's own line. */
+    margin-inline-start: -1px;
+    padding: var(--s-1) var(--s-3);
+    border-inline-start: 3px solid transparent;
+    /* The same size as the main menu's entries (Header.astro). */
+    font-size: var(--t-base);
+    color: var(--c-black);
+    text-decoration: none;
+  }
+
+  .sidenav__link:hover {
+    color: var(--c-red-dark);
+  }
+
+  .sidenav__link[aria-current] {
+    color: var(--c-red-dark);
+    border-inline-start-color: var(--c-red);
+  }
+
+  /* -- compact: a collapsible menu above the first section -- */
+
+  .sidenav-compact {
+    padding-block-end: var(--s-6);
+  }
+
+  .sidenav-compact__menu {
+    border-block: 1px solid var(--c-black);
+  }
+
+  .sidenav-compact__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding-block: var(--s-2);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .sidenav-compact__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A plus that turns into a minus when the menu is open. */
+  .sidenav-compact__summary::after {
+    content: '+';
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1;
+  }
+
+  .sidenav-compact__menu[open] .sidenav-compact__summary::after {
+    content: '−';
+  }
+
+  .sidenav-compact__menu .sidenav__list {
+    margin-block-end: var(--s-4);
+  }
+
+  /* -- floating: at the content's left edge, with the content moved over -- */
+
+  .sidenav-layer {
+    display: none;
+  }
+
+  @media (min-width: 62rem) {
+    .sidenav-compact {
+      display: none;
+    }
+
+    /* A layer over the bands, as tall as all of them, so the list can stick
+       from the first section to the last. */
+    .sidenav-layer {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .sidenav-layer__wrap {
+      height: 100%;
+    }
+
+    .sidenav {
+      position: sticky;
+      /* Clear of the floating header. */
+      inset-block-start: 7rem;
+      width: var(--sidenav-width);
+      padding-block: var(--s-9);
+      pointer-events: auto;
+    }
+
+    /* The sections' content starts to the right of the list. */
+    .with-sidenav :global(.section > .wrap) {
+      padding-inline-start: calc(var(--gutter) + var(--sidenav-width) + var(--sidenav-gap));
+    }
+  }
+
+  /* Small and semibold, starting where the entries' text starts. */
+  .sidenav__heading {
+    margin: 0 0 var(--s-3);
+    padding-inline-start: calc(3px + var(--s-3));
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sidenav]').forEach((root) => {
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-sidenav-link]')];
+    const ids = [...new Set(links.map((link) => link.dataset.sidenavLink ?? ''))];
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    // Choosing a section in the compact menu closes it.
+    const compact = root.querySelector<HTMLDetailsElement>('[data-sidenav-compact]');
+    compact?.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', () => {
+        compact.open = false;
+      }),
+    );
+
+    if (sections.length === 0) return;
+
+    // Highlight the section being read: the first one crossing a thin band a
+    // third of the way down the screen.
+    const visible = new Set<Element>();
+    const mark = () => {
+      const current = sections.find((section) => visible.has(section));
+      if (!current) return;
+      for (const link of links) {
+        if (link.dataset.sidenavLink === current.id) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        mark();
+      },
+      { rootMargin: '-33% 0px -66% 0px' },
+    );
+    sections.forEach((section) => observer.observe(section));
+  });
+</script>

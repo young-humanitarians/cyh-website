@@ -55,6 +55,7 @@ const sectionBase = {
     label: 'Background',
     options: [
       { label: 'White', value: 'white' },
+      { label: 'Light grey (#F7F7F7)', value: 'light' },
       { label: 'Black', value: 'black' },
       { label: 'Red (use sparingly)', value: 'bright' },
     ],
@@ -669,6 +670,22 @@ export default config({
           description: 'Turn off for pages built entirely from sections.',
           defaultValue: true,
         }),
+        sideNav: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', validation: { isRequired: true } }),
+            anchor: fields.text({
+              label: 'Section anchor',
+              description: "The anchor of the section it jumps to, e.g. mission.",
+              validation: { isRequired: true },
+            }),
+          }),
+          {
+            label: 'Sidebar',
+            description:
+              'Optional. A floating list beside the sections on wide screens, highlighting the one being read.',
+            itemLabel: (props) => props.fields.label.value || 'Entry',
+          },
+        ),
         sections: sectionsField,
         order: fields.integer({ label: 'Sort order', defaultValue: 0 }),
         content: fields.mdx({ label: 'Body' }),
@@ -1064,7 +1081,13 @@ export default config({
               label: 'Link target',
               description: 'Leave empty for a menu that only opens a sub-menu.',
             }),
-            children: linkObject('Sub-menu'),
+            children: fields.array(
+              fields.object({
+                ...linkFields,
+                children: linkObject('Sections (anchor links, shown indented)'),
+              }),
+              { label: 'Sub-menu', itemLabel: (props) => props.fields.label.value || 'Link' },
+            ),
           }),
           { label: 'Navigation', itemLabel: (props) => props.fields.label.value || 'Item' },
         ),
@@ -1118,6 +1141,10 @@ export default config({
             closeMenu: fields.text({ label: 'Close menu' }),
             mainNavigation: fields.text({ label: 'Main navigation' }),
             footerNavigation: fields.text({ label: 'Footer navigation' }),
+            sectionNavigation: fields.text({
+              label: 'Section sidebar heading',
+              description: 'Shown above a page’s list of sections, e.g. “On this page”.',
+            }),
             socialNavigation: fields.text({ label: 'Social navigation' }),
             upcomingEvents: fields.text({ label: 'Upcoming events' }),
             pastEvents: fields.text({ label: 'Past events' }),

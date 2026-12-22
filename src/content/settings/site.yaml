@@ -10,16 +10,21 @@ navigation:
     children: []
   - label: About
     children:
-      - label: Who we are
-        href: /about-us
+      - label: Who We Are
+        href: /who-we-are
+        children:
+          - label: Mission
+            href: /who-we-are#mission
+          - label: Approach
+            href: /who-we-are#approach
+          - label: Team
+            href: /who-we-are#team
+          - label: Advisory Board
+            href: /who-we-are#advisory-board
+          - label: Partners
+            href: /who-we-are#partners
       - label: Theory of Change
-        href: /theory-of-change
-      - label: Team
-        href: /team
-      - label: Advisory Board
-        href: /advisory-board
-      - label: Partnerships
-        href: /partnerships
+        href: /theory-of-change-new
   - label: Initiatives
     children:
       - label: All initiatives
@@ -101,6 +106,7 @@ ui:
   closeMenu: Close Menu
   mainNavigation: Hauptnavigation
   footerNavigation: Fussnavigation
+  sectionNavigation: On this page
   socialNavigation: Soziale Netzwerke
   upcomingEvents: Upcoming Events
   pastEvents: Past Events

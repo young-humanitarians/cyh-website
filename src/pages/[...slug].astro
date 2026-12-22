@@ -4,6 +4,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHeader from '~/components/PageHeader.astro';
 import Blocks from '~/components/Blocks.astro';
+import SectionNav from '~/components/SectionNav.astro';
 import { mdxComponents } from '~/components/mdx/components';
 
 /**
@@ -20,7 +21,7 @@ export const getStaticPaths = (async () => {
 
 const { page } = Astro.props;
 const { Content } = await render(page);
-const { hero, seo, sections, showBody } = page.data;
+const { hero, seo, sections, showBody, sideNav } = page.data;
 ---
 
 <BaseLayout
@@ -53,5 +54,13 @@ const { hero, seo, sections, showBody } = page.data;
     )
   }
 
-  <Blocks sections={sections} />
+  {
+    sideNav.length > 0 ? (
+      <SectionNav items={sideNav}>
+        <Blocks sections={sections} />
+      </SectionNav>
+    ) : (
+      <Blocks sections={sections} />
+    )
+  }
 </BaseLayout>

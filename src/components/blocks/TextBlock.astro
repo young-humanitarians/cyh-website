@@ -1,6 +1,7 @@
 ---
 import Section from '~/components/Section.astro';
 import ActionRow from '~/components/ActionRow.astro';
+import Placeholder from '~/components/Placeholder.astro';
 import VideoEmbed from '~/components/VideoEmbed.astro';
 import { inline } from '~/lib/inline';
 import type { Block } from '~/lib/blocks';
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { variant, opening, body, items, actions, video, ...section } = block;
+const { variant, opening, body, items, actions, video, placeholder, ...section } = block;
 
 /*
  * The opening line is the section's heading when it has no other, so screen
@@ -26,6 +27,7 @@ const embedUrl = video?.embedUrl;
   <div class:list={['text', `text--${variant}`]}>
     {opening && <OpeningTag class="text__opening" set:html={inline(opening)} />}
     {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+    {body.length === 0 && placeholder && <Placeholder text={placeholder} />}
     {
       items.length > 0 && (
         <ul class="text__list">

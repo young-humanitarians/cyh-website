@@ -103,7 +103,24 @@
   }
 }
 
-/* Section colour themes. Only `white` (the default) and `black` are in use. */
+/* Section colour themes: `white` (the default), `light`, `black`, `bright`. */
+
+/*
+ * The #F7F7F7 band (design-rules §2, §3). Text and buttons stay as on white;
+ * red text drops to #B10000 for contrast, and a secondary button gets a white
+ * fill so it does not look washed out (§6).
+ */
+[data-theme='light'] {
+  --c-bg: hsl(0 0% 96.86%);
+  --c-link-hover: var(--c-red-dark);
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+
+[data-theme='light'] .button--secondary:not(:hover) {
+  background: var(--c-white);
+}
+
 [data-theme='black'] {
   --c-bg: var(--c-black);
   --c-fg: var(--c-white);
@@ -248,6 +265,7 @@ hr {
  * band read as a band rather than as a run-on.
  */
 .section:not([data-theme]) + .section:not([data-theme]),
+.section[data-theme='light'] + .section[data-theme='light'],
 .section[data-theme='black'] + .section[data-theme='black'],
 .section[data-theme='bright'] + .section[data-theme='bright'] {
   padding-block-start: 0;

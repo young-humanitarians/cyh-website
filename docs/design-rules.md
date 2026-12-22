@@ -129,17 +129,16 @@ that allowed one black band per page. The `light` theme sets text, headings
 and links exactly as on white; only the background changes. Do not use the
 other unused themes without a decision to change the design language.
 
-**First use.** The home page's Skill Activation diagram (`PathwaysBlock.astro`)
-is a `light` section. Its background is set in that component's own styles,
-not in `global.css`, so it is the only light section so far; the rest of the
-paragraph below still applies.
+**In use.** `global.css` defines `[data-theme='light']` (December 2026), and
+the section `theme` field in the content schema and Keystatic offers it as
+"Light grey (#F7F7F7)". Two light sections meeting drop the second one's top
+padding, like two white ones. The Who We Are page alternates `light` and
+white bands, one per section. The home page's Skill Activation diagram and
+"Featured in" band set the same background in their own components.
 
-**Not yet applied to the site.** When this was written, several sections in
-the body of pages still used the `black` theme (for example the home page's
-"Featured in" band); `global.css` has no `light` theme yet; and the `theme`
-field in the content schema and Keystatic offers `black` for sections. These
-are to be moved to `light` or white, with the option set to match, when the
-rule is implemented.
+**Not yet fully applied.** Some sections in the body of pages may still use
+the `black` theme, and Keystatic still offers `black` for sections. Move them
+to `light` or white as pages are reworked.
 
 The home page header (title, lead and buttons under the video) is black, at
 the project owner's request in December 2026. A black page header keeps the **red** primary button rather than the
@@ -423,6 +422,26 @@ Home · About ▾ · Initiatives ▾ · Summit ▾ · Impact · Get Involved · 
 ```
 
 Top-level items with children are folders — the parent is not itself a link.
+
+A sub-menu entry can list its page's sections as anchor links (About → Who
+We Are → Mission, Approach, …). They sit in the same dropdown panel, indented
+under their page and set off by a thin red rule, never in a second flyout; on
+small screens the same nesting shows in the open menu, and choosing an
+anchor link closes it.
+
+**Section sidebar.** A long page made of distinct sections (Who We Are) can
+list them under a small semibold "On this page" heading (`SectionNav.astro`,
+the page's `sideNav` field): a thin black line with the entries beside it,
+the section being read marked in dark red with a red bar. The highlight is
+driven by an IntersectionObserver, not a scroll listener.
+
+From 62rem the list floats at the content's left edge and stays in view as
+the sections scroll; the sections' content moves right to make room, so they
+never overlap, while the bands' backgrounds still run full width. Narrower
+screens get a collapsible "On this page" menu above the first section. (A
+version that floated only in the empty margin, leaving the content centred,
+was tried and rejected: with the 100rem content column it needed a screen
+over 2000px wide.)
 
 ---
 
