@@ -521,6 +521,14 @@ plain monochrome glyphs.
   allowed only as this portrait backdrop. The files in
   `src/assets/people/CYH-Team-portraits-webp/` follow the same rule as the
   Advisory Board's: never recrop, retouch or replace them.
+- **One exception to plain presentation: the photo collage** at the end of
+  the partnerships section on Who We Are (`PhotoCollage.astro`), at the
+  project owner's request in December 2026, after a reference layout they
+  supplied. Up to three photos lie loosely over each other like prints, one
+  large on the left and two stacked on the right, each tilted by 1.5–2.5°
+  in a white frame with a soft black shadow (`rgb(0 0 0 / 0.18)`, the one soft
+  shadow on the site). They are shown whole, never cropped, and each opens
+  larger in a pop-up on click or keyboard. Keep it to this place.
 - Images are presented **uncropped and unfiltered** — no duotone, no red
   overlay, no rounded corners on photos.
 - Event thumbnails are **1:1 square**.

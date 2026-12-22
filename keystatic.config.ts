@@ -526,6 +526,50 @@ const sectionsField = fields.array(
             itemLabel: (props) => props.fields.name.value || 'Logo',
           },
         ),
+        feature: fields.object(
+          {
+            heading: fields.text({ label: 'Heading' }),
+            text: fields.text({
+              label: 'Text',
+              description: '**bold** and [links](/path) work.',
+              multiline: true,
+            }),
+            link: fields.object(
+              {
+                label: fields.text({ label: 'Link text', description: 'An arrow (→) is added after it.' }),
+                href: fields.text({ label: 'Link target', description: 'An internal path like /summit.' }),
+              },
+              { label: 'Link', description: 'A red text link under the text. Leave both blank for none.' },
+            ),
+            photos: fields.array(
+              fields.object({
+                image: fields.image({
+                  label: 'Photo',
+                  directory: 'src/assets/pages',
+                  publicPath: '../../assets/pages/',
+                  validation: { isRequired: true },
+                }),
+                alt: fields.text({
+                  label: 'Alt text',
+                  description: 'Describe what is in the picture. Required.',
+                  multiline: true,
+                  validation: { isRequired: true },
+                }),
+              }),
+              {
+                label: 'Photos',
+                description:
+                  'Up to three, shown whole in tilted white frames: the first large on the left, the second top right, the third bottom right. Clicking one opens it larger.',
+                itemLabel: (props) => props.fields.alt.value || 'Photo',
+              },
+            ),
+          },
+          {
+            label: 'Closing feature',
+            description:
+              'Optional. Under the partner logos and the red line: heading, text and link on the left, photos on the right.',
+          },
+        ),
         partners: fields.array(
           fields.object({
             label: fields.text({
@@ -1346,6 +1390,8 @@ export default config({
             carouselPause: fields.text({ label: 'Carousel: pause' }),
             carouselPlay: fields.text({ label: 'Carousel: play' }),
             closeProfile: fields.text({ label: 'Carousel: close profile' }),
+            enlargePhoto: fields.text({ label: 'Photos: enlarge (read out, not shown)' }),
+            closePhoto: fields.text({ label: 'Photos: close the enlarged photo' }),
             logoCarouselPause: fields.text({ label: 'Partner logos: pause (read out, not shown)' }),
             logoCarouselPlay: fields.text({ label: 'Partner logos: play (read out, not shown)' }),
             directorySearch: fields.text({ label: 'Directory: search label' }),

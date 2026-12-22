@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
 import LogoCarousel from '~/components/LogoCarousel.astro';
+import PhotoCollage from '~/components/PhotoCollage.astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
@@ -27,7 +28,9 @@ import type { Block } from '~/lib/blocks';
  * upside-down T, with the heading for the next group of partners centred
  * under it. Both strokes draw themselves on scroll. A sliding line of
  * partner logos (LogoCarousel.astro) can follow, closed by a red line like
- * the T's bar that spreads out the same way.
+ * the T's bar that spreads out the same way. Under that, an optional
+ * closing feature: heading, text and a red link on the left, photos in a
+ * loose collage (PhotoCollage.astro) on the right.
  *
  * Logos keep their own colours (design-rules §9), with no box, border or
  * shadow. Each one's width is set by eye in the content so the marks weigh
@@ -38,7 +41,8 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { partners, bridge, bridgeText, logos, placeholder, ...section } = block;
+const { partners, bridge, bridgeText, logos, feature, placeholder, ...section } = block;
+const featureLink = feature?.link?.label && feature.link.href ? feature.link : undefined;
 const { ui } = await getSiteSettings();
 
 /** "https://www.icrc.org/" → "icrc.org", for the link label. */
@@ -100,6 +104,25 @@ function domain(url: string): string {
             <div class="pc__rule" aria-hidden="true" />
           </>
         )}
+        {feature && (feature.heading || feature.text || feature.photos.length > 0) && (
+          <div class="pc__feature">
+            <div class="pc__feature-text">
+              {feature.heading && <h3 class="pc__feature-heading" set:html={inline(feature.heading)} />}
+              {feature.text && <p class="pc__feature-copy" set:html={inline(feature.text)} />}
+              {featureLink && (
+                <p class="pc__feature-link">
+                  <a
+                    href={isExternal(featureLink.href) ? featureLink.href : withBase(featureLink.href)}
+                    {...(isExternal(featureLink.href) ? { target: '_blank', rel: 'noopener' } : {})}
+                  >
+                    {featureLink.label}&nbsp;<span aria-hidden="true">→</span>
+                  </a>
+                </p>
+              )}
+            </div>
+            {feature.photos.length > 0 && <PhotoCollage photos={feature.photos} />}
+          </div>
+        )}
       </div>
     )
   }
@@ -133,7 +156,8 @@ function domain(url: string): string {
   /* The partnership heads the column, centred over the logo, in black
      like the heading for the next group. */
   .pc__label,
-  .pc__bridge {
+  .pc__bridge,
+  .pc__feature-heading {
     margin: 0;
     font-family: var(--f-heading);
     font-size: var(--t-h4);
@@ -165,7 +189,9 @@ function domain(url: string): string {
   /* 2px above body copy, at the owner's request. */
   .pc__text,
   .pc__link,
-  .pc__bridge-text {
+  .pc__bridge-text,
+  .pc__feature-copy,
+  .pc__feature-link {
     font-size: calc(var(--t-body) + 2px);
   }
 
@@ -182,6 +208,36 @@ function domain(url: string): string {
        on narrower screens both simply fill the column. */
     max-width: calc(55rem + var(--pc-gap) + 8px);
     margin: var(--s-7) auto 0;
+  }
+
+  /* The closing feature: text over the photos on narrow screens, beside
+     them on wide ones, as wide as the text above. */
+  .pc__feature {
+    display: grid;
+    gap: var(--s-6);
+    align-items: center;
+    max-width: calc(55rem + var(--pc-gap));
+    margin: var(--s-8) auto 0;
+  }
+
+  /* Left-aligned, unlike the centred headings above. */
+  .pc__feature-heading {
+    text-align: start;
+  }
+
+  .pc__feature-copy {
+    margin: var(--s-4) 0 0;
+  }
+
+  .pc__feature-link {
+    margin: var(--s-4) 0 0;
+  }
+
+  @media (min-width: 48rem) {
+    .pc__feature {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: var(--s-7);
+    }
   }
 
   /* The text under the bridge heading spans the two columns exactly: its
@@ -208,7 +264,8 @@ function domain(url: string): string {
     padding-block-start: var(--s-2);
   }
 
-  .pc__link a {
+  .pc__link a,
+  .pc__feature-link a {
     /* 500 is the heaviest Poppins the site loads; "bold" here, as on the
        directory's Read more. */
     font-weight: 500;
@@ -218,7 +275,9 @@ function domain(url: string): string {
   }
 
   .pc__link a:hover,
-  .pc__link a:focus-visible {
+  .pc__link a:focus-visible,
+  .pc__feature-link a:hover,
+  .pc__feature-link a:focus-visible {
     color: var(--c-link);
     text-decoration: underline;
     text-underline-offset: 0.2em;

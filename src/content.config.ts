@@ -453,6 +453,19 @@ const block = ({ image }: SchemaContext) =>
             }),
           )
           .default([]),
+        /**
+         * A closing feature under the logos and the red line: a heading,
+         * text and link on the left, photos on the right in a loose
+         * collage (PhotoCollage.astro) that open larger on click.
+         */
+        feature: z
+          .object({
+            heading: optionalText,
+            text: optionalText,
+            link: link.optional(),
+            photos: z.array(z.object({ image: image(), alt: z.string() })).default([]),
+          })
+          .optional(),
         partners: z
           .array(
             z.object({
@@ -912,6 +925,9 @@ const settings = defineCollection({
       carouselPause: z.string(),
       carouselPlay: z.string(),
       closeProfile: z.string(),
+      /** Photos that open larger on click (PhotoCollage.astro). */
+      enlargePhoto: z.string(),
+      closePhoto: z.string(),
       /** The partner logo carousel on Who We Are. */
       logoCarouselPause: z.string(),
       logoCarouselPlay: z.string(),

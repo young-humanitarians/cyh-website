@@ -143,6 +143,8 @@ ui:
   carouselPause: Pause
   carouselPlay: Play
   closeProfile: Close profile
+  enlargePhoto: Enlarge photo
+  closePhoto: Close photo
   logoCarouselPause: Pause the partner logos
   logoCarouselPlay: Play the partner logos
   directorySearch: Search the directory

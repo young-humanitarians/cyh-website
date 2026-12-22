@@ -1,0 +1,197 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * Up to three photos laid loosely over each other, like prints on a table:
+ * one large on the left, two smaller ones stacked on the right, each
+ * slightly tilted in a white frame with a soft shadow. Used for the closing
+ * feature under the partner logos on Who We Are (PartnerColumnsBlock).
+ *
+ * The photos are shown whole, never cropped (design-rules §9); the tilt,
+ * frame and shadow are an owner-approved exception recorded there. They
+ * are laid out for 3:2 photos.
+ *
+ * Each photo is a button that opens it larger in a modal <dialog>: Escape,
+ * the close button or a click outside the photo closes it, and the browser
+ * returns focus to the photo that opened it. The large versions load only
+ * when opened. Without JavaScript the photos simply don't open.
+ */
+interface Photo {
+  image: ImageMetadata;
+  alt: string;
+}
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+const shown = photos.slice(0, 3);
+const { ui } = await getSiteSettings();
+---
+
+{
+  shown.length > 0 && (
+    <div class="collage" data-collage>
+      <div class="collage__table">
+        {shown.map((photo, i) => (
+          <button
+            type="button"
+            class:list={['collage__photo', `collage__photo--${i + 1}`]}
+            aria-label={`${ui.enlargePhoto}: ${photo.alt}`}
+            data-collage-open={i}
+          >
+            <Image
+              src={photo.image}
+              alt=""
+              widths={[480, 800, 1200]}
+              sizes={i === 0 ? '(min-width: 48rem) 40vw, 60vw' : '(min-width: 48rem) 24vw, 38vw'}
+            />
+          </button>
+        ))}
+      </div>
+      {shown.map((photo, i) => (
+        <dialog class="collage__dialog" aria-label={photo.alt} data-collage-dialog={i}>
+          <form method="dialog" class="collage__bar">
+            <button class="collage__close" aria-label={ui.closePhoto}>
+              <span aria-hidden="true">×</span>
+            </button>
+          </form>
+          <Image
+            src={photo.image}
+            alt=""
+            widths={[960, 1440, 1920]}
+            sizes="92vw"
+            loading="lazy"
+            class="collage__full"
+          />
+        </dialog>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  /* The table the prints lie on: the photos are placed by percentage, so
+     the arrangement scales as one piece. */
+  .collage__table {
+    position: relative;
+    aspect-ratio: 17 / 10;
+  }
+
+  .collage__photo {
+    position: absolute;
+    display: block;
+    margin: 0;
+    /* The white frame, in proportion to the print. */
+    padding: 2.5%;
+    border: 0;
+    background: var(--c-white);
+    box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.18);
+    cursor: zoom-in;
+  }
+
+  .collage__photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .collage__photo:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
+  }
+
+  /* Large, on the left. */
+  .collage__photo--1 {
+    inset-inline-start: 2%;
+    inset-block-start: 13%;
+    width: 60%;
+    rotate: -2deg;
+    z-index: 1;
+  }
+
+  /* Smaller, top right, over the large one's edge. */
+  .collage__photo--2 {
+    inset-inline-start: 60%;
+    inset-block-start: 3%;
+    width: 36%;
+    rotate: 2.5deg;
+    z-index: 2;
+  }
+
+  /* Smaller, bottom right. */
+  .collage__photo--3 {
+    inset-inline-start: 58%;
+    inset-block-start: 50%;
+    width: 38%;
+    rotate: -1.5deg;
+    z-index: 3;
+  }
+
+  /* -- the enlarged photo -- */
+
+  .collage__dialog {
+    max-width: 92vw;
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .collage__dialog::backdrop {
+    background: rgb(0 0 0 / 0.85);
+  }
+
+  .collage__bar {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* A bare white glyph on the dark backdrop, like the hero video's button. */
+  .collage__close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-white);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .collage__close:focus-visible {
+    outline: 2px solid var(--c-white);
+    outline-offset: 2px;
+  }
+
+  .collage__full {
+    display: block;
+    width: auto;
+    max-width: 92vw;
+    height: auto;
+    max-height: calc(92vh - 2.75rem);
+  }
+</style>
+
+<script>
+  for (const collage of document.querySelectorAll<HTMLElement>('[data-collage]')) {
+    const dialogs = collage.querySelectorAll<HTMLDialogElement>('[data-collage-dialog]');
+
+    for (const button of collage.querySelectorAll<HTMLButtonElement>('[data-collage-open]')) {
+      const dialog = dialogs[Number(button.dataset.collageOpen)];
+      button.addEventListener('click', () => dialog?.showModal());
+    }
+
+    // A click on the backdrop lands on the dialog itself, not its contents.
+    for (const dialog of dialogs) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+  }
+</script>
