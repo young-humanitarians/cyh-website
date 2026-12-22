@@ -1,13 +1,14 @@
 ---
 /**
  * "Meet the CYH": every team member and Advisory Board member in one
- * searchable, filterable grid, eight to a page, sorted by first name.
+ * searchable, filterable directory, sorted by first name.
  *
- * All cards are rendered here, in order; the script only hides the ones
- * outside the current search, filters and page, so without JavaScript the
- * whole directory is still there to read. A profile opens as a full-width
- * panel straight after the row of the card that opened it. Its content comes
- * from a <template>, so the colour portraits load only when a profile opens.
+ * All cards are rendered here, in order, so without JavaScript the whole
+ * directory is a plain grid. The script groups the matching cards into
+ * blocks of two rows, side by side in a horizontal scroller that drifts
+ * slowly (SPEED below) and can be dragged, swiped or scrolled. A profile
+ * opens below the whole scroller. Its content comes from a <template>, so
+ * the colour portraits load only when a profile opens.
  *
  * The team comes from src/content/directory. The Advisory Board comes from
  * its own collection, the one the carousel above uses, so both show the same
@@ -116,6 +117,7 @@ const contrastStyle = (p: Person) =>
 
 const slotId = 'dir-profile';
 const searchId = 'dir-search';
+const scrollerId = 'dir-scroller';
 ---
 
 <div
@@ -127,10 +129,10 @@ const searchId = 'dir-search';
   data-all-teams={ui.directoryAllTeams}
   data-all-roles={ui.directoryAllRoles}
   data-count={ui.directoryCount}
+  data-count-one={ui.directoryCountOne}
   data-none={ui.directoryNone}
-  data-previous={ui.directoryPrevious}
-  data-next={ui.directoryNext}
-  data-page={ui.directoryPage}
+  data-pause={ui.directoryPause}
+  data-play={ui.directoryPlay}
 >
   <div class="dir__controls" data-dir-controls hidden>
     <div class="dir__search" role="search">
@@ -176,53 +178,102 @@ const searchId = 'dir-search';
       ))
     }
 
-    <p class="dir__count" role="status" data-dir-count></p>
-  </div>
-
-  <div class="dir__grid" data-dir-grid>
-    {
-      people.map((p) => (
-        <div
-          class="dir__item"
-          id={`dir-${p.key}`}
-          data-dir-item={p.key}
-          data-search={searchText(p)}
-          data-aff={JSON.stringify(p.affiliations)}
+    <div class="dir__bar">
+      <p class="dir__count" role="status" data-dir-count></p>
+      <div class="dir__scroll-controls" data-dir-scroll-controls hidden>
+        <button
+          type="button"
+          class="dir__scroll-button dir__scroll-button--play"
+          aria-controls={scrollerId}
+          aria-label={ui.directoryPause}
+          data-dir-play
         >
-          <button
-            type="button"
-            class="dir__card"
-            aria-expanded="false"
-            aria-controls={slotId}
-            data-dir-open
-          >
-            <span class="dir__portrait" style={contrastStyle(p)}>
-              <span class="dir__initials" aria-hidden="true">
-                {initials(p.name)}
-              </span>
-              {p.photo && <Image src={p.photo} alt="" width={480} />}
-            </span>
-            <span class="dir__name">{p.name}</span>
-            <span class="dir__title">{p.title}</span>
-            <span class="dir__read" data-dir-read>
-              {ui.readMore}
-            </span>
-          </button>
-        </div>
-      ))
-    }
-
-    <div class="dir__profile" id={slotId} role="region" data-dir-slot hidden>
-      <div class="dir__profile-body" data-dir-body></div>
-      <button type="button" class="dir__close" aria-label={ui.closeProfile} data-dir-close>
-        <span aria-hidden="true">×</span>
-      </button>
+          <svg class="dir__icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M5.5 3v10M10.5 3v10"></path>
+          </svg>
+          <svg class="dir__icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M5 3l8 5-8 5z"></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="dir__scroll-button"
+          aria-controls={scrollerId}
+          aria-label={ui.directoryPrevious}
+          data-dir-prev
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M13 8H3M7 4L3 8l4 4"></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="dir__scroll-button"
+          aria-controls={scrollerId}
+          aria-label={ui.directoryNext}
+          data-dir-next
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M3 8h10M9 4l4 4-4 4"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
+  <div
+    class="dir__scroller"
+    id={scrollerId}
+    role="region"
+    aria-label={ui.directoryScroller}
+    tabindex="0"
+    data-dir-scroller
+  >
+    <div class="dir__track" data-dir-track>
+      {
+        people.map((p) => (
+          <div
+            class="dir__item"
+            id={`dir-${p.key}`}
+            data-dir-item={p.key}
+            data-search={searchText(p)}
+            data-aff={JSON.stringify(p.affiliations)}
+          >
+            <button
+              type="button"
+              class="dir__card"
+              aria-expanded="false"
+              aria-controls={slotId}
+              data-dir-open
+            >
+              <span class="dir__portrait" style={contrastStyle(p)}>
+                <span class="dir__initials" aria-hidden="true">
+                  {initials(p.name)}
+                </span>
+                {p.photo && <Image src={p.photo} alt="" width={480} />}
+              </span>
+              <span class="dir__name">{p.name}</span>
+              <span class="dir__title">{p.title}</span>
+              <span class="dir__read" data-dir-read>
+                {ui.readMore}
+              </span>
+            </button>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div data-dir-pool hidden></div>
+
   <p class="dir__empty" data-dir-empty hidden>{ui.directoryEmpty}</p>
 
-  <nav class="dir__pages" aria-label={ui.directoryPages} data-dir-pages></nav>
+  <div class="dir__profile" id={slotId} role="region" data-dir-slot hidden>
+    <div class="dir__profile-body" data-dir-body></div>
+    <button type="button" class="dir__close" aria-label={ui.closeProfile} data-dir-close>
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
 
   {
     people.map((p) => (
@@ -266,7 +317,20 @@ const searchId = 'dir-search';
 </div>
 
 <script>
-  const PER_PAGE = 8;
+  /** Automatic drift, in CSS pixels per second (the carousel's pace). */
+  const SPEED = 22;
+  /** How long an arrow press holds the drift. */
+  const ARROW_HOLD = 2000;
+  /**
+   * While the visitor scrolls (trackpad, wheel, swipe, scrollbar) the drift
+   * steps aside so it never fights the gesture or its momentum, and carries
+   * on this long after the last movement.
+   */
+  const GESTURE_GAP = 250;
+  /** Share of the portrait grid that has to be on screen before it drifts. */
+  const VISIBLE = 0.15;
+  /** A press has to move this far before it counts as a drag, not a click. */
+  const DRAG_THRESHOLD = 6;
 
   const fold = (text: string) =>
     text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -292,7 +356,9 @@ const searchId = 'dir-search';
     const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
     const text = root.dataset;
 
-    const grid = $<HTMLElement>('[data-dir-grid]');
+    const scroller = $<HTMLElement>('[data-dir-scroller]');
+    const track = $<HTMLElement>('[data-dir-track]');
+    const pool = $<HTMLElement>('[data-dir-pool]');
     const slot = $<HTMLElement>('[data-dir-slot]');
     const body = $<HTMLElement>('[data-dir-body]');
     const search = $<HTMLInputElement>('[data-dir-search]');
@@ -302,7 +368,10 @@ const searchId = 'dir-search';
     const clear = $<HTMLButtonElement>('[data-dir-clear]');
     const count = $<HTMLElement>('[data-dir-count]');
     const empty = $<HTMLElement>('[data-dir-empty]');
-    const pager = $<HTMLElement>('[data-dir-pages]');
+    const scrollControls = $<HTMLElement>('[data-dir-scroll-controls]');
+    const playButton = $<HTMLButtonElement>('[data-dir-play]');
+    const prevButton = $<HTMLButtonElement>('[data-dir-prev]');
+    const nextButton = $<HTMLButtonElement>('[data-dir-next]');
     const contexts = [...root.querySelectorAll<HTMLElement>('[data-dir-context]')];
 
     const items: Item[] = [...root.querySelectorAll<HTMLElement>('[data-dir-item]')].map(
@@ -318,10 +387,12 @@ const searchId = 'dir-search';
     );
     const affiliations = items.flatMap((item) => item.aff);
 
-    let page = 1;
-    let shown: Item[] = [];
+    let hits: Item[] = [];
+    let slides: HTMLElement[] = [];
     let selected: Item | null = null;
     let columns = 0;
+
+    /* ---------- filters ---------- */
 
     /** Options come from the entries themselves, sorted, "All …" first. */
     const fill = (select: HTMLSelectElement, values: (string | null)[], all: string) => {
@@ -370,20 +441,272 @@ const searchId = 'dir-search';
 
     /** One affiliation has to satisfy all three filters at once. */
     const matches = (item: Item, terms: string[]) =>
-      item.aff.some((a) => inDepartment(a) && inTeam(a) && (!role.value || a.r.includes(role.value))) &&
-      terms.every((term) => item.search.includes(term));
+      item.aff.some(
+        (a) => inDepartment(a) && inTeam(a) && (!role.value || a.r.includes(role.value)),
+      ) && terms.every((term) => item.search.includes(term));
 
-    const currentColumns = () =>
-      getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+    /* ---------- the two-row scroller ---------- */
 
-    /** The profile goes straight after the last card in the opener's row. */
-    const place = () => {
-      if (!selected) return;
-      columns = currentColumns();
-      const index = shown.indexOf(selected);
-      const rowEnd = Math.min(shown.length - 1, (Math.floor(index / columns) + 1) * columns - 1);
-      shown[rowEnd].el.after(slot);
+    const readColumns = () =>
+      parseInt(getComputedStyle(root).getPropertyValue('--dir-cols'), 10) || 4;
+    const maxScroll = () => Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const updateButtons = () => {
+      const end = maxScroll();
+      scrollControls.hidden = end <= 1;
+      // An open profile holds the row still: the arrows wait until it closes.
+      prevButton.disabled = !!selected || scroller.scrollLeft <= 1;
+      nextButton.disabled = !!selected || scroller.scrollLeft >= end - 1;
     };
+
+    /**
+     * The matches, in order, in blocks of two rows: reading order stays
+     * left to right, top to bottom, block after block.
+     */
+    const buildSlides = (firstIndex = 0) => {
+      columns = readColumns();
+      const size = columns * 2;
+      pool.append(...items.map((item) => item.el));
+      slides = [];
+      for (let i = 0; i < hits.length; i += size) {
+        const slide = document.createElement('div');
+        slide.className = 'dir__slide';
+        slide.append(...hits.slice(i, i + size).map((item) => item.el));
+        slides.push(slide);
+      }
+      sendHome();
+      track.replaceChildren(...slides);
+      const target = slides[Math.floor(firstIndex / size)];
+      scroller.scrollLeft = target ? target.offsetLeft : 0;
+      position = scroller.scrollLeft;
+      if (selected) place(false);
+      updateButtons();
+    };
+
+    /** Index of the first person in the block nearest the left edge. */
+    const firstVisible = () => {
+      if (slides.length < 2) return 0;
+      const step = slides[1].offsetLeft - slides[0].offsetLeft || 1;
+      return Math.round(scroller.scrollLeft / step) * columns * 2;
+    };
+
+    /* ---------- automatic drift ---------- */
+
+    /** Phones: no drift at all, only swiping, the scrollbar and the arrows. */
+    const phone = window.matchMedia('(max-width: 32rem)');
+    let autoEnabled = !reduceMotion.matches;
+    let inView = false;
+    let manualUntil = 0;
+    let frame = 0;
+    let lastTime: number | null = null;
+    /** Kept apart from scrollLeft, which browsers round. */
+    let position = 0;
+    let direction = 1;
+    /** Last value the drift wrote, to tell its own scrolling from the visitor's. */
+    let written = -1;
+
+    /*
+     * It stops for the pause button and an open profile, and for two
+     * seconds after an arrow press. A drag or scroll only moves it: the
+     * drift carries on from wherever the visitor leaves it.
+     */
+    const allowed = () =>
+      autoEnabled &&
+      !phone.matches &&
+      inView &&
+      !document.hidden &&
+      !selected &&
+      !drag?.active &&
+      Date.now() >= manualUntil &&
+      maxScroll() > 1;
+
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (!allowed()) {
+        lastTime = null;
+        return;
+      }
+      if (lastTime === null) {
+        // Resume from wherever the row was left.
+        lastTime = now;
+        position = scroller.scrollLeft;
+        return;
+      }
+      // The visitor moved it since the last frame: continue from there.
+      if (Math.abs(scroller.scrollLeft - written) > 1.5) position = scroller.scrollLeft;
+      const end = maxScroll();
+      const elapsed = Math.min(50, now - lastTime);
+      lastTime = now;
+      let next = position + (direction * SPEED * elapsed) / 1000;
+      // At either end it turns round smoothly, never jumps back.
+      if (next >= end) {
+        next = Math.max(0, 2 * end - next);
+        direction = -1;
+      } else if (next <= 0) {
+        next = Math.min(end, -next);
+        direction = 1;
+      }
+      position = next;
+      written = next;
+      scroller.scrollLeft = next;
+    };
+
+    const schedule = () => {
+      const run = autoEnabled && !phone.matches && inView && !document.hidden;
+      if (run && !frame) {
+        lastTime = null;
+        frame = requestAnimationFrame(tick);
+      } else if (!run && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    const holdFor = (ms: number) => {
+      manualUntil = Math.max(manualUntil, Date.now() + ms);
+      lastTime = null;
+    };
+
+    const updatePlay = () => {
+      playButton.classList.toggle('is-paused', !autoEnabled);
+      playButton.setAttribute('aria-label', autoEnabled ? text.pause! : text.play!);
+    };
+
+    playButton.addEventListener('click', () => {
+      autoEnabled = !autoEnabled;
+      manualUntil = 0;
+      updatePlay();
+      schedule();
+    });
+
+    phone.addEventListener('change', schedule);
+    reduceMotion.addEventListener('change', (event) => {
+      if (event.matches) {
+        autoEnabled = false;
+        updatePlay();
+        schedule();
+      }
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting && entry.intersectionRatio >= VISIBLE;
+        schedule();
+      },
+      { threshold: [0, VISIBLE] },
+    ).observe(scroller);
+    document.addEventListener('visibilitychange', schedule);
+
+    /* ---------- manual scrolling ---------- */
+
+    let scrollFrame = 0;
+    scroller.addEventListener(
+      'scroll',
+      () => {
+        // Trackpad, touch, scrollbar or keys: anything not the drift.
+        if (!drag?.active && Math.abs(scroller.scrollLeft - written) > 1.5) holdFor(GESTURE_GAP);
+        cancelAnimationFrame(scrollFrame);
+        scrollFrame = requestAnimationFrame(updateButtons);
+      },
+      { passive: true },
+    );
+    scroller.addEventListener('wheel', () => holdFor(GESTURE_GAP), { passive: true });
+
+    const nudge = (sign: number) => {
+      if (selected) return;
+      holdFor(ARROW_HOLD);
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      scroller.scrollBy({
+        left: sign * (scroller.clientWidth + gap),
+        behavior: reduceMotion.matches ? 'auto' : 'smooth',
+      });
+    };
+    prevButton.addEventListener('click', () => nudge(-1));
+    nextButton.addEventListener('click', () => nudge(1));
+    scroller.addEventListener('keydown', (event) => {
+      if (event.target !== scroller) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        nudge(event.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+
+    /*
+     * Mouse and pen drag the row; touch keeps the browser's own swiping.
+     * A press that moves less than DRAG_THRESHOLD is still a click, and the
+     * click that ends a real drag is swallowed so no profile opens.
+     */
+    let drag: { id: number; x: number; y: number; left: number; active: boolean } | null =
+      null;
+    let swallowClick = false;
+
+    scroller.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      if (event.pointerType === 'touch') return;
+      if (selected) return;
+      // An open profile sits inside the scroller; its text stays selectable.
+      if ((event.target as Element).closest('[data-dir-slot]')) return;
+      const rect = scroller.getBoundingClientRect();
+      // A press on the scrollbar is left to the scrollbar.
+      if (event.clientY >= rect.top + scroller.clientTop + scroller.clientHeight) return;
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: scroller.scrollLeft,
+        active: false,
+      };
+    });
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.active) {
+          if (Math.abs(dx) < DRAG_THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return;
+          drag.active = true;
+          root.classList.add('is-dragging');
+          try {
+            scroller.setPointerCapture(event.pointerId);
+          } catch {
+            /* the pointer may already be gone */
+          }
+        }
+        event.preventDefault();
+        scroller.scrollLeft = Math.max(0, Math.min(maxScroll(), drag.left - dx));
+      },
+      { passive: false },
+    );
+
+    const endDrag = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.active) {
+        swallowClick = true;
+        setTimeout(() => (swallowClick = false), 0);
+      }
+      if (scroller.hasPointerCapture(drag.id)) scroller.releasePointerCapture(drag.id);
+      drag = null;
+      root.classList.remove('is-dragging');
+      // Released: the drift picks up from here straight away.
+      lastTime = null;
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    scroller.addEventListener(
+      'click',
+      (event) => {
+        if (!swallowClick) return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+    scroller.addEventListener('dragstart', (event) => event.preventDefault());
+
+    /* ---------- profiles ---------- */
 
     const setExpanded = () => {
       for (const item of items) {
@@ -392,9 +715,32 @@ const searchId = 'dir-search';
         item.el.classList.toggle('is-selected', open);
         item.read.textContent = open ? text.readLess! : text.readMore!;
       }
+      // While a profile is open the row is locked: no drag, swipe, wheel,
+      // scrollbar or arrows. Only the script moves it, to show the profile.
+      scroller.classList.toggle('is-locked', !!selected);
+      updateButtons();
     };
 
-    const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /** Between rows the profile lives here, out of the way. */
+    const sendHome = () => empty.after(slot);
+
+    /**
+     * The profile opens inside its block, straight after the row of the card
+     * that opened it, and the block is brought fully into view. The drift
+     * waits, in place, until it closes.
+     */
+    const place = (smooth: boolean) => {
+      if (!selected) return;
+      const slide = selected.el.parentElement as HTMLElement;
+      const cards = [...slide.children].filter((el) => el.matches('[data-dir-item]'));
+      const index = cards.indexOf(selected.el);
+      const rowEnd = Math.min(cards.length - 1, (Math.floor(index / columns) + 1) * columns - 1);
+      cards[rowEnd].after(slot);
+      scroller.scrollTo({
+        left: slide.offsetLeft,
+        behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto',
+      });
+    };
 
     const open = (item: Item) => {
       selected = item;
@@ -404,10 +750,10 @@ const searchId = 'dir-search';
       body.replaceChildren(template ? template.content.cloneNode(true) : '');
       slot.setAttribute('aria-label', item.name);
       setExpanded();
-      place();
+      place(true);
       slot.hidden = false;
       if (slot.getBoundingClientRect().bottom > window.innerHeight) {
-        slot.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
+        slot.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
       }
     };
 
@@ -416,123 +762,10 @@ const searchId = 'dir-search';
       selected = null;
       slot.hidden = true;
       body.replaceChildren();
+      sendHome();
       setExpanded();
-      if (returnFocus && was) was.card.focus();
+      if (returnFocus && was) was.card.focus({ preventScroll: true });
     };
-
-    const pageButton = (label: string, target: number, opts: { current?: boolean; hidden?: boolean; name?: string } = {}) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      if (opts.name) button.setAttribute('aria-label', opts.name);
-      if (opts.current) button.setAttribute('aria-current', 'page');
-      if (opts.hidden) {
-        // Kept in place so the numbers do not shift between pages.
-        button.disabled = true;
-        button.classList.add('is-off');
-      }
-      button.addEventListener('click', () => {
-        page = target;
-        close(false);
-        render();
-        count.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
-        pager.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
-      });
-      return button;
-    };
-
-    const renderPager = (pages: number) => {
-      pager.replaceChildren();
-      if (pages <= 1) return;
-      const numbers =
-        pages <= 7
-          ? Array.from({ length: pages }, (_, i) => i + 1)
-          : [...new Set([1, 2, page - 1, page, page + 1, pages - 1, pages])]
-              .filter((n) => n >= 1 && n <= pages)
-              .sort((a, b) => a - b);
-      pager.append(
-        pageButton(text.previous!, page - 1, { hidden: page === 1, name: text.previous }),
-      );
-      let last = 0;
-      for (const n of numbers) {
-        if (last && n - last > 1) {
-          const gap = document.createElement('span');
-          gap.className = 'dir__gap';
-          gap.textContent = '…';
-          pager.append(gap);
-        }
-        pager.append(
-          pageButton(String(n), n, {
-            current: n === page,
-            name: text.page!.replace('{page}', String(n)),
-          }),
-        );
-        last = n;
-      }
-      pager.append(pageButton(text.next!, page + 1, { hidden: page === pages, name: text.next }));
-    };
-
-    const renderContext = () => {
-      // One block at most: the team's if it has one, else the department's.
-      const pick =
-        contexts.find((c) => team.value && c.dataset.dirContext === team.value) ??
-        contexts.find((c) => department.value && c.dataset.dirContext === department.value);
-      for (const c of contexts) c.hidden = c !== pick;
-    };
-
-    const render = () => {
-      const terms = fold(search.value).split(/\s+/).filter(Boolean);
-      const hits = items.filter((item) => matches(item, terms));
-      const total = hits.length;
-      const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-      page = Math.min(Math.max(page, 1), pages);
-      shown = hits.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-
-      for (const item of items) item.el.hidden = !shown.includes(item);
-      if (selected && !shown.includes(selected)) close(false);
-
-      const from = (page - 1) * PER_PAGE + 1;
-      count.textContent = total
-        ? text
-            .count!.replace('{from}', String(from))
-            .replace('{to}', String(from + shown.length - 1))
-            .replace('{total}', String(total))
-        : text.none!;
-      empty.hidden = total > 0;
-      clear.hidden = !(search.value || department.value || team.value || role.value);
-      renderContext();
-      fitAll();
-      renderPager(total ? pages : 1);
-      place();
-    };
-
-    const filtersChanged = () => {
-      page = 1;
-      close(false);
-      render();
-    };
-
-    search.addEventListener('input', filtersChanged);
-    department.addEventListener('change', () => {
-      updateTeams();
-      updateRoles();
-      filtersChanged();
-    });
-    team.addEventListener('change', () => {
-      updateRoles();
-      filtersChanged();
-    });
-    role.addEventListener('change', filtersChanged);
-    clear.addEventListener('click', () => {
-      search.value = '';
-      department.value = '';
-      updateTeams();
-      team.value = '';
-      updateRoles();
-      role.value = '';
-      filtersChanged();
-      search.focus();
-    });
 
     for (const item of items) {
       item.card.addEventListener('click', () => {
@@ -542,24 +775,78 @@ const searchId = 'dir-search';
     }
 
     $<HTMLButtonElement>('[data-dir-close]').addEventListener('click', () => close(true));
-    root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && selected) close(true);
-    });
-    // Escape also works with focus outside the directory, e.g. after a click.
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && selected && !root.contains(document.activeElement)) close(false);
+      if (event.key === 'Escape' && selected) close(root.contains(document.activeElement));
     });
 
-    // Keeps the profile under the right row when the column count changes.
-    new ResizeObserver(() => {
-      if (selected && currentColumns() !== columns) place();
-    }).observe(grid);
+    /* ---------- render ---------- */
 
-    $<HTMLElement>('[data-dir-controls]').hidden = false;
+    const renderContext = () => {
+      // One block at most: the team's if it has one, else the department's.
+      const pick =
+        contexts.find((c) => team.value && c.dataset.dirContext === team.value) ??
+        contexts.find((c) => department.value && c.dataset.dirContext === department.value);
+      for (const c of contexts) c.hidden = c !== pick;
+    };
+
+    /** New results start from the beginning, still in first-name order. */
+    const render = () => {
+      const terms = fold(search.value).split(/\s+/).filter(Boolean);
+      hits = items.filter((item) => matches(item, terms));
+      const total = hits.length;
+      count.textContent =
+        total === 0
+          ? text.none!
+          : total === 1
+            ? text.countOne!
+            : text.count!.replace('{total}', String(total));
+      empty.hidden = total > 0;
+      scroller.hidden = total === 0;
+      clear.hidden = !(search.value || department.value || team.value || role.value);
+      renderContext();
+      fitAll();
+      close(false);
+      direction = 1;
+      buildSlides(0);
+    };
+
+    search.addEventListener('input', render);
+    department.addEventListener('change', () => {
+      updateTeams();
+      updateRoles();
+      render();
+    });
+    team.addEventListener('change', () => {
+      updateRoles();
+      render();
+    });
+    role.addEventListener('change', render);
+    clear.addEventListener('click', () => {
+      search.value = '';
+      department.value = '';
+      updateTeams();
+      team.value = '';
+      updateRoles();
+      role.value = '';
+      render();
+      search.focus();
+    });
+
+    // A new column count regroups the blocks, keeping the same people in view.
+    new ResizeObserver(() => {
+      if (readColumns() !== columns) buildSlides(firstVisible());
+      else updateButtons();
+    }).observe(scroller);
+
     // Again once Poppins has loaded, and when the phone size changes the font.
     document.fonts?.ready.then(fitAll);
     window.addEventListener('resize', fitAll);
+
+    $<HTMLElement>('[data-dir-controls]').hidden = false;
+    track.classList.add('is-ready');
+    updatePlay();
     render();
+    schedule();
   }
 </script>
 
@@ -672,7 +959,8 @@ const searchId = 'dir-search';
     cursor: pointer;
   }
 
-  .dir__measure {
+  /* Created by the script, so it needs :global to get these styles. */
+  :global(.dir__measure) {
     position: absolute;
     visibility: hidden;
     white-space: pre;
@@ -713,18 +1001,178 @@ const searchId = 'dir-search';
     margin: 0;
   }
 
-  .dir__count {
+  .dir__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 2.75rem;
     margin: var(--s-5) 0 var(--s-4);
-    font-size: var(--t-sm);
-    scroll-margin-block-start: 7rem;
   }
 
-  /* -- the grid -- */
+  .dir__count {
+    margin: 0;
+    font-size: var(--t-sm);
+  }
 
-  .dir__grid {
+  .dir__scroll-controls {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .dir__scroll-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--c-accent);
+    background: none;
+    color: var(--c-accent);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .dir__scroll-button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dir__scroll-button:hover:not(:disabled) {
+    background: var(--c-accent);
+    color: var(--c-white);
+  }
+
+  .dir__scroll-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* The pause / play control is the quiet one: black, not red. */
+  .dir__scroll-button--play {
+    border-color: var(--c-fg);
+    color: var(--c-fg);
+  }
+
+  .dir__scroll-button--play:hover:not(:disabled) {
+    background: var(--c-fg);
+    color: var(--c-white);
+  }
+
+  .dir__icon-play {
+    display: none;
+  }
+
+  .dir__scroll-button--play.is-paused .dir__icon-play {
+    display: block;
+    fill: currentColor;
+  }
+
+  .dir__scroll-button--play.is-paused .dir__icon-pause {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dir__scroll-button {
+      transition: none;
+    }
+  }
+
+  /* -- the scroller: blocks of two rows, side by side -- */
+
+  .dir__scroller {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    /* Sideways swipes scroll the row; up and down still scroll the page. */
+    touch-action: pan-x pan-y;
+    padding-block-end: var(--s-5);
+  }
+
+  /* A profile is open: the visitor cannot move the row until it closes.
+     overflow: hidden still lets the script scroll it to the profile. */
+  .dir__scroller.is-locked {
+    overflow-x: hidden;
+    touch-action: pan-y;
+    cursor: auto;
+  }
+
+  .dir__scroller:focus-visible {
+    outline-offset: 4px;
+  }
+
+  /*
+   * A scrollbar that stays visible (the owner asked to keep it). Chrome and
+   * Safari draw ::-webkit-scrollbar permanently, even with overlay
+   * scrollbars, as long as the standard properties are not set, so those
+   * are given to Firefox alone.
+   */
+  .dir__scroller::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .dir__scroller::-webkit-scrollbar-track {
+    background: var(--c-white);
+  }
+
+  .dir__scroller::-webkit-scrollbar-thumb {
+    background: var(--c-black);
+  }
+
+  @supports (-moz-appearance: none) {
+    .dir__scroller {
+      scrollbar-width: thin;
+      scrollbar-color: var(--c-black) var(--c-white);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dir__scroller {
+      cursor: grab;
+    }
+
+    .dir.is-dragging .dir__scroller,
+    .dir.is-dragging .dir__scroller * {
+      cursor: grabbing;
+    }
+  }
+
+  .dir.is-dragging .dir__scroller * {
+    user-select: none;
+  }
+
+  .dir__scroller :global(img) {
+    -webkit-user-drag: none;
+  }
+
+  /* Without the script: one plain grid of everyone. */
+  .dir__track {
     display: grid;
     grid-template-columns: repeat(var(--dir-cols), minmax(0, 1fr));
     gap: var(--s-6) var(--dir-gap);
+  }
+
+  .dir__track.is-ready {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--dir-gap);
+  }
+
+  .dir__track :global(.dir__slide) {
+    flex: 0 0 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--dir-cols), minmax(0, 1fr));
+    gap: var(--s-6) var(--dir-gap);
+    align-content: start;
   }
 
   .dir__item {
@@ -863,10 +1311,12 @@ const searchId = 'dir-search';
 
   /* -- the open profile -- */
 
+  /* Spans its block, between the two rows of portraits. */
   .dir__profile {
     position: relative;
     grid-column: 1 / -1;
     padding-block: var(--s-6);
+    cursor: auto;
     border-block-start: 2px solid var(--c-accent);
     border-block-end: 1px solid var(--c-rule);
     scroll-margin-block: 7rem var(--s-4);
@@ -963,48 +1413,6 @@ const searchId = 'dir-search';
     border-block-end: 1px solid var(--c-rule);
   }
 
-  /* -- pages -- */
-
-  .dir__pages {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s-2);
-    margin-block-start: var(--s-7);
-  }
-
-  .dir__pages :global(button) {
-    min-width: 2.75rem;
-    height: 2.75rem;
-    padding: 0 var(--s-3);
-    border: 1px solid transparent;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--t-body);
-    cursor: pointer;
-  }
-
-  .dir__pages :global(button:first-child),
-  .dir__pages :global(button:last-child) {
-    border-color: var(--c-rule);
-  }
-
-  .dir__pages :global(button:hover) {
-    border-color: var(--c-accent);
-  }
-
-  .dir__pages :global(button[aria-current='page']) {
-    border-color: var(--c-accent);
-    background: var(--c-accent);
-    color: var(--c-white);
-  }
-
-  .dir__pages :global(button.is-off) {
-    visibility: hidden;
-  }
-
   @media (max-width: 32rem) {
     .dir__filter-label {
       display: none;
@@ -1032,15 +1440,34 @@ const searchId = 'dir-search';
       padding-block-start: var(--s-8);
     }
 
-    .dir__pages {
-      gap: var(--s-1);
+    .dir__scroll-button {
+      width: 2.5rem;
+      height: 2.5rem;
     }
 
-    .dir__pages :global(button) {
-      min-width: 2.5rem;
-      height: 2.5rem;
-      padding: 0 var(--s-2);
-      font-size: var(--t-base);
+    /* No drift on phones, so no pause / play. */
+    .dir__scroll-button--play {
+      display: none;
+    }
+
+    /* The filters stack, each the full width, so nothing runs off the side. */
+    .dir__filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .dir__select {
+      width: 100%;
+    }
+
+    .dir__select select {
+      width: 100% !important;
+      max-width: none;
+    }
+
+    .dir__clear {
+      justify-self: start;
     }
   }
 </style>

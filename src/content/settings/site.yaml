@@ -153,13 +153,15 @@ ui:
   directoryAllTeams: All teams
   directoryAllRoles: All roles
   directoryClearFilters: Clear filters
-  directoryCount: Showing {from}–{to} of {total} profiles
+  directoryCount: "{total} profiles"
+  directoryCountOne: 1 profile
   directoryNone: 0 profiles
   directoryEmpty: No profiles match your search. Try another keyword or clear your filters.
-  directoryPages: Directory pages
-  directoryPrevious: Previous
-  directoryNext: Next
-  directoryPage: Page {page}
+  directoryScroller: People directory, scrolls sideways
+  directoryPrevious: Previous people
+  directoryNext: Next people
+  directoryPause: Pause automatic scrolling
+  directoryPlay: Start automatic scrolling
   directoryBackground: Background
   directoryWhy: Why CYH
   directoryContact: Contact

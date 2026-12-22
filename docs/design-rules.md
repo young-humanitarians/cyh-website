@@ -670,6 +670,21 @@ Opening a profile unfolds it beneath the row in 0.35s, an interaction like
 the flashcards, and instantly under reduced motion. Don't reuse this for
 other content without asking the project owner.
 
+**The Meet the CYH directory** on the same page drifts too, also at the
+project owner's request: the people sit in blocks of two rows side by side
+in a horizontal scroller, which moves at 22px a second (the carousel's pace)
+and turns back smoothly at either end, with no snapping or slide changes. It
+starts once 15% of the grid is on screen and stops when it leaves. It does
+**not** stop on hover, drag, swipe or wheel: the reader moves the row and it
+drifts on from there. The arrows hold it for two seconds; Pause stops it.
+An open profile sits between the two rows of its block and **locks** the
+row: no drift, drag, swipe, wheel, scrollbar or arrows until it is closed.
+On phones (32rem and below) it does not drift at all and the Play button is
+hidden; the reader swipes or uses the arrows. Under reduced motion it does
+not move until the reader presses Play. Its scrollbar is always visible.
+Same mechanism as the carousel: `requestAnimationFrame` while on screen,
+never a scroll listener to drive the motion.
+
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.
 

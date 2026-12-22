@@ -866,15 +866,16 @@ const settings = defineCollection({
       directoryAllTeams: z.string(),
       directoryAllRoles: z.string(),
       directoryClearFilters: z.string(),
-      /** {from}, {to} and {total} are filled in. */
+      /** {total} is filled in. */
       directoryCount: z.string(),
+      directoryCountOne: z.string(),
       directoryNone: z.string(),
       directoryEmpty: z.string(),
-      directoryPages: z.string(),
+      directoryScroller: z.string(),
       directoryPrevious: z.string(),
       directoryNext: z.string(),
-      /** {page} is filled in. */
-      directoryPage: z.string(),
+      directoryPause: z.string(),
+      directoryPlay: z.string(),
       directoryBackground: z.string(),
       directoryWhy: z.string(),
       directoryContact: z.string(),
