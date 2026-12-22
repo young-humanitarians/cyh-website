@@ -105,8 +105,11 @@ const year = new Date().getFullYear();
     text-decoration-color: var(--c-red);
   }
 
+  /* minmax(0, 1fr): on phones the one column must not grow to fit its
+     widest content, or the footer runs off the right edge. */
   .site-footer__main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-7);
   }
 
