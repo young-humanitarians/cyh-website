@@ -213,9 +213,12 @@ Plain-CSS equivalents, accurate to within a pixel of the live site:
 **Body copy is 18px, a deliberate departure from the live site's 16px.** With
 text running the full 1600px column (§5), 16px read small. A fluid 16–20px
 was tried; 20px was too large. `--t-body` sets the `body` font size and,
-through `--t-button`, button labels. Nav links, the ticker and other UI text
-stay on the flat 16px `--t-base`, so the navigation row does not grow and
-wrap onto a second line.
+through `--t-button`, button labels. The header's menu (its sub-menus
+included) and the section sidebar use it too, at the project owner's request
+in December 2026, since 16px looked small on laptops; measured in Poppins,
+the menu row still fits on one line at 62rem, where it first appears. Recheck
+that if a top-level menu entry is added or renamed. The ticker and other UI
+text stay on the flat 16px `--t-base`.
 
 ### Type rules
 

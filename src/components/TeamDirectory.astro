@@ -611,7 +611,7 @@ const searchId = 'dir-search';
   }
 
   .dir__filter-label {
-    font-size: var(--t-sm);
+    font-size: var(--t-body);
     font-weight: 500;
   }
 
@@ -638,13 +638,13 @@ const searchId = 'dir-search';
 
   .dir__select select {
     appearance: none;
-    max-width: 15rem;
+    max-width: 22rem;
     padding: var(--s-2) 1.5rem var(--s-2) 0;
     border: 0;
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: var(--t-sm);
+    font-size: var(--t-body);
     font-weight: 500;
     text-overflow: ellipsis;
     cursor: pointer;
@@ -654,16 +654,17 @@ const searchId = 'dir-search';
     padding: var(--s-2) 0;
     border: 0;
     background: none;
-    color: var(--c-link);
+    color: var(--c-accent);
     font: inherit;
-    font-size: var(--t-sm);
+    font-size: var(--t-body);
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;
   }
 
+  /* Pure red like "Read more" (see there for its contrast on #F7F7F7). */
   .dir__clear:hover {
-    color: var(--c-link-hover);
+    text-decoration-thickness: 2px;
   }
 
   .dir__context {
@@ -759,7 +760,7 @@ const searchId = 'dir-search';
     font-family: var(--f-heading);
     font-size: var(--t-h3);
     font-weight: 500;
-    color: var(--c-accent);
+    color: var(--c-link);
   }
 
   .dir__portrait::after {
@@ -800,10 +801,15 @@ const searchId = 'dir-search';
   }
 
   /* margin-block-start: auto lines up every "Read more" in a row. */
+  /*
+   * Pure red at the owner's request, like the carousel's. On this section's
+   * #F7F7F7 it is about 4.3:1, just under the 4.5:1 text minimum; on white
+   * it passes.
+   */
   .dir__read {
     margin-block-start: auto;
     padding-block-start: var(--s-3);
-    color: var(--c-link);
+    color: var(--c-accent);
     font-size: var(--t-sm);
     font-weight: 500;
   }
@@ -940,14 +946,14 @@ const searchId = 'dir-search';
   }
 
   .dir__pages :global(button) {
-    min-width: 2.5rem;
-    height: 2.5rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
     padding: 0 var(--s-3);
     border: 1px solid transparent;
     background: none;
     color: inherit;
     font: inherit;
-    font-size: var(--t-sm);
+    font-size: var(--t-body);
     cursor: pointer;
   }
 
@@ -976,7 +982,8 @@ const searchId = 'dir-search';
     }
 
     .dir__select select {
-      max-width: 10.5rem;
+      max-width: 11.5rem;
+      font-size: var(--t-base);
     }
 
     .dir__profile-body {
@@ -1001,8 +1008,10 @@ const searchId = 'dir-search';
     }
 
     .dir__pages :global(button) {
-      min-width: 2.25rem;
+      min-width: 2.5rem;
+      height: 2.5rem;
       padding: 0 var(--s-2);
+      font-size: var(--t-base);
     }
   }
 </style>
