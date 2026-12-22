@@ -493,7 +493,10 @@ plain monochrome glyphs.
   We Are page (`AdvisoryCarousel.astro`), at the project owner's request in
   December 2026. In the scrolling row they are always black and white
   (`grayscale(1)`), on hover, focus and selection alike; only the portrait in
-  an opened profile shows in colour. The files in
+  an opened profile shows in colour. A photo that turns harsh in grey gets a
+  lower `portraitContrast` on its entry (0.8 for four of them), applied as a
+  CSS filter that is pinned to the files' shared 229/255 grey background, so
+  only the subject softens and every background still matches. The files in
   `src/assets/people/CYH-Advisory-Board-portraits-webp/` are final, square
   and individually cropped by the owner: resize them, never recrop, retouch
   or replace them.

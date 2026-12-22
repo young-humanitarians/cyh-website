@@ -570,6 +570,12 @@ const advisoryBoard = defineCollection({
       note: optionalText,
       quote: optionalText,
       photo: image().optional(),
+      /**
+       * Contrast of the black-and-white portrait in the advisory board
+       * carousel, 1 = as converted. Lower it for a photo that turns harsh in
+       * greyscale; the file itself is never edited.
+       */
+      portraitContrast: z.number().min(0.5).max(1.5).optional(),
       order: z.number().default(0),
     }),
 });

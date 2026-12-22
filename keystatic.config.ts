@@ -1039,6 +1039,13 @@ export default config({
           directory: 'src/assets/people',
           publicPath: '../../assets/people/',
         }),
+        portraitContrast: fields.number({
+          label: 'Portrait contrast',
+          description:
+            'Black-and-white contrast of the portrait in the carousel. Leave empty for normal (1); lower it, e.g. 0.8, if the photo looks harsh in grey.',
+          validation: { min: 0.5, max: 1.5 },
+          step: 0.05,
+        }),
         order: fields.integer({ label: 'Sort order', defaultValue: 0 }),
         content: fields.mdx({ label: 'Longer biography' }),
       },

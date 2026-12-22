@@ -43,6 +43,9 @@ const detailId = `${uid}-profile`;
           <button
             type="button"
             class="ab__portrait"
+            style={advisor.data.portraitContrast !== undefined
+              ? `--ab-contrast: ${advisor.data.portraitContrast}`
+              : undefined}
             data-ab-open={index}
             tabindex="-1"
             aria-hidden="true"
@@ -64,7 +67,6 @@ const detailId = `${uid}-profile`;
           >
             <span data-ab-read-label>{ui.readMore}</span>
             <span class="visually-hidden">: {advisor.data.name}</span>
-            <span aria-hidden="true" data-ab-read-arrow>↓</span>
           </button>
         </li>
       ))
@@ -162,6 +164,23 @@ const detailId = `${uid}-profile`;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
     touch-action: pan-x pan-y;
+    cursor: grab;
+  }
+
+  /* While dragging, nothing is selected and every part shows the grab hand. */
+  .ab.is-dragging .ab__track,
+  .ab.is-dragging .ab__track * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /*
+   * The section's intro sits above the row at the site's lead size; here it
+   * is a short explanation, so it drops to body text. Scoped to sections that
+   * hold this carousel.
+   */
+  :global(.section:has([data-ab]) .section__head .lead) {
+    font-size: var(--t-body);
   }
 
   .ab__track::-webkit-scrollbar {
@@ -197,7 +216,15 @@ const detailId = `${uid}-profile`;
 
   /* Always black and white in the row, whatever state it is in. */
   .ab__portrait :global(img) {
-    filter: grayscale(1);
+    /*
+     * A lower --ab-contrast (set per member) softens the face, and the
+     * brightness step that follows lifts the result back so the plain
+     * background, 229/255 grey (0.898) in every supplied file, stays
+     * exactly that grey: brightness = 0.898 / (contrast * 0.398 + 0.5).
+     * At contrast 1 both steps do nothing.
+     */
+    filter: grayscale(1) contrast(var(--ab-contrast, 1))
+      brightness(calc(0.898 / (var(--ab-contrast, 1) * 0.398 + 0.5)));
   }
 
   .ab__monogram {
@@ -252,16 +279,38 @@ const detailId = `${uid}-profile`;
     padding: var(--s-3) 0 0;
     border: 0;
     background: none;
-    color: var(--c-link);
+    /*
+     * Pure red at the owner's request, not the dark link red: 4.6:1 on white,
+     * which passes. On the #F7F7F7 theme it would drop to 4.3:1, below the
+     * 4.5:1 minimum, so keep this section white.
+     */
+    color: var(--c-accent);
     font: inherit;
     font-size: var(--t-base);
-    font-weight: 400;
+    /* The site's emphasis weight; Poppins is loaded up to 500. */
+    font-weight: 500;
     cursor: pointer;
     text-align: start;
   }
 
+
+  /*
+   * "Read more +" / "Read less −". The sign is decoration: screen readers
+   * get the state from aria-expanded, so the alt text after "/" is empty.
+   */
+  .ab__read::after {
+    content: '+';
+    content: '+' / '';
+    margin-inline-start: 0.35em;
+  }
+
+  .ab__read[aria-expanded='true']::after {
+    content: '−';
+    content: '−' / '';
+  }
+
   .ab__read:hover {
-    color: var(--c-link-hover);
+    color: var(--c-accent);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -488,7 +537,8 @@ const detailId = `${uid}-profile`;
         playing &&
         selected < 0 &&
         !hovering &&
-        !track.contains(document.activeElement) &&
+        /* Keyboard focus only: a mouse click leaves focus on its button. */
+        !track.querySelector(':focus-visible') &&
         now > holdUntil &&
         max > 1;
 
@@ -531,9 +581,7 @@ const detailId = `${uid}-profile`;
 
     function setLabel(button: HTMLButtonElement, open: boolean) {
       const label = button.querySelector('[data-ab-read-label]');
-      const arrow = button.querySelector('[data-ab-read-arrow]');
       if (label) label.textContent = open ? readLess : readMore;
-      if (arrow) arrow.textContent = open ? '↑' : '↓';
       button.setAttribute('aria-expanded', String(open));
     }
 
@@ -619,6 +667,70 @@ const detailId = `${uid}-profile`;
     track.addEventListener('touchmove', () => hold(HOLD_AFTER_TOUCH), { passive: true });
     track.addEventListener('wheel', () => hold(HOLD_AFTER_WHEEL), { passive: true });
     root.addEventListener('keydown', () => hold(HOLD_AFTER_ARROW));
+
+    /*
+     * Click and drag with a mouse to scroll the row. A press that moves less
+     * than DRAG_THRESHOLD is still a click and opens the profile; one that
+     * moves further scrolls instead, and the click that follows is swallowed.
+     * Touch and pen already scroll natively, so this is for mice only.
+     */
+    const DRAG_THRESHOLD = 6;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let pressed = false;
+    let dragging = false;
+    let swallowClick = false;
+
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      pressed = true;
+      dragging = false;
+      dragStartX = event.clientX;
+      dragStartScroll = track.scrollLeft;
+    });
+
+    track.addEventListener('pointermove', (event) => {
+      if (!pressed) return;
+      const dx = event.clientX - dragStartX;
+      if (!dragging && Math.abs(dx) < DRAG_THRESHOLD) return;
+      if (!dragging) {
+        dragging = true;
+        track.setPointerCapture(event.pointerId);
+        root.classList.add('is-dragging');
+      }
+      track.scrollLeft = dragStartScroll - dx;
+      offset = track.scrollLeft;
+      hold(HOLD_AFTER_WHEEL);
+    });
+
+    const endDrag = () => {
+      if (dragging) {
+        swallowClick = true;
+        /* Clear it if no click follows, e.g. the press ended off a button. */
+        setTimeout(() => (swallowClick = false), 0);
+        root.classList.remove('is-dragging');
+        hold(HOLD_AFTER_WHEEL);
+      }
+      pressed = false;
+      dragging = false;
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('lostpointercapture', endDrag);
+
+    track.addEventListener(
+      'click',
+      (event) => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+
+    /* Stop the browser dragging the portrait image itself. */
+    track.addEventListener('dragstart', (event) => event.preventDefault());
 
     updatePlay();
     updateBar();
