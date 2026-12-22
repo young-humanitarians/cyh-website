@@ -112,31 +112,31 @@ footer:
   copyright: © Circle of Young Humanitarians
 
 ui:
-  skipToContent: Zum Inhalt springen
+  skipToContent: Skip to content
   openMenu: Menu
   closeMenu: Close Menu
-  mainNavigation: Hauptnavigation
-  footerNavigation: Fussnavigation
+  mainNavigation: Main navigation
+  footerNavigation: Footer navigation
   sectionNavigation: On this page
-  socialNavigation: Soziale Netzwerke
+  socialNavigation: Social media
   upcomingEvents: Upcoming Events
   pastEvents: Past Events
-  noUpcomingEvents: Zurzeit sind keine Veranstaltungen ausgeschrieben.
-  backToOverview: Zurück zur Übersicht
-  notFoundTitle: Seite nicht gefunden
+  noUpcomingEvents: There are no upcoming events at the moment.
+  backToOverview: Back to overview
+  notFoundTitle: Page not found
   notFoundText: >-
-    Diese Seite existiert nicht oder wurde verschoben.
-  notFoundAction: Zur Startseite
+    This page does not exist or has been moved.
+  notFoundAction: Back to the home page
   contentLanguageNote: >-
-    Die Inhalte dieser Website sind auf Englisch verfasst.
-  organigramZoomIn: Vergrössern
-  organigramZoomOut: Verkleinern
-  organigramReset: Ansicht zurücksetzen
-  organigramHint: Ziehen zum Verschieben, Strg + Mausrad zum Zoomen.
+    The content of this website is in English.
+  organigramZoomIn: Zoom in
+  organigramZoomOut: Zoom out
+  organigramReset: Reset view
+  organigramHint: Drag to move, Ctrl + mouse wheel to zoom.
   mapCountries: Countries our members come from
   readMore: Read more
-  pauseVideo: Video anhalten
-  playVideo: Video abspielen
+  pauseVideo: Pause video
+  playVideo: Play video
   readLess: Read less
   carouselPrevious: Previous
   carouselNext: Next

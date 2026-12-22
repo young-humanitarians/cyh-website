@@ -729,7 +729,7 @@ Non-negotiable, and mostly independent of the visual spec:
   against the word so the pointer can reach them, and the only script is
   Escape to dismiss.
 - UI strings stay centralised in `src/content/settings/site.yaml` so the site
-  can be translated (German first, per `CLAUDE.md`).
+  can be translated (it is in English, per `CLAUDE.md`).
 
 ---
 

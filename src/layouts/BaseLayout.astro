@@ -9,11 +9,9 @@ import '~/styles/global.css';
 interface Props {
   title: string;
   description: string;
-  /** Set on the element wrapping page content; see the note below. */
-  contentLang?: string;
 }
 
-const { title, description, contentLang = 'en' } = Astro.props;
+const { title, description } = Astro.props;
 
 const settings = await getSiteSettings();
 const path = Astro.url.pathname;
@@ -22,13 +20,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 {/*
-  The interface is German (`lang="de"`): navigation labels, form labels and
-  every string the templates produce themselves. The editorial content carried
-  over from the current site is still English, so the content wrapper carries
-  `lang="en"` — without it screen readers would read English prose with German
-  pronunciation rules. Once the pages are translated, set `contentLang="de"`.
+  The site is in English, interface and content alike (the owner's decision),
+  so the whole document is lang="en". Screen readers pronounce by it and
+  browsers hyphenate by it. Interface strings live in `ui` in site.yaml.
 */}
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -55,7 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <Header settings={settings} path={path} />
 
-    <main id="main" lang={contentLang}>
+    <main id="main">
       <slot />
     </main>
 

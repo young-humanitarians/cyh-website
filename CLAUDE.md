@@ -76,8 +76,9 @@ non-technical volunteers through Keystatic.
   keyboard-navigable interactive elements.
   Nothing may work on hover alone: anything revealed on hover must also work
   on keyboard focus and on tap (see §11 of `docs/design-rules.md`).
-- Site languages: German first, English optional later. Keep all UI strings
-  in a central place so translation stays feasible.
+- Site language: English, interface and content alike; pages are marked
+  `lang="en"`. Keep all UI strings in one place (`ui` in
+  `src/content/settings/site.yaml`) so translation stays feasible.
 - Commit messages: short imperative summary line, e.g. `Add events
   collection`, `Fix mobile navigation overlap`. Unless the change is
   trivial, follow the summary with a blank line and a body in plain prose
