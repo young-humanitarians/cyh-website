@@ -95,6 +95,12 @@ fill, weight and border, not hue.
 | `#B10000` on `#F7F7F7` | 6.8:1 | AA normal text comfortably |
 | `#ED000C` on `#F7F7F7` | 4.3:1 | **Fails AA for normal text** — on a light section, text-sized red (links, eyebrows) must be `#B10000`; red stays fine as a button fill |
 
+**One known exception:** the person's title in an opened Meet the CYH
+profile (`.dir__profile-title` in `TeamDirectory.astro`) is `#ED000C` on
+the section's `#F7F7F7`. The project owner chose it in December 2026 after
+being told it fails WCAG 1.4.3 there. Don't extend it to other text, and
+don't revert it without asking the owner.
+
 ---
 
 ## 3. Section colour themes

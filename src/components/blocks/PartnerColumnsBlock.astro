@@ -178,7 +178,10 @@ function domain(url: string): string {
 
   /* The partner logo carousel under the text. */
   .pc__logos {
-    margin-block-start: var(--s-7);
+    /* No wider than the text above it, plus 4px a side (owner's limit);
+       on narrower screens both simply fill the column. */
+    max-width: calc(55rem + var(--pc-gap) + 8px);
+    margin: var(--s-7) auto 0;
   }
 
   /* The text under the bridge heading spans the two columns exactly: its

@@ -216,6 +216,10 @@ const sectionsField = fields.array(
             'Optional. A short line above the text, set bolder and a little larger, e.g. “A movement of Zuversicht.”',
         }),
         body: paragraphArray(),
+        justify: fields.checkbox({
+          label: 'Justify the text',
+          description: 'Lines the paragraphs up with both edges. The opening line stays as it is.',
+        }),
         items: fields.array(fields.text({ label: 'Item', multiline: true }), {
           label: 'Bullet list',
           itemLabel: (props) => props.value?.slice(0, 60) || 'Item',

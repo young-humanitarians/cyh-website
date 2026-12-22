@@ -148,6 +148,8 @@ const block = ({ image }: SchemaContext) =>
          */
         opening: optionalText,
         body: paragraphs,
+        /** Justify the body paragraphs (not the opening line). */
+        justify: z.boolean().default(false),
         items: z.array(z.string()).default([]),
         actions: z.array(action).default([]),
         /**
