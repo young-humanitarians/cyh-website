@@ -1,0 +1,181 @@
+---
+import { Image } from 'astro:assets';
+import Section from '~/components/Section.astro';
+import Placeholder from '~/components/Placeholder.astro';
+import { getSiteSettings } from '~/lib/site';
+import { inline } from '~/lib/inline';
+import { href as withBase, isExternal } from '~/lib/urls';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * Partners side by side: equal columns, centred together. Each column
+ * reads: the partnership ("Founding Partner"), the logo centred, then the
+ * partner's name, description and a bold red "Visit <domain> →" link, all
+ * left-aligned. Stacks on narrow screens.
+ *
+ * On wide screens the columns share one grid through subgrid, so labels,
+ * logos, names, descriptions and links each start on one line across the
+ * columns, even when one name wraps or one description runs longer.
+ * Browsers without subgrid still get the links aligned (flex column, link
+ * pushed to the bottom) and the names aligned by the logo row's fixed
+ * height.
+ *
+ * The logo's alt text is empty because the partner's name follows it as
+ * the heading; reading both would say the name twice.
+ *
+ * Logos keep their own colours (design-rules §9), with no box, border or
+ * shadow. Each one's width is set by eye in the content so the marks weigh
+ * the same rather than measuring the same.
+ */
+interface Props {
+  block: Block<'partnerColumns'>;
+}
+
+const { block } = Astro.props;
+const { partners, placeholder, ...section } = block;
+const { ui } = await getSiteSettings();
+
+/** "https://www.icrc.org/" → "icrc.org", for the link label. */
+function domain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+---
+
+<Section {...section}>
+  {partners.length === 0 && placeholder && <Placeholder text={placeholder} />}
+  {
+    partners.length > 0 && (
+      <ul class="pc" role="list">
+        {partners.map((partner) => (
+          <li class="pc__item">
+            <p class="pc__label eyebrow">{partner.label}</p>
+            <div class="pc__logo">
+              {partner.logo && (
+                <Image
+                  src={partner.logo}
+                  alt=""
+                  widths={[partner.width, partner.width * 2]}
+                  sizes={`${partner.width}px`}
+                  style={`width: ${partner.width}px`}
+                />
+              )}
+            </div>
+            <h3 class="pc__title title-sm" set:html={inline(partner.name)} />
+            <p class="pc__text" set:html={inline(partner.text)} />
+            {partner.href && (
+              <p class="pc__link">
+                <a
+                  href={isExternal(partner.href) ? partner.href : withBase(partner.href)}
+                  {...(isExternal(partner.href) ? { target: '_blank', rel: 'noopener' } : {})}
+                >
+                  {ui.visitPartner} {domain(partner.href)} <span aria-hidden="true">→</span>
+                </a>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Section>
+
+<style>
+  .pc {
+    display: grid;
+    gap: var(--s-8);
+    margin: var(--s-7) auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pc__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+
+  /* One fixed-height row for the logos, so the headings below line up. */
+  .pc__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 7.5rem;
+    margin-block-end: var(--s-3);
+  }
+
+  .pc__logo :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .pc__title {
+    margin: 0;
+  }
+
+  .pc__text {
+    margin: 0;
+  }
+
+  .pc__link {
+    margin: auto 0 0;
+    padding-block-start: var(--s-2);
+  }
+
+  .pc__link a {
+    /* 500 is the heaviest Poppins the site loads; "bold" here, as on the
+       directory's Read more. */
+    font-weight: 500;
+    /* Pure red at the owner's request, as on the directory's Read more. */
+    color: var(--c-accent);
+    text-decoration: none;
+  }
+
+  .pc__link a:hover,
+  .pc__link a:focus-visible {
+    color: var(--c-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 48rem) {
+    .pc {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(var(--s-7), 7vw, 7rem);
+      max-width: 64rem;
+    }
+  }
+
+  /* Headings and links on one line across the columns, whatever the copy. */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 48rem) {
+      .pc {
+        grid-template-rows: auto auto auto 1fr auto;
+        row-gap: 0;
+      }
+
+      .pc__item {
+        display: grid;
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        gap: 0;
+      }
+
+      .pc__label,
+      .pc__title,
+      .pc__text {
+        margin-block-end: var(--s-4);
+      }
+
+      .pc__link {
+        margin: 0;
+        align-self: end;
+      }
+    }
+  }
+</style>

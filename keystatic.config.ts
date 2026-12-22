@@ -158,6 +158,7 @@ const sectionsField = fields.array(
         { label: 'Ways to donate', value: 'donation' },
         { label: 'Pathways diagram', value: 'pathways' },
         { label: 'Media logos (“Featured in”)', value: 'press' },
+        { label: 'Partners side by side', value: 'partnerColumns' },
         { label: 'Call to action', value: 'cta' },
       ],
       defaultValue: 'text',
@@ -482,6 +483,45 @@ const sectionsField = fields.array(
             href: fields.text({ label: 'Link target', description: 'An internal path like /impact#featured.' }),
           },
           { label: 'Link under the logos', description: 'Leave both blank for none.' },
+        ),
+      }),
+
+      partnerColumns: fields.object({
+        ...sectionBase,
+        partners: fields.array(
+          fields.object({
+            label: fields.text({
+              label: 'Partnership',
+              description: 'At the head of the column, e.g. Founding Partner.',
+            }),
+            name: fields.text({
+              label: 'Partner',
+              description: 'Full name, shown under the logo as the heading.',
+              validation: { isRequired: true },
+            }),
+            // A path, not an image field, for the same reason as flowStage above.
+            logo: fields.text({
+              label: 'Logo file',
+              description:
+                'Path to a transparent PNG, e.g. ../../assets/media-logos/icrc.png. Upload it to src/assets/media-logos/ first.',
+            }),
+            width: fields.integer({
+              label: 'Logo width in pixels',
+              description: 'Set by eye so the logos look equally heavy side by side.',
+              defaultValue: 220,
+            }),
+            text: fields.text({
+              label: 'Description',
+              description: '**bold** and [links](/path) work.',
+              multiline: true,
+              validation: { isRequired: true },
+            }),
+            href: fields.text({
+              label: 'Website',
+              description: 'e.g. https://www.icrc.org/. The link reads "Visit icrc.org →".',
+            }),
+          }),
+          { label: 'Partners', itemLabel: (props) => props.fields.name.value || 'Partner' },
         ),
       }),
 

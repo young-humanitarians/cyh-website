@@ -421,6 +421,34 @@ const block = ({ image }: SchemaContext) =>
       }),
     }),
 
+    /**
+     * Partners side by side, in equal columns: the partnership ("Founding
+     * Partner"), logo, name, description and a "Visit <domain> →" link. The Who We Are page's founding and
+     * strategic partners. See PartnerColumnsBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('partnerColumns'),
+      value: z.object({
+        ...blockBase,
+        partners: z
+          .array(
+            z.object({
+              /** The kind of partnership, at the head of the column. */
+              label: optionalText,
+              /** The partner's full name, the column's heading. */
+              name: z.string(),
+              logo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              /** Display width in px, set by eye so the logos weigh the same. */
+              width: z.number().default(220),
+              text: z.string(),
+              /** The partner's website; the link reads "Visit <domain> →". */
+              href: optionalText,
+            }),
+          )
+          .default([]),
+      }),
+    }),
+
     /** A closing call to action, usually on a black band. */
     z.object({
       discriminant: z.literal('cta'),
