@@ -52,7 +52,7 @@ function domain(url: string): string {
       <ul class="pc" role="list">
         {partners.map((partner) => (
           <li class="pc__item">
-            <p class="pc__label eyebrow">{partner.label}</p>
+            <p class="pc__label">{partner.label}</p>
             <div class="pc__logo">
               {partner.logo && (
                 <Image
@@ -97,6 +97,18 @@ function domain(url: string): string {
     flex-direction: column;
     gap: var(--s-4);
     min-width: 0;
+  }
+
+  /* The partnership heads the column, centred over the logo and at the
+     size of the partner's name below. Red for now; the owner may change it. */
+  .pc__label {
+    margin: 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--c-accent);
   }
 
   /* One fixed-height row for the logos, so the headings below line up. */
@@ -146,7 +158,7 @@ function domain(url: string): string {
   @media (min-width: 48rem) {
     .pc {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(var(--s-7), 7vw, 7rem);
+      column-gap: clamp(4rem, 10vw, 10rem);
       max-width: 64rem;
     }
   }
