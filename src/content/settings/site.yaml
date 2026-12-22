@@ -25,6 +25,19 @@ navigation:
             href: /who-we-are#partners
       - label: Theory of Change
         href: /theory-of-change-new
+      - label: Old About pages (for comparison)
+        href: /about-us
+        children:
+          - label: Who we are (old)
+            href: /about-us
+          - label: Theory of Change (old)
+            href: /theory-of-change
+          - label: Team (old)
+            href: /team
+          - label: Advisory Board (old)
+            href: /advisory-board
+          - label: Partnerships (old)
+            href: /partnerships
   - label: Initiatives
     children:
       - label: All initiatives
