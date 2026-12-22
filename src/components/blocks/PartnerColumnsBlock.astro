@@ -83,7 +83,10 @@ function domain(url: string): string {
 <style>
   .pc {
     /* The space between the columns; the red divider sits in its middle. */
-    --pc-gap: clamp(5rem, 18vw, 18rem);
+    /* Centred in the text column, like the directory above it, so the gap
+       and the columns share its width: on a 1512px window about 200px of
+       gap and 400px per column. */
+    --pc-gap: clamp(5rem, 13vw, 16rem);
     display: grid;
     gap: var(--s-8);
     margin: var(--s-7) 0 0;
@@ -167,18 +170,6 @@ function domain(url: string): string {
       grid-template-columns: repeat(2, minmax(0, 27.5rem));
       justify-content: center;
       column-gap: var(--pc-gap);
-    }
-  }
-
-  /*
-   * Beside the floating sidebar the text column is held centred, which
-   * leaves an empty margin on its right. The columns take that margin too,
-   * so they can be wide and far apart at once; they are then centred in the
-   * space right of the sidebar rather than under the heading.
-   */
-  @media (min-width: 68.75rem) {
-    :global(.with-sidenav) .pc {
-      margin-inline-end: calc(-1 * max(0px, var(--sidenav-pad-end) - var(--gutter)));
     }
   }
 
