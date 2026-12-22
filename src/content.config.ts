@@ -322,6 +322,11 @@ const block = ({ image }: SchemaContext) =>
         category: z.enum(['enrichment', 'challenge', 'other']).optional(),
         /** Cap the number shown; 0 means all. */
         limit: z.number().default(0),
+        /**
+         * Only for source "advisory-board": "carousel" shows the portraits in
+         * a scrolling row that opens one profile at a time beneath it.
+         */
+        layout: z.enum(['grid', 'carousel']).default('grid'),
         actions: z.array(action).default([]),
       }),
     }),
@@ -788,6 +793,13 @@ const settings = defineCollection({
       /** The hero video's pause and play button. */
       pauseVideo: z.string(),
       playVideo: z.string(),
+      /** The advisory board carousel. */
+      readLess: z.string(),
+      carouselPrevious: z.string(),
+      carouselNext: z.string(),
+      carouselPause: z.string(),
+      carouselPlay: z.string(),
+      closeProfile: z.string(),
     }),
   }),
 });

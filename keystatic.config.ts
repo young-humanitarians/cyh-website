@@ -386,6 +386,16 @@ const sectionsField = fields.array(
           description: '0 shows all of them.',
           defaultValue: 0,
         }),
+        layout: fields.select({
+          label: 'Layout',
+          description:
+            'Only used for the advisory board. A carousel shows the portraits in a scrolling row and opens one profile at a time beneath it.',
+          options: [
+            { label: 'Grid', value: 'grid' },
+            { label: 'Carousel', value: 'carousel' },
+          ],
+          defaultValue: 'grid',
+        }),
         actions: actionArray(),
       }),
 
@@ -1162,6 +1172,12 @@ export default config({
             readMore: fields.text({ label: 'Read more' }),
             pauseVideo: fields.text({ label: 'Hero video: pause button' }),
             playVideo: fields.text({ label: 'Hero video: play button' }),
+            readLess: fields.text({ label: 'Read less' }),
+            carouselPrevious: fields.text({ label: 'Carousel: previous' }),
+            carouselNext: fields.text({ label: 'Carousel: next' }),
+            carouselPause: fields.text({ label: 'Carousel: pause' }),
+            carouselPlay: fields.text({ label: 'Carousel: play' }),
+            closeProfile: fields.text({ label: 'Carousel: close profile' }),
             visitPartner: fields.text({
               label: 'Partner card button',
               description: 'Followed by the partner’s domain, e.g. “Visit” → “Visit msf.ch”.',

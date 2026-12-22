@@ -489,6 +489,14 @@ plain monochrome glyphs.
   turned solid black instead (`brightness(0)`). Each is sized by eye for equal
   visual weight, never cropped or stretched. Partner logos elsewhere keep
   their own colours.
+- **One exception to "unfiltered": the Advisory Board portraits** on the Who
+  We Are page (`AdvisoryCarousel.astro`), at the project owner's request in
+  December 2026. In the scrolling row they are always black and white
+  (`grayscale(1)`), on hover, focus and selection alike; only the portrait in
+  an opened profile shows in colour. The files in
+  `src/assets/people/CYH-Advisory-Board-portraits-webp/` are final, square
+  and individually cropped by the owner: resize them, never recrop, retouch
+  or replace them.
 - Images are presented **uncropped and unfiltered** — no duotone, no red
   overlay, no rounded corners on photos.
 - Event thumbnails are **1:1 square**.
@@ -632,6 +640,20 @@ pause/play button sits in its corner, a bare white glyph with no box,
 because motion that starts by itself and runs longer than five seconds must
 be stoppable (WCAG 2.2.2). The button's labels are the `pauseVideo` and
 `playVideo` interface strings.
+
+**The Advisory Board carousel** is ambient motion of the same kind, asked for
+by the project owner in December 2026. The row of portraits on the Who We Are
+page drifts sideways at about 22px a second and turns back gently at either
+end. It stops while the pointer is over it, while anything in it has keyboard
+focus, for a few seconds after the reader scrolls it, swipes it or presses an
+arrow, and whenever a profile is open. Under reduced motion it does not move
+until the reader presses Play. A Pause/Play button sits beside the previous
+and next arrows under the row, next to a thin black line whose red marker
+shows the scroll position. It is driven by `requestAnimationFrame` only while
+the row is on screen (an `IntersectionObserver`), never a scroll listener.
+Opening a profile unfolds it beneath the row in 0.35s, an interaction like
+the flashcards, and instantly under reduced motion. Don't reuse this for
+other content without asking the project owner.
 
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.

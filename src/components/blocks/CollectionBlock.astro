@@ -6,6 +6,7 @@ import ActionRow from '~/components/ActionRow.astro';
 import EventCard from '~/components/EventCard.astro';
 import NewsCard from '~/components/NewsCard.astro';
 import PersonCard from '~/components/PersonCard.astro';
+import AdvisoryCarousel from '~/components/AdvisoryCarousel.astro';
 import ImpactStoryCard from '~/components/ImpactStoryCard.astro';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
@@ -31,7 +32,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { source, category, limit, actions, placeholder, ...section } = block;
+const { source, category, limit, layout, actions, placeholder, ...section } = block;
 
 const settings = await getSiteSettings();
 const cap = <T,>(items: T[]): T[] => (limit > 0 ? items.slice(0, limit) : items);
@@ -134,7 +135,13 @@ const showPlaceholder = source !== 'events-upcoming' && rendered === 0 && Boolea
   }
 
   {
-    source === 'advisory-board' && (
+    source === 'advisory-board' && layout === 'carousel' && advisors.length > 0 && (
+      <AdvisoryCarousel advisors={advisors} label={section.heading} />
+    )
+  }
+
+  {
+    source === 'advisory-board' && layout !== 'carousel' && (
       <div class="grid grid--3">
         {advisors.map((advisor) => (
           <PersonCard

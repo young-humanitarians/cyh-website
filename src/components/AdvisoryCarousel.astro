@@ -1,0 +1,628 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * The advisory board as a slowly scrolling row of black-and-white portraits.
+ * Choosing a portrait (or its "Read more") opens that member's profile in
+ * one shared panel beneath the row, with the portrait in colour.
+ *
+ * Motion (design-rules §10): the row drifts at about 22px a second and turns
+ * back at either end. It stops while the pointer is over it, while anything
+ * in it has keyboard focus, for a few seconds after the reader scrolls or
+ * presses an arrow, and whenever a profile is open. It never starts by itself
+ * under prefers-reduced-motion, and the Pause/Play button stops it for good.
+ * It is driven by requestAnimationFrame, and only while the row is on screen;
+ * there is no scroll listener.
+ */
+interface Props {
+  advisors: CollectionEntry<'advisoryBoard'>[];
+  /** Names the row for screen readers, e.g. the section heading. */
+  label?: string | undefined;
+}
+
+const { advisors, label } = Astro.props;
+const { ui } = await getSiteSettings();
+
+/* Unique per instance, so two carousels on one page don't share ids. */
+const uid = `ab-${Math.random().toString(36).slice(2, 8)}`;
+const detailId = `${uid}-profile`;
+---
+
+<div class="ab" data-ab data-read-less={ui.readLess}>
+  <ul class="ab__track" data-ab-track aria-label={label}>
+    {
+      advisors.map((advisor, index) => (
+        <li class="ab__person" data-ab-person>
+          {/*
+           * The portrait opens the profile too, but it is a second copy of the
+           * "Read more" button, so it is kept out of the tab order and hidden
+           * from screen readers; keyboard focus on "Read more" outlines it.
+           */}
+          <button
+            type="button"
+            class="ab__portrait"
+            data-ab-open={index}
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            {advisor.data.photo ? (
+              <Image src={advisor.data.photo} alt="" width={480} loading="lazy" />
+            ) : (
+              <span class="ab__monogram">{advisor.data.name.slice(0, 1)}</span>
+            )}
+          </button>
+          <h3 class="ab__name">{advisor.data.name}</h3>
+          <p class="ab__role">{advisor.data.role}</p>
+          <button
+            type="button"
+            class="ab__read"
+            data-ab-open={index}
+            aria-expanded="false"
+            aria-controls={detailId}
+          >
+            <span data-ab-read-label>{ui.readMore}</span>
+            <span class="visually-hidden">: {advisor.data.name}</span>
+            <span aria-hidden="true" data-ab-read-arrow>↓</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  {/* Without JavaScript the row still scrolls by hand; these need the script. */}
+  <div class="ab__controls" data-ab-controls hidden>
+    <div class="ab__bar" aria-hidden="true">
+      <span class="ab__thumb" data-ab-thumb></span>
+    </div>
+    <button type="button" class="ab__control" data-ab-prev aria-label={ui.carouselPrevious}>
+      <span aria-hidden="true">←</span>
+    </button>
+    <button type="button" class="ab__control" data-ab-next aria-label={ui.carouselNext}>
+      <span aria-hidden="true">→</span>
+    </button>
+    <button
+      type="button"
+      class="ab__control ab__control--play"
+      data-ab-play
+      data-pause={ui.carouselPause}
+      data-play={ui.carouselPlay}
+    >
+      {ui.carouselPause}
+    </button>
+  </div>
+
+  <div class="ab__detail" id={detailId} data-ab-detail inert>
+    <div class="ab__detail-clip">
+      <div class="ab__detail-body">
+        <button type="button" class="ab__close" data-ab-close aria-label={ui.closeProfile}>
+          <span aria-hidden="true">×</span>
+        </button>
+        {
+          advisors.map((advisor, index) => (
+            <div class="ab__profile" data-ab-profile={index} hidden>
+              <div class="ab__profile-photo">
+                {advisor.data.photo && (
+                  <Image src={advisor.data.photo} alt="" width={640} loading="lazy" />
+                )}
+              </div>
+              <div class="ab__profile-text">
+                <p class="ab__profile-name">{advisor.data.name}</p>
+                <p class="ab__profile-role">{advisor.data.role}</p>
+                {advisor.data.note && <p class="ab__profile-role">{advisor.data.note}</p>}
+                {advisor.data.quote && <p class="ab__profile-quote">{advisor.data.quote}</p>}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ab {
+    --ab-gap: var(--s-5);
+    /* Whole portraits in view, and how much of the next one peeks in. */
+    --ab-cols: 3;
+    --ab-show: 3.4;
+  }
+
+  @media (max-width: 60rem) {
+    .ab {
+      --ab-cols: 2;
+      --ab-show: 2.4;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .ab {
+      --ab-gap: var(--s-4);
+      --ab-cols: 1;
+      --ab-show: 1.5;
+    }
+  }
+
+  /* -- the row -- */
+
+  .ab__track {
+    display: flex;
+    gap: var(--ab-gap);
+    list-style: none;
+    margin: 0;
+    /*
+     * A few pixels of padding, cancelled by the negative margin, so focus
+     * outlines at the row's edges are not clipped by its scroll box while
+     * the portraits stay aligned with the text column.
+     */
+    margin-inline: -6px;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .ab__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ab__person {
+    flex: 0 0 calc((100% - var(--ab-cols) * var(--ab-gap)) / var(--ab-show));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ab__portrait {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .ab__portrait :global(img),
+  .ab__profile-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Always black and white in the row, whatever state it is in. */
+  .ab__portrait :global(img) {
+    filter: grayscale(1);
+  }
+
+  .ab__monogram {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--f-heading);
+    font-size: var(--t-h2);
+    font-weight: 500;
+    color: var(--c-accent);
+  }
+
+  /* The red frame sits over the photo, so showing it moves nothing. */
+  .ab__portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--c-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease;
+  }
+
+  .ab__person.is-selected .ab__portrait::after,
+  .ab__person:has(.ab__read:focus-visible) .ab__portrait::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .ab__portrait:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .ab__name {
+    margin: var(--s-4) 0 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+  }
+
+  .ab__role {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  /* margin-block-start: auto keeps every "Read more" on one line across the row. */
+  .ab__read {
+    margin-block-start: auto;
+    padding: var(--s-3) 0 0;
+    border: 0;
+    background: none;
+    color: var(--c-link);
+    font: inherit;
+    font-size: var(--t-base);
+    font-weight: 400;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .ab__read:hover {
+    color: var(--c-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* -- position bar, arrows, pause -- */
+
+  .ab__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-block-start: var(--s-5);
+  }
+
+  .ab__controls[hidden] {
+    display: none;
+  }
+
+  .ab__bar {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    margin-inline-end: var(--s-4);
+    background: var(--c-rule);
+  }
+
+  .ab__thumb {
+    position: absolute;
+    inset-block: -1px;
+    width: calc(var(--ab-ratio, 0.3) * 100%);
+    left: calc(var(--ab-pos, 0) * (100% - var(--ab-ratio, 0.3) * 100%));
+    background: var(--c-accent);
+  }
+
+  .ab__control {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 var(--s-2);
+    border: 0;
+    background: none;
+    color: var(--c-fg);
+    font: inherit;
+    font-size: var(--t-lg);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ab__control--play {
+    font-size: var(--t-sm);
+    font-weight: 400;
+  }
+
+  .ab__control:hover {
+    color: var(--c-link-hover);
+  }
+
+  /* -- the open profile -- */
+
+  .ab__detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease;
+  }
+
+  .ab__detail.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ab__detail {
+      transition: none;
+    }
+  }
+
+  .ab__detail-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ab__detail-body {
+    position: relative;
+    margin-block-start: var(--s-6);
+    padding-block: var(--s-6) var(--s-2);
+    border-block-start: 1px solid var(--c-rule);
+  }
+
+  .ab__close {
+    position: absolute;
+    top: var(--s-4);
+    right: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ab__close:hover {
+    color: var(--c-link-hover);
+  }
+
+  /* Portrait a third, text two thirds, the portrait centred on the text. */
+  .ab__profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  .ab__profile[hidden] {
+    display: none;
+  }
+
+  .ab__profile-photo {
+    aspect-ratio: 1;
+  }
+
+  .ab__profile-text {
+    /* Keeps the name clear of the close button. */
+    padding-inline-end: var(--s-7);
+  }
+
+  .ab__profile-name {
+    margin: 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+  }
+
+  .ab__profile-role {
+    margin: var(--s-2) 0 0;
+    font-weight: 400;
+  }
+
+  .ab__profile-quote {
+    margin: var(--s-5) 0 0;
+    max-width: var(--measure);
+  }
+
+  @media (max-width: 36rem) {
+    .ab__profile {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+
+    .ab__profile-photo {
+      justify-self: center;
+      width: min(65%, 15rem);
+    }
+
+    .ab__profile-text {
+      padding-inline-end: 0;
+    }
+
+    .ab__detail-body {
+      padding-block-start: var(--s-8);
+    }
+  }
+</style>
+
+<script>
+  /** Pixels per second; slow enough to read the names as they pass. */
+  const SPEED = 22;
+  /** How long the row waits after the reader moves it by hand. */
+  const HOLD_AFTER_ARROW = 2500;
+  const HOLD_AFTER_TOUCH = 3000;
+  const HOLD_AFTER_WHEEL = 1800;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setup(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-ab-track]')!;
+    const people = [...root.querySelectorAll<HTMLElement>('[data-ab-person]')];
+    const controls = root.querySelector<HTMLElement>('[data-ab-controls]')!;
+    const thumb = root.querySelector<HTMLElement>('[data-ab-thumb]')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-ab-play]')!;
+    const detail = root.querySelector<HTMLElement>('[data-ab-detail]')!;
+    const profiles = [...root.querySelectorAll<HTMLElement>('[data-ab-profile]')];
+    const readButtons = [...root.querySelectorAll<HTMLButtonElement>('.ab__read')];
+    const readMore = readButtons[0]?.querySelector('[data-ab-read-label]')?.textContent ?? '';
+    const readLess = root.dataset.readLess ?? '';
+
+    controls.hidden = false;
+
+    let selected = -1;
+    let lastTrigger: HTMLElement | null = null;
+    let playing = !reduceMotion.matches;
+    let hovering = false;
+    let holdUntil = 0;
+    let offset = track.scrollLeft;
+    let direction = 1;
+    let last = 0;
+    let inView = false;
+    let frame = 0;
+
+    function maxScroll() {
+      return Math.max(0, track.scrollWidth - track.clientWidth);
+    }
+
+    function updatePlay() {
+      play.textContent = (playing ? play.dataset.pause : play.dataset.play) ?? '';
+    }
+
+    function updateBar() {
+      const max = maxScroll();
+      const ratio = track.scrollWidth > 0 ? track.clientWidth / track.scrollWidth : 1;
+      thumb.style.setProperty('--ab-ratio', String(Math.min(1, ratio)));
+      thumb.style.setProperty('--ab-pos', String(max > 0 ? track.scrollLeft / max : 0));
+    }
+
+    function hold(ms: number) {
+      holdUntil = performance.now() + ms;
+    }
+
+    function tick(now: number) {
+      const dt = last ? Math.min(now - last, 70) : 0;
+      last = now;
+      const max = maxScroll();
+      const moving =
+        playing &&
+        selected < 0 &&
+        !hovering &&
+        !track.contains(document.activeElement) &&
+        now > holdUntil &&
+        max > 1;
+
+      if (moving) {
+        offset += (direction * SPEED * dt) / 1000;
+        if (offset >= max) {
+          offset = max;
+          direction = -1;
+        } else if (offset <= 0) {
+          offset = 0;
+          direction = 1;
+        }
+        track.scrollLeft = offset;
+      } else {
+        /* Pick up wherever the reader left it. */
+        offset = track.scrollLeft;
+      }
+      updateBar();
+      frame = inView ? requestAnimationFrame(tick) : 0;
+    }
+
+    function start() {
+      if (!frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? false;
+      if (inView) start();
+    }).observe(root);
+
+    new ResizeObserver(() => {
+      offset = track.scrollLeft;
+      updateBar();
+    }).observe(track);
+
+    /* -- opening and closing profiles -- */
+
+    function setLabel(button: HTMLButtonElement, open: boolean) {
+      const label = button.querySelector('[data-ab-read-label]');
+      const arrow = button.querySelector('[data-ab-read-arrow]');
+      if (label) label.textContent = open ? readLess : readMore;
+      if (arrow) arrow.textContent = open ? '↑' : '↓';
+      button.setAttribute('aria-expanded', String(open));
+    }
+
+    function show(index: number) {
+      selected = index;
+      people.forEach((person, i) => person.classList.toggle('is-selected', i === index));
+      readButtons.forEach((button, i) => setLabel(button, i === index));
+
+      if (index < 0) {
+        /* Leave the last profile in place so it can fold away visibly. */
+        detail.classList.remove('is-open');
+        detail.inert = true;
+        return;
+      }
+
+      const wasOpen = detail.classList.contains('is-open');
+      profiles.forEach((profile, i) => (profile.hidden = i !== index));
+      detail.inert = false;
+      detail.classList.add('is-open');
+
+      /* Bring the profile into view once it has finished unfolding. */
+      const reveal = () =>
+        detail.scrollIntoView({
+          block: 'nearest',
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+      if (wasOpen || reduceMotion.matches) reveal();
+      else detail.addEventListener('transitionend', reveal, { once: true });
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-ab-open]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.abOpen);
+        lastTrigger = readButtons[index] ?? null;
+        show(selected === index ? -1 : index);
+      });
+    });
+
+    function close() {
+      show(-1);
+      lastTrigger?.focus();
+    }
+
+    root.querySelector('[data-ab-close]')!.addEventListener('click', close);
+    detail.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+
+    /* -- controls -- */
+
+    play.addEventListener('click', () => {
+      playing = !playing;
+      holdUntil = 0;
+      offset = track.scrollLeft;
+      updatePlay();
+    });
+
+    function step(dir: number) {
+      hold(HOLD_AFTER_ARROW);
+      direction = dir;
+      const first = people[0];
+      const distance = first
+        ? first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0')
+        : track.clientWidth;
+      track.scrollBy({
+        left: dir * distance,
+        behavior: reduceMotion.matches ? 'auto' : 'smooth',
+      });
+    }
+
+    root.querySelector('[data-ab-prev]')!.addEventListener('click', () => step(-1));
+    root.querySelector('[data-ab-next]')!.addEventListener('click', () => step(1));
+
+    /* -- pausing for the reader -- */
+
+    track.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') hovering = true;
+    });
+    track.addEventListener('pointerleave', () => (hovering = false));
+    track.addEventListener('pointerdown', () => hold(HOLD_AFTER_TOUCH));
+    track.addEventListener('pointerup', () => hold(HOLD_AFTER_WHEEL));
+    track.addEventListener('pointercancel', () => hold(HOLD_AFTER_TOUCH));
+    track.addEventListener('touchmove', () => hold(HOLD_AFTER_TOUCH), { passive: true });
+    track.addEventListener('wheel', () => hold(HOLD_AFTER_WHEEL), { passive: true });
+    root.addEventListener('keydown', () => hold(HOLD_AFTER_ARROW));
+
+    updatePlay();
+    updateBar();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ab]').forEach(setup);
+</script>

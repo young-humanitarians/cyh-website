@@ -139,4 +139,10 @@ ui:
   readMore: Read more
   pauseVideo: Video anhalten
   playVideo: Video abspielen
+  readLess: Read less
+  carouselPrevious: Previous
+  carouselNext: Next
+  carouselPause: Pause
+  carouselPlay: Play
+  closeProfile: Close profile
   visitPartner: Visit
