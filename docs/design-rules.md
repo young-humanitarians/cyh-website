@@ -435,13 +435,15 @@ the page's `sideNav` field): a thin black line with the entries beside it,
 the section being read marked in dark red with a red bar. The highlight is
 driven by an IntersectionObserver, not a scroll listener.
 
-From 62rem the list floats at the content's left edge and stays in view as
-the sections scroll; the sections' content moves right to make room, so they
-never overlap, while the bands' backgrounds still run full width. Narrower
-screens get a collapsible "On this page" menu above the first section. (A
-version that floated only in the empty margin, leaving the content centred,
-was tried and rejected: with the 100rem content column it needed a screen
-over 2000px wide.)
+From 68.75rem (1100px) the list floats in the left margin and stays in view
+as the sections scroll. The sections' text column narrows on both sides to
+make room, so it stays centred; only where that would leave under 50rem of
+text does the right margin shrink back to the gutter. On wide screens the
+window's own margin is used first. Band backgrounds still run full width.
+Narrower screens get a small "On this page" button floating at the bottom
+right while the sections scroll, opening the list upwards; it never covers
+the footer. Not a full-width bar, and not a sidebar that waits for a 2000px
+screen: both were tried and rejected.
 
 ---
 

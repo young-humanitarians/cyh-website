@@ -8,15 +8,17 @@ import { getSiteSettings } from '~/lib/site';
  *
  * Two forms, never both:
  *
- *   floating  — from 62rem (the desktop menu's breakpoint): the list sits at
- *               the content's left edge and stays in view while the sections
- *               scroll. The sections' content moves right to make room for
- *               it, so the two never overlap. This is the owner's chosen
- *               version (December 2026); a variant that only floated in the
- *               empty margin, leaving the content centred, needed a screen
- *               over 2000px wide and was rejected.
- *   compact   — narrower screens: a collapsible "On this page" menu above
- *               the first section.
+ *   sidebar  — from 68.75rem (1100px): the list sits in the left margin and
+ *              stays in view while the sections scroll. To make room, the
+ *              sections' content column narrows on both sides, so it stays
+ *              centred; only where that would leave less than 50rem of text
+ *              does the right margin shrink back towards the gutter. On wide
+ *              screens the window's own margin is used first, so the column
+ *              is no narrower than it has to be.
+ *   button   — narrower screens: a small "On this page" button floating at
+ *              the bottom right while the sections scroll, opening the list
+ *              upwards. It is sticky inside this wrapper, so it appears with
+ *              the first section and never sits over the footer.
  *
  * The highlight comes from an IntersectionObserver watching the sections,
  * not from a scroll listener (design-rules §10). Without JavaScript both
@@ -31,25 +33,6 @@ const { ui } = await getSiteSettings();
 ---
 
 <div class="with-sidenav" data-sidenav>
-  <div class="sidenav-compact">
-    <div class="wrap">
-      <details class="sidenav-compact__menu" data-sidenav-compact>
-        <summary class="sidenav-compact__summary">{ui.sectionNavigation}</summary>
-        <ul class="sidenav__list" role="list">
-          {
-            items.map((item) => (
-              <li>
-                <a class="sidenav__link" href={`#${item.anchor}`} data-sidenav-link={item.anchor}>
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </details>
-    </div>
-  </div>
-
   <div class="sidenav-layer">
     <div class="wrap sidenav-layer__wrap">
     <nav class="sidenav" aria-labelledby="sidenav-heading">
@@ -70,12 +53,29 @@ const { ui } = await getSiteSettings();
   </div>
 
   <slot />
+
+  <div class="sidenav-fab">
+    <details class="sidenav-fab__menu" data-sidenav-compact>
+      <summary class="button button--secondary sidenav-fab__button">{ui.sectionNavigation}</summary>
+      <ul class="sidenav__list sidenav-fab__list" role="list">
+        {
+          items.map((item) => (
+            <li>
+              <a class="sidenav__link" href={`#${item.anchor}`} data-sidenav-link={item.anchor}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+  </div>
 </div>
 
 <style>
   .with-sidenav {
     --sidenav-width: 11rem;
-    --sidenav-gap: var(--s-7);
+    --sidenav-gap: var(--s-6);
     position: relative;
   }
 
@@ -111,56 +111,85 @@ const { ui } = await getSiteSettings();
     border-inline-start-color: var(--c-red);
   }
 
-  /* -- compact: a collapsible menu above the first section -- */
+  /* -- button: floating at the bottom right, below 68.75rem -- */
 
-  .sidenav-compact {
-    padding-block-end: var(--s-6);
+  /* Zero height, at the end of the sections, stuck to the bottom of the
+     screen: the button hangs upwards from it. */
+  .sidenav-fab {
+    position: sticky;
+    inset-block-end: var(--s-4);
+    z-index: 30;
+    height: 0;
   }
 
-  .sidenav-compact__menu {
-    border-block: 1px solid var(--c-black);
+  .sidenav-fab__menu {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: var(--gutter);
   }
 
-  .sidenav-compact__summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 2.75rem;
-    padding-block: var(--s-2);
-    font-weight: 600;
+  .sidenav-fab__button {
+    background: var(--c-white);
     cursor: pointer;
     list-style: none;
   }
 
-  .sidenav-compact__summary::-webkit-details-marker {
+  .sidenav-fab__button::-webkit-details-marker {
     display: none;
   }
 
-  /* A plus that turns into a minus when the menu is open. */
-  .sidenav-compact__summary::after {
+  /* A plus that turns into a minus when the list is open. */
+  .sidenav-fab__button::after {
     content: '+';
     font-weight: 400;
-    font-size: 1.25em;
-    line-height: 1;
   }
 
-  .sidenav-compact__menu[open] .sidenav-compact__summary::after {
+  .sidenav-fab__menu[open] .sidenav-fab__button::after {
     content: '−';
   }
 
-  .sidenav-compact__menu .sidenav__list {
-    margin-block-end: var(--s-4);
+  /* The list opens above the button, on white so it reads over anything. */
+  .sidenav-fab__list {
+    position: absolute;
+    inset-block-end: calc(100% + var(--s-2));
+    inset-inline-end: 0;
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--gutter));
+    padding-block: var(--s-2);
+    padding-inline-end: var(--s-4);
+    background: var(--c-white);
+    outline: 1px solid var(--c-black);
   }
 
-  /* -- floating: at the content's left edge, with the content moved over -- */
+  /* -- sidebar: in the left margin, from 68.75rem -- */
 
   .sidenav-layer {
     display: none;
   }
 
-  @media (min-width: 62rem) {
-    .sidenav-compact {
+  @media (min-width: 68.75rem) {
+    .sidenav-fab {
       display: none;
+    }
+
+    /* Room the list needs left of the text: gutter, list, gap. Part of it
+       can come from the window's own margin beside the 100rem column. */
+    .with-sidenav {
+      --sidenav-room: calc(var(--gutter) + var(--sidenav-width) + var(--sidenav-gap));
+      --sidenav-outer: max(0px, (100vw - var(--wrap)) / 2);
+      --sidenav-pad: max(var(--gutter), var(--sidenav-room) - var(--sidenav-outer));
+      /* The same on the right, keeping the text centred, unless that would
+         leave less than 50rem for it. */
+      --sidenav-pad-end: clamp(
+        var(--gutter),
+        100vw - 2 * var(--sidenav-outer) - 50rem - var(--sidenav-pad),
+        var(--sidenav-pad)
+      );
+    }
+
+    .with-sidenav :global(.section > .wrap),
+    .sidenav-layer__wrap {
+      padding-inline: var(--sidenav-pad) var(--sidenav-pad-end);
     }
 
     /* A layer over the bands, as tall as all of them, so the list can stick
@@ -182,13 +211,10 @@ const { ui } = await getSiteSettings();
       /* Clear of the floating header. */
       inset-block-start: 7rem;
       width: var(--sidenav-width);
+      /* Out into the margin, the gap short of the text. */
+      margin-inline-start: calc(-1 * (var(--sidenav-width) + var(--sidenav-gap)));
       padding-block: var(--s-9);
       pointer-events: auto;
-    }
-
-    /* The sections' content starts to the right of the list. */
-    .with-sidenav :global(.section > .wrap) {
-      padding-inline-start: calc(var(--gutter) + var(--sidenav-width) + var(--sidenav-gap));
     }
   }
 
@@ -209,7 +235,7 @@ const { ui } = await getSiteSettings();
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
-    // Choosing a section in the compact menu closes it.
+    // Choosing a section from the button's list closes it.
     const compact = root.querySelector<HTMLDetailsElement>('[data-sidenav-compact]');
     compact?.querySelectorAll('a').forEach((link) =>
       link.addEventListener('click', () => {
