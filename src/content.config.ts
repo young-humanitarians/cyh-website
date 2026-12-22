@@ -435,11 +435,17 @@ const block = ({ image }: SchemaContext) =>
             z.object({
               /** The kind of partnership, at the head of the column. */
               label: optionalText,
-              /** The partner's full name, the column's heading. */
+              /** The partner's full name: the logo's alt text. */
               name: z.string(),
               logo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
               /** Display width in px, set by eye so the logos weigh the same. */
               width: z.number().default(220),
+              /**
+               * Sideways shift in px, set by eye, for a logo whose weight
+               * sits off its centre (a heavy emblem on one side) and so
+               * looks off-centre though it is not. Positive moves it right.
+               */
+              nudge: z.number().default(0),
               text: z.string(),
               /** The partner's website; the link reads "Visit <domain> →". */
               href: optionalText,

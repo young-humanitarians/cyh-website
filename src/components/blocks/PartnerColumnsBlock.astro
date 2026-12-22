@@ -9,19 +9,17 @@ import type { Block } from '~/lib/blocks';
 
 /**
  * Partners side by side: equal columns, centred together. Each column
- * reads: the partnership ("Founding Partner"), the logo centred, then the
- * partner's name, description and a bold red "Visit <domain> →" link, all
- * left-aligned. Stacks on narrow screens.
+ * reads: the partnership ("Founding Partner") centred as its heading, the
+ * logo centred, then a left-aligned description, which names the partner
+ * in bold, and a bold red "Visit <domain> →" link. Stacks on narrow screens.
  *
  * On wide screens the columns share one grid through subgrid, so labels,
- * logos, names, descriptions and links each start on one line across the
- * columns, even when one name wraps or one description runs longer.
- * Browsers without subgrid still get the links aligned (flex column, link
- * pushed to the bottom) and the names aligned by the logo row's fixed
- * height.
+ * logos, descriptions and links each start on one line across the columns,
+ * even when one description runs longer. Browsers without subgrid still get
+ * the links aligned (flex column, link pushed to the bottom) and the
+ * descriptions aligned by the logo row's fixed height.
  *
- * The logo's alt text is empty because the partner's name follows it as
- * the heading; reading both would say the name twice.
+ * There is no name heading, so the logo's alt text is the partner's name.
  *
  * Logos keep their own colours (design-rules §9), with no box, border or
  * shadow. Each one's width is set by eye in the content so the marks weigh
@@ -52,19 +50,18 @@ function domain(url: string): string {
       <ul class="pc" role="list">
         {partners.map((partner) => (
           <li class="pc__item">
-            <p class="pc__label">{partner.label}</p>
+            <h3 class="pc__label">{partner.label}</h3>
             <div class="pc__logo">
               {partner.logo && (
                 <Image
                   src={partner.logo}
-                  alt=""
+                  alt={partner.name}
                   widths={[partner.width, partner.width * 2]}
                   sizes={`${partner.width}px`}
-                  style={`width: ${partner.width}px`}
+                  style={`width: ${partner.width}px; translate: ${partner.nudge}px 0`}
                 />
               )}
             </div>
-            <h3 class="pc__title title-sm" set:html={inline(partner.name)} />
             <p class="pc__text" set:html={inline(partner.text)} />
             {partner.href && (
               <p class="pc__link">
@@ -85,9 +82,11 @@ function domain(url: string): string {
 
 <style>
   .pc {
+    /* The space between the columns; the red divider sits in its middle. */
+    --pc-gap: clamp(5rem, 18vw, 18rem);
     display: grid;
     gap: var(--s-8);
-    margin: var(--s-7) auto 0;
+    margin: var(--s-7) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -99,8 +98,8 @@ function domain(url: string): string {
     min-width: 0;
   }
 
-  /* The partnership heads the column, centred over the logo and at the
-     size of the partner's name below. Red for now; the owner may change it. */
+  /* The partnership heads the column, centred over the logo. Red for now;
+     the owner may change it. */
   .pc__label {
     margin: 0;
     font-family: var(--f-heading);
@@ -111,7 +110,7 @@ function domain(url: string): string {
     color: var(--c-accent);
   }
 
-  /* One fixed-height row for the logos, so the headings below line up. */
+  /* One fixed-height row for the logos, so the text below lines up. */
   .pc__logo {
     display: flex;
     align-items: center;
@@ -126,12 +125,19 @@ function domain(url: string): string {
     height: auto;
   }
 
-  .pc__title {
-    margin: 0;
+  /* 2px above body copy, at the owner's request. */
+  .pc__text,
+  .pc__link {
+    font-size: calc(var(--t-body) + 2px);
   }
 
   .pc__text {
     margin: 0;
+  }
+
+  /* The partner's name, in bold (500 is the heaviest Poppins loaded). */
+  .pc__text :global(strong) {
+    font-weight: 500;
   }
 
   .pc__link {
@@ -157,29 +163,59 @@ function domain(url: string): string {
 
   @media (min-width: 48rem) {
     .pc {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(4rem, 10vw, 10rem);
-      max-width: 64rem;
+      /* 27.5rem: about 10% wider than the columns were, at the owner's request. */
+      grid-template-columns: repeat(2, minmax(0, 27.5rem));
+      justify-content: center;
+      column-gap: var(--pc-gap);
     }
   }
 
-  /* Headings and links on one line across the columns, whatever the copy. */
+  /*
+   * Beside the floating sidebar the text column is held centred, which
+   * leaves an empty margin on its right. The columns take that margin too,
+   * so they can be wide and far apart at once; they are then centred in the
+   * space right of the sidebar rather than under the heading.
+   */
+  @media (min-width: 68.75rem) {
+    :global(.with-sidenav) .pc {
+      margin-inline-end: calc(-1 * max(0px, var(--sidenav-pad-end) - var(--gutter)));
+    }
+  }
+
+  /* Each row on one line across the columns, whatever the copy. */
   @supports (grid-template-rows: subgrid) {
     @media (min-width: 48rem) {
       .pc {
-        grid-template-rows: auto auto auto 1fr auto;
+        grid-template-rows: auto auto 1fr auto;
         row-gap: 0;
       }
 
       .pc__item {
         display: grid;
-        grid-row: span 5;
+        grid-row: span 4;
         grid-template-rows: subgrid;
         gap: 0;
       }
 
+      /* Placed by hand, so the divider below can share a cell. Without the
+         column, the description would move into a second column beside it. */
+      .pc__item > * {
+        grid-column: 1;
+      }
+      .pc__label {
+        grid-row: 1;
+      }
+      .pc__logo {
+        grid-row: 2;
+      }
+      .pc__text {
+        grid-row: 3;
+      }
+      .pc__link {
+        grid-row: 4;
+      }
+
       .pc__label,
-      .pc__title,
       .pc__text {
         margin-block-end: var(--s-4);
       }
@@ -187,6 +223,54 @@ function domain(url: string): string {
       .pc__link {
         margin: 0;
         align-self: end;
+      }
+
+      /*
+       * A red line between two columns: in the middle of the gap, centred
+       * on the whole column (label to link), 36% of its height.
+       */
+      .pc__item + .pc__item::before {
+        content: '';
+        grid-row: 1 / span 4;
+        grid-column: 1;
+        align-self: center;
+        justify-self: start;
+        width: 2px;
+        height: 36%;
+        background: var(--c-accent);
+        translate: calc(-0.5 * var(--pc-gap) - 1px) 0;
+      }
+    }
+  }
+
+  /*
+   * The divider draws itself downwards as the columns scroll into view,
+   * like the glossary underline (design-rules §10). The timeline is the
+   * column's, named on it because the line is its ::before.
+   */
+  @supports (animation-timeline: view()) and (grid-template-rows: subgrid) {
+    @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+      .pc__item + .pc__item {
+        view-timeline-name: --pc-divider;
+        view-timeline-axis: block;
+      }
+
+      .pc__item + .pc__item::before {
+        transform-origin: 50% 0;
+        animation-name: pc-divider;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --pc-divider;
+        animation-range: cover 35vh cover 75vh;
+      }
+
+      @keyframes pc-divider {
+        from {
+          scale: 1 0;
+        }
+        to {
+          scale: 1 1;
+        }
       }
     }
   }

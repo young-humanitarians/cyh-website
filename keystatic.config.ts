@@ -496,7 +496,7 @@ const sectionsField = fields.array(
             }),
             name: fields.text({
               label: 'Partner',
-              description: 'Full name, shown under the logo as the heading.',
+              description: 'Full name. Read out in place of the logo; write it in bold in the description as well.',
               validation: { isRequired: true },
             }),
             // A path, not an image field, for the same reason as flowStage above.
@@ -509,6 +509,12 @@ const sectionsField = fields.array(
               label: 'Logo width in pixels',
               description: 'Set by eye so the logos look equally heavy side by side.',
               defaultValue: 220,
+            }),
+            nudge: fields.integer({
+              label: 'Nudge sideways (px)',
+              description:
+                'Only if the logo looks off-centre although it is not, because its weight sits on one side. Positive moves it right. Usually 0.',
+              defaultValue: 0,
             }),
             text: fields.text({
               label: 'Description',
