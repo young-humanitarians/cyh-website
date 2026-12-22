@@ -30,7 +30,8 @@ import type { Block } from '~/lib/blocks';
  * partner logos (LogoCarousel.astro) can follow, closed by a red line like
  * the T's bar that spreads out the same way. Under that, an optional
  * closing feature: heading, text and a red link on the left, photos in a
- * loose collage (PhotoCollage.astro) on the right.
+ * loose collage (PhotoCollage.astro) on the right, closed by a second red
+ * line like the first.
  *
  * Logos keep their own colours (design-rules §9), with no box, border or
  * shadow. Each one's width is set by eye in the content so the marks weigh
@@ -122,6 +123,9 @@ function domain(url: string): string {
             </div>
             {feature.photos.length > 0 && <PhotoCollage photos={feature.photos} />}
           </div>
+        )}
+        {feature && (feature.heading || feature.text || feature.photos.length > 0) && (
+          <div class="pc__rule" aria-hidden="true" />
         )}
       </div>
     )
@@ -225,6 +229,13 @@ function domain(url: string): string {
     text-align: start;
   }
 
+  /* Set in a little from the edge of the text above, at the owner's request. */
+  @media (min-width: 48rem) {
+    .pc__feature-text {
+      padding-inline-start: var(--s-5);
+    }
+  }
+
   .pc__feature-copy {
     margin: var(--s-4) 0 0;
   }
@@ -316,10 +327,16 @@ function domain(url: string): string {
       inset-block-end: calc(-1 * var(--pc-tail) - 2px);
     }
 
-    /* The bar of the upside-down T, 70% as wide as the two columns. */
+    /*
+     * The bar of the upside-down T, a little narrower than the heading
+     * under it: at the owner's request it reaches about from the second
+     * "r" in "Partners" to the "Y" in "CYH Labs", evened out. Set in ems of
+     * the heading's size, so it keeps that relation as the heading scales.
+     */
     .pc__bar {
       display: block;
-      width: calc(0.7 * min(100%, 55rem + var(--pc-gap)));
+      font-size: var(--t-h4);
+      width: min(13.6em, 100%);
       height: 2px;
       margin: var(--pc-tail) auto 0;
       background: var(--c-accent);
@@ -329,12 +346,13 @@ function domain(url: string): string {
       margin-block-start: var(--s-8);
     }
 
-    /* The line under the logo cloud: the bar's width and stroke. The box
+    /* The line under the logo carousel: the bar's width and stroke. The box
        stays still and only its ::before scales, so the box's view timeline
        is not measured off a moving element. */
     .pc__rule {
       display: block;
-      width: calc(0.7 * min(100%, 55rem + var(--pc-gap)));
+      font-size: var(--t-h4);
+      width: min(13.6em, 100%);
       height: 2px;
       margin: var(--s-8) auto 0;
     }
