@@ -252,8 +252,10 @@ const scrollerId = 'dir-scroller';
                 </span>
                 {p.photo && <Image src={p.photo} alt="" width={480} />}
               </span>
-              <span class="dir__name">{p.name}</span>
-              <span class="dir__title">{p.title}</span>
+              <span class="dir__text">
+                <span class="dir__name">{p.name}</span>
+                <span class="dir__title">{p.title}</span>
+              </span>
               <span class="dir__read" data-dir-read>
                 {ui.readMore}
               </span>
@@ -1259,6 +1261,22 @@ const scrollerId = 'dir-scroller';
     .dir__card:hover .dir__portrait::after {
       opacity: 1;
     }
+  }
+
+  /*
+   * Name and title share a box tall enough for two lines of each, the most
+   * either wraps to at any width. Every card is then the same height, so
+   * the rows line up across the blocks: each block is its own grid, and
+   * without this a block whose titles all fit on one line had its second
+   * row of portraits higher than its neighbour's.
+   */
+  .dir__text {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: calc(
+      var(--s-4) + 2 * var(--lh-heading) * var(--t-body) + var(--s-1) + 2 * 1.5 * var(--t-sm)
+    );
   }
 
   .dir__name {

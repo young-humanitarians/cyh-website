@@ -4,6 +4,7 @@ import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
 import LogoCarousel from '~/components/LogoCarousel.astro';
 import PhotoCollage from '~/components/PhotoCollage.astro';
+import ActionRow from '~/components/ActionRow.astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
@@ -31,7 +32,13 @@ import type { Block } from '~/lib/blocks';
  * the T's bar that spreads out the same way. Under that, an optional
  * closing feature: heading, text and a red link on the left, photos in a
  * loose collage (PhotoCollage.astro) on the right, closed by a second red
- * line like the first.
+ * line like the first. Last, an optional centred call to action: heading,
+ * animated SVG and buttons.
+ *
+ * The SVG is inlined (imported as a component, design-rules §10), so the
+ * page's CSS can reach inside it. It is named by file in the content and
+ * looked up among src/assets/animations/*.svg; a name with no file behind
+ * it simply shows nothing.
  *
  * Logos keep their own colours (design-rules §9), with no box, border or
  * shadow. Each one's width is set by eye in the content so the marks weigh
@@ -42,8 +49,16 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { partners, bridge, bridgeText, logos, feature, placeholder, ...section } = block;
+const { partners, bridge, bridgeText, logos, feature, closing, placeholder, ...section } = block;
 const featureLink = feature?.link?.label && feature.link.href ? feature.link : undefined;
+
+const animations = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  '/src/assets/animations/*.svg',
+  { eager: true },
+);
+const Animation = closing?.animation
+  ? animations[`/src/assets/animations/${closing.animation}`]?.default
+  : undefined;
 const { ui } = await getSiteSettings();
 
 /** "https://www.icrc.org/" → "icrc.org", for the link label. */
@@ -126,6 +141,46 @@ function domain(url: string): string {
         )}
         {feature && (feature.heading || feature.text || feature.photos.length > 0) && (
           <div class="pc__rule" aria-hidden="true" />
+        )}
+        {closing && (closing.heading || closing.actions.length > 0) && (
+          <div class="pc__closing">
+            {closing.heading && <h3 class="pc__closing-heading" set:html={inline(closing.heading)} />}
+            {Animation && (
+              <>
+                <div class="pc__closing-art" aria-hidden="true">
+                  <Animation />
+                </div>
+                {/*
+                  Draws the handshake each time it comes into view: it waits,
+                  blank, until it is 60% on screen, and resets once it has
+                  left the screen, so scrolling back draws it again (at the
+                  owner's request). Inline, right after the drawing, so it
+                  holds it before it gets going. Without JavaScript, or
+                  under reduced motion, the file behaves as it does on its
+                  own: it draws once on load, or not at all under reduced
+                  motion.
+                */}
+                <script is:inline>
+                  (() => {
+                    const art = document.currentScript.previousElementSibling;
+                    if (!('IntersectionObserver' in window)) return;
+                    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    art.setAttribute('data-wait', '');
+                    new IntersectionObserver(
+                      (entries) => {
+                        for (const entry of entries) {
+                          if (entry.intersectionRatio >= 0.6) art.removeAttribute('data-wait');
+                          else if (!entry.isIntersecting) art.setAttribute('data-wait', '');
+                        }
+                      },
+                      { threshold: [0, 0.6] },
+                    ).observe(art);
+                  })();
+                </script>
+              </>
+            )}
+            <ActionRow actions={closing.actions} align="center" />
+          </div>
         )}
       </div>
     )
@@ -249,6 +304,54 @@ function domain(url: string): string {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       gap: var(--s-7);
     }
+  }
+
+  /* The closing call to action, centred under everything else. */
+  .pc__closing {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-6);
+    margin-block-start: var(--s-8);
+    text-align: center;
+  }
+
+  .pc__closing-heading {
+    margin: 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+  }
+
+  .pc__closing-art {
+    width: clamp(9rem, 16vw, 13rem);
+  }
+
+  .pc__closing-art :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /*
+   * The closing buttons larger than the site's standard, about 1.21 times,
+   * as the owner settled on (1.5, then 30% smaller, then 15% larger). Their
+   * padding is in em, so it scales with the text. On narrow screens they
+   * fall back to the standard size.
+   */
+  .pc__closing :global(.button) {
+    font-size: clamp(var(--t-button), 4.4vw, calc(var(--t-button) * 1.21));
+  }
+
+  .pc__closing :global(.button-row) {
+    gap: var(--s-5);
+  }
+
+  /* Held back until the script lets it run. With no animation the strokes
+     fall back to the file's own starting state, undrawn, and letting it run
+     again starts every stroke afresh, delays included. */
+  .pc__closing-art[data-wait] :global(*) {
+    animation-name: none;
   }
 
   /* The text under the bridge heading spans the two columns exactly: its

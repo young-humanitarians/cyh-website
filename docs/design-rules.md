@@ -718,6 +718,19 @@ upside-down T above spreads out from the centre on scroll over the same
 cover. Don't reuse the carousel for other content without asking the
 project owner.
 
+**The handshake drawing** that closes the partnerships section on Who We
+Are (`src/assets/animations/cyh-handshake-animated.svg`, supplied by the
+project owner in December 2026) draws itself stroke by stroke in about
+five seconds, then stands still. The timing is the file's own; it is
+inlined so the page can hold it: a short inline script after it keeps it
+blank until the drawing is 60% on screen and resets it once it has left
+the screen, so it draws again each time the reader scrolls back to it, as
+the owner asked (an `IntersectionObserver`, never a scroll listener). At
+the end of the page it would otherwise have finished before anyone reached
+it. Under reduced motion the file shows the finished drawing, and without
+JavaScript it draws once on load. It never loops, so it has no pause
+button.
+
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.
 

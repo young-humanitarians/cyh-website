@@ -466,6 +466,18 @@ const block = ({ image }: SchemaContext) =>
             photos: z.array(z.object({ image: image(), alt: z.string() })).default([]),
           })
           .optional(),
+        /**
+         * The section's last word, centred: a heading, an animated SVG from
+         * src/assets/animations/ (named by file) and buttons.
+         */
+        closing: z
+          .object({
+            heading: optionalText,
+            /** A file name in src/assets/animations/, e.g. cyh-handshake-animated.svg. */
+            animation: optionalText,
+            actions: z.array(action).default([]),
+          })
+          .optional(),
         partners: z
           .array(
             z.object({

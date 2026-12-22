@@ -570,6 +570,21 @@ const sectionsField = fields.array(
               'Optional. Under the partner logos and the red line: heading, text and link on the left, photos on the right.',
           },
         ),
+        closing: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. “Let’s build together.”' }),
+            animation: fields.text({
+              label: 'Animation',
+              description:
+                'The file name of an animated SVG in src/assets/animations/, e.g. cyh-handshake-animated.svg. Leave blank for none.',
+            }),
+            actions: actionArray(),
+          },
+          {
+            label: 'Closing call to action',
+            description: 'Optional. The last thing in the section, centred: heading, animation, then buttons.',
+          },
+        ),
         partners: fields.array(
           fields.object({
             label: fields.text({
