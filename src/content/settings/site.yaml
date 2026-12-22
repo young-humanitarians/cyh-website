@@ -145,4 +145,26 @@ ui:
   carouselPause: Pause
   carouselPlay: Play
   closeProfile: Close profile
+  directorySearch: Search the directory
+  directorySearchPlaceholder: Search by name, role or keyword…
+  directoryFilterBy: Filter by
+  directoryDepartment: Department
+  directoryTeam: Team
+  directoryRole: Role
+  directoryAllDepartments: All departments
+  directoryAllTeams: All teams
+  directoryAllRoles: All roles
+  directoryClearFilters: Clear filters
+  directoryCount: Showing {from}–{to} of {total} profiles
+  directoryNone: 0 profiles
+  directoryEmpty: No profiles match your search. Try another keyword or clear your filters.
+  directoryPages: Directory pages
+  directoryPrevious: Previous
+  directoryNext: Next
+  directoryPage: Page {page}
+  directoryBackground: Background
+  directoryWhy: Why CYH
+  directoryContact: Contact
+  directoryAdvisoryGroup: Advisory Board
+  directoryAdvisoryRole: Advisory Board Member
   visitPartner: Visit

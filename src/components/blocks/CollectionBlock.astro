@@ -7,6 +7,7 @@ import EventCard from '~/components/EventCard.astro';
 import NewsCard from '~/components/NewsCard.astro';
 import PersonCard from '~/components/PersonCard.astro';
 import AdvisoryCarousel from '~/components/AdvisoryCarousel.astro';
+import TeamDirectory from '~/components/TeamDirectory.astro';
 import ImpactStoryCard from '~/components/ImpactStoryCard.astro';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
@@ -32,7 +33,8 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { source, category, limit, layout, actions, placeholder, ...section } = block;
+const { source, category, limit, layout, groupDescriptions, actions, placeholder, ...section } =
+  block;
 
 const settings = await getSiteSettings();
 const cap = <T,>(items: T[]): T[] => (limit > 0 ? items.slice(0, limit) : items);
@@ -79,7 +81,11 @@ const rendered =
   reports.length +
   initiatives.length;
 
-const showPlaceholder = source !== 'events-upcoming' && rendered === 0 && Boolean(placeholder);
+const showPlaceholder =
+  source !== 'events-upcoming' &&
+  source !== 'directory' &&
+  rendered === 0 &&
+  Boolean(placeholder);
 ---
 
 <Section {...section}>
@@ -133,6 +139,8 @@ const showPlaceholder = source !== 'events-upcoming' && rendered === 0 && Boolea
       </div>
     )
   }
+
+  {source === 'directory' && <TeamDirectory descriptions={groupDescriptions} />}
 
   {
     source === 'advisory-board' && layout === 'carousel' && advisors.length > 0 && (

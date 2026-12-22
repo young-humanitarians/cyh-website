@@ -362,6 +362,7 @@ const sectionsField = fields.array(
             { label: 'Events of one category', value: 'events-category' },
             { label: 'Team members', value: 'team' },
             { label: 'Advisory board', value: 'advisory-board' },
+            { label: 'Directory (team and Advisory Board)', value: 'directory' },
             { label: 'Press coverage', value: 'press' },
             { label: 'Podcast appearances', value: 'podcast' },
             { label: 'Summits', value: 'summits' },
@@ -396,6 +397,23 @@ const sectionsField = fields.array(
           ],
           defaultValue: 'grid',
         }),
+        groupDescriptions: fields.array(
+          fields.object({
+            group: fields.text({
+              label: 'Department or team',
+              description: 'Spelled exactly as in the directory entries.',
+              validation: { isRequired: true },
+            }),
+            heading: fields.text({ label: 'Heading' }),
+            text: fields.text({ label: 'Text', multiline: true, validation: { isRequired: true } }),
+          }),
+          {
+            label: 'Group descriptions',
+            description:
+              'Only used for the directory: shown under the filters while that department or team is selected.',
+            itemLabel: (props) => props.fields.group.value || 'Group',
+          },
+        ),
         actions: actionArray(),
       }),
 
@@ -1019,6 +1037,59 @@ export default config({
       },
     }),
 
+    directory: collection({
+      label: 'Directory (Meet the CYH)',
+      slugField: 'name',
+      path: 'src/content/directory/*',
+      format: { data: 'yaml' },
+      columns: ['name', 'displayTitle'],
+      schema: {
+        name: fields.slug({
+          name: { label: 'Name', validation: { isRequired: true } },
+          slug: {
+            label: 'File name',
+            description:
+              'Also the portrait’s file name: CYH-Team-portraits-webp/<file name>.webp is shown when no photo is set.',
+          },
+        }),
+        displayTitle: fields.text({
+          label: 'Title on the card',
+          description: 'E.g. "Co-Head" or "Consultant — Legal".',
+          validation: { isRequired: true },
+        }),
+        affiliations: fields.array(
+          fields.object({
+            department: fields.text({ label: 'Department', validation: { isRequired: true } }),
+            team: fields.text({
+              label: 'Team',
+              description: 'Leave empty for someone who leads the whole department.',
+            }),
+            roles: fields.array(fields.text({ label: 'Role' }), {
+              label: 'Roles for the filter',
+              description:
+                'Use the shared terms, e.g. "Team Head" for a Co-Head, "Consultant" for every consultant.',
+              itemLabel: (props) => props.value || 'Role',
+            }),
+          }),
+          {
+            label: 'Department, team and roles',
+            itemLabel: (props) =>
+              [props.fields.department.value, props.fields.team.value].filter(Boolean).join(' · ') ||
+              'Affiliation',
+          },
+        ),
+        background: fields.text({ label: 'Background', multiline: true }),
+        whyCYH: fields.text({ label: 'Why CYH', multiline: true }),
+        email: fields.text({ label: 'Email' }),
+        photo: fields.image({
+          label: 'Photo',
+          description: 'Only needed if the portrait is not named after the file name.',
+          directory: 'src/assets/people/CYH-Team-portraits-webp',
+          publicPath: '../../assets/people/CYH-Team-portraits-webp/',
+        }),
+      },
+    }),
+
     advisoryBoard: collection({
       label: 'Advisory board',
       slugField: 'name',
@@ -1185,6 +1256,36 @@ export default config({
             carouselPause: fields.text({ label: 'Carousel: pause' }),
             carouselPlay: fields.text({ label: 'Carousel: play' }),
             closeProfile: fields.text({ label: 'Carousel: close profile' }),
+            directorySearch: fields.text({ label: 'Directory: search label' }),
+            directorySearchPlaceholder: fields.text({ label: 'Directory: search placeholder' }),
+            directoryFilterBy: fields.text({ label: 'Directory: "Filter by"' }),
+            directoryDepartment: fields.text({ label: 'Directory: department filter' }),
+            directoryTeam: fields.text({ label: 'Directory: team filter' }),
+            directoryRole: fields.text({ label: 'Directory: role filter' }),
+            directoryAllDepartments: fields.text({ label: 'Directory: all departments' }),
+            directoryAllTeams: fields.text({ label: 'Directory: all teams' }),
+            directoryAllRoles: fields.text({ label: 'Directory: all roles' }),
+            directoryClearFilters: fields.text({ label: 'Directory: clear filters' }),
+            directoryCount: fields.text({
+              label: 'Directory: count',
+              description: '{from}, {to} and {total} are filled in.',
+            }),
+            directoryNone: fields.text({ label: 'Directory: count when nothing matches' }),
+            directoryEmpty: fields.text({ label: 'Directory: nothing matches', multiline: true }),
+            directoryPages: fields.text({ label: 'Directory: page navigation label' }),
+            directoryPrevious: fields.text({ label: 'Directory: previous page' }),
+            directoryNext: fields.text({ label: 'Directory: next page' }),
+            directoryPage: fields.text({
+              label: 'Directory: page number label',
+              description: '{page} is filled in.',
+            }),
+            directoryBackground: fields.text({ label: 'Directory: Background heading' }),
+            directoryWhy: fields.text({ label: 'Directory: Why CYH heading' }),
+            directoryContact: fields.text({ label: 'Directory: Contact heading' }),
+            directoryAdvisoryGroup: fields.text({
+              label: 'Directory: Advisory Board department and team',
+            }),
+            directoryAdvisoryRole: fields.text({ label: 'Directory: Advisory Board role' }),
             visitPartner: fields.text({
               label: 'Partner card button',
               description: 'Followed by the partner’s domain, e.g. “Visit” → “Visit msf.ch”.',

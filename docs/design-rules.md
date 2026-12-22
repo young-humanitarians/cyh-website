@@ -500,6 +500,15 @@ plain monochrome glyphs.
   `src/assets/people/CYH-Advisory-Board-portraits-webp/` are final, square
   and individually cropped by the owner: resize them, never recrop, retouch
   or replace them.
+- **The same exception covers the "Meet the CYH" directory** on Who We Are
+  (`TeamDirectory.astro`), which shows the team and the Advisory Board
+  together: grey on the cards, colour in an opened profile, the Advisory
+  Board's `portraitContrast` applied as in the carousel. Every portrait sits
+  on `#E5E5E5`, the grey the supplied files were cut on, so a card without a
+  photo (red initials on that grey) matches the ones with one. That grey is
+  allowed only as this portrait backdrop. The files in
+  `src/assets/people/CYH-Team-portraits-webp/` follow the same rule as the
+  Advisory Board's: never recrop, retouch or replace them.
 - Images are presented **uncropped and unfiltered** — no duotone, no red
   overlay, no rounded corners on photos.
 - Event thumbnails are **1:1 square**.

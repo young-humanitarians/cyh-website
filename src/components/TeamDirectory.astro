@@ -1,0 +1,1008 @@
+---
+/**
+ * "Meet the CYH": every team member and Advisory Board member in one
+ * searchable, filterable grid, eight to a page, sorted by first name.
+ *
+ * All cards are rendered here, in order; the script only hides the ones
+ * outside the current search, filters and page, so without JavaScript the
+ * whole directory is still there to read. A profile opens as a full-width
+ * panel straight after the row of the card that opened it. Its content comes
+ * from a <template>, so the colour portraits load only when a profile opens.
+ *
+ * The team comes from src/content/directory. The Advisory Board comes from
+ * its own collection, the one the carousel above uses, so both show the same
+ * titles, statements and portraits.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import { getSiteSettings } from '~/lib/site';
+
+interface Props {
+  /** Text shown under the filters while a department or team is selected. */
+  descriptions?: { group: string; heading?: string; text: string }[];
+}
+
+const { descriptions = [] } = Astro.props;
+const { ui } = await getSiteSettings();
+
+/** A portrait named after its entry shows without anyone setting `photo`. */
+const portraitFiles = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/people/CYH-Team-portraits-webp/*.webp',
+  { eager: true },
+);
+const portraitFor = (id: string) =>
+  portraitFiles[`/src/assets/people/CYH-Team-portraits-webp/${id}.webp`]?.default;
+
+interface Affiliation {
+  d: string;
+  t: string | null;
+  r: string[];
+}
+
+interface Person {
+  key: string;
+  name: string;
+  /** Under the name on the card and first line of the profile. */
+  title: string;
+  /** Advisory Board only: their own professional title, profile only. */
+  subtitle?: string;
+  affiliations: Affiliation[];
+  background?: string;
+  why?: string;
+  email?: string;
+  photo?: ImageMetadata;
+  contrast?: number;
+}
+
+const team: Person[] = (await getCollection('directory')).map(({ id, data }) => ({
+  key: id,
+  name: data.name,
+  title: data.displayTitle,
+  affiliations: data.affiliations.map((a) => ({ d: a.department, t: a.team ?? null, r: a.roles })),
+  background: data.background,
+  why: data.whyCYH,
+  email: data.email,
+  photo: data.photo ?? portraitFor(id),
+}));
+
+const advisory: Person[] = (await getCollection('advisoryBoard')).map(({ id, data }) => ({
+  key: `advisory-${id}`,
+  name: data.name,
+  title: ui.directoryAdvisoryRole,
+  subtitle: data.role,
+  affiliations: [
+    { d: ui.directoryAdvisoryGroup, t: ui.directoryAdvisoryGroup, r: [ui.directoryAdvisoryRole] },
+  ],
+  why: data.quote,
+  photo: data.photo,
+  contrast: data.portraitContrast,
+}));
+
+/** First name first, ignoring case and accents, ties broken by file name. */
+const collator = new Intl.Collator('en', { sensitivity: 'base' });
+const people = [...team, ...advisory].sort(
+  (a, b) => collator.compare(a.name, b.name) || a.key.localeCompare(b.key),
+);
+
+const fold = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const searchText = (p: Person) =>
+  fold(
+    [
+      p.name,
+      p.title,
+      p.subtitle,
+      ...p.affiliations.flatMap((a) => [a.d, a.t, ...a.r]),
+      p.background,
+      p.why,
+      p.email,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('');
+
+const contrastStyle = (p: Person) =>
+  p.contrast !== undefined ? `--dir-contrast: ${p.contrast}` : undefined;
+
+const slotId = 'dir-profile';
+const searchId = 'dir-search';
+---
+
+<div
+  class="dir"
+  data-dir
+  data-read-more={ui.readMore}
+  data-read-less={ui.readLess}
+  data-all-departments={ui.directoryAllDepartments}
+  data-all-teams={ui.directoryAllTeams}
+  data-all-roles={ui.directoryAllRoles}
+  data-count={ui.directoryCount}
+  data-none={ui.directoryNone}
+  data-previous={ui.directoryPrevious}
+  data-next={ui.directoryNext}
+  data-page={ui.directoryPage}
+>
+  <div class="dir__controls" data-dir-controls hidden>
+    <div class="dir__search" role="search">
+      <label class="visually-hidden" for={searchId}>{ui.directorySearch}</label>
+      <svg class="dir__search-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <circle cx="8.5" cy="8.5" r="6"></circle>
+        <path d="M13 13l5 5"></path>
+      </svg>
+      <input
+        id={searchId}
+        type="search"
+        placeholder={ui.directorySearchPlaceholder}
+        autocomplete="off"
+        data-dir-search
+      />
+    </div>
+
+    <div class="dir__filters">
+      <span class="dir__filter-label" aria-hidden="true">{ui.directoryFilterBy}</span>
+      <label class="dir__select">
+        <span class="visually-hidden">{ui.directoryDepartment}</span>
+        <select data-dir-filter="department"></select>
+      </label>
+      <label class="dir__select">
+        <span class="visually-hidden">{ui.directoryTeam}</span>
+        <select data-dir-filter="team"></select>
+      </label>
+      <label class="dir__select">
+        <span class="visually-hidden">{ui.directoryRole}</span>
+        <select data-dir-filter="role"></select>
+      </label>
+      <button type="button" class="dir__clear" data-dir-clear hidden>
+        {ui.directoryClearFilters}
+      </button>
+    </div>
+
+    {
+      descriptions.map((group) => (
+        <div class="dir__context" data-dir-context={group.group} hidden>
+          {group.heading && <h3 class="dir__context-heading">{group.heading}</h3>}
+          <p>{group.text}</p>
+        </div>
+      ))
+    }
+
+    <p class="dir__count" role="status" data-dir-count></p>
+  </div>
+
+  <div class="dir__grid" data-dir-grid>
+    {
+      people.map((p) => (
+        <div
+          class="dir__item"
+          id={`dir-${p.key}`}
+          data-dir-item={p.key}
+          data-search={searchText(p)}
+          data-aff={JSON.stringify(p.affiliations)}
+        >
+          <button
+            type="button"
+            class="dir__card"
+            aria-expanded="false"
+            aria-controls={slotId}
+            data-dir-open
+          >
+            <span class="dir__portrait" style={contrastStyle(p)}>
+              <span class="dir__initials" aria-hidden="true">
+                {initials(p.name)}
+              </span>
+              {p.photo && <Image src={p.photo} alt="" width={480} />}
+            </span>
+            <span class="dir__name">{p.name}</span>
+            <span class="dir__title">{p.title}</span>
+            <span class="dir__read" data-dir-read>
+              {ui.readMore}
+            </span>
+          </button>
+        </div>
+      ))
+    }
+
+    <div class="dir__profile" id={slotId} role="region" data-dir-slot hidden>
+      <div class="dir__profile-body" data-dir-body></div>
+      <button type="button" class="dir__close" aria-label={ui.closeProfile} data-dir-close>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="dir__empty" data-dir-empty hidden>{ui.directoryEmpty}</p>
+
+  <nav class="dir__pages" aria-label={ui.directoryPages} data-dir-pages></nav>
+
+  {
+    people.map((p) => (
+      <template data-dir-template={p.key}>
+        <div class="dir__profile-photo">
+          <span class="dir__initials" aria-hidden="true">
+            {initials(p.name)}
+          </span>
+          {p.photo && <Image src={p.photo} alt="" width={480} />}
+        </div>
+        <div class="dir__profile-text">
+          <h3 class="dir__profile-name">{p.name}</h3>
+          <p class="dir__profile-title">{p.title}</p>
+          {p.subtitle && <p class="dir__profile-subtitle">{p.subtitle}</p>}
+          {p.background && (
+            <>
+              <h4 class="dir__profile-heading">{ui.directoryBackground}</h4>
+              <p class="dir__profile-copy">{p.background}</p>
+            </>
+          )}
+          {p.why && (
+            <>
+              <h4 class="dir__profile-heading">{ui.directoryWhy}</h4>
+              <blockquote class="dir__profile-quote">{p.why}</blockquote>
+            </>
+          )}
+          {p.email && (
+            <>
+              <h4 class="dir__profile-heading">{ui.directoryContact}</h4>
+              <p class="dir__profile-copy">
+                <a class="dir__email" href={`mailto:${p.email}`}>
+                  {p.email}
+                </a>
+              </p>
+            </>
+          )}
+        </div>
+      </template>
+    ))
+  }
+</div>
+
+<script>
+  const PER_PAGE = 8;
+
+  const fold = (text: string) =>
+    text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
+  interface Affiliation {
+    d: string;
+    t: string | null;
+    r: string[];
+  }
+
+  interface Item {
+    el: HTMLElement;
+    card: HTMLButtonElement;
+    read: HTMLElement;
+    key: string;
+    name: string;
+    search: string;
+    aff: Affiliation[];
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dir]')) {
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+    const text = root.dataset;
+
+    const grid = $<HTMLElement>('[data-dir-grid]');
+    const slot = $<HTMLElement>('[data-dir-slot]');
+    const body = $<HTMLElement>('[data-dir-body]');
+    const search = $<HTMLInputElement>('[data-dir-search]');
+    const department = $<HTMLSelectElement>('[data-dir-filter="department"]');
+    const team = $<HTMLSelectElement>('[data-dir-filter="team"]');
+    const role = $<HTMLSelectElement>('[data-dir-filter="role"]');
+    const clear = $<HTMLButtonElement>('[data-dir-clear]');
+    const count = $<HTMLElement>('[data-dir-count]');
+    const empty = $<HTMLElement>('[data-dir-empty]');
+    const pager = $<HTMLElement>('[data-dir-pages]');
+    const contexts = [...root.querySelectorAll<HTMLElement>('[data-dir-context]')];
+
+    const items: Item[] = [...root.querySelectorAll<HTMLElement>('[data-dir-item]')].map(
+      (el) => ({
+        el,
+        card: el.querySelector<HTMLButtonElement>('[data-dir-open]')!,
+        read: el.querySelector<HTMLElement>('[data-dir-read]')!,
+        key: el.dataset.dirItem!,
+        name: el.querySelector('.dir__name')!.textContent ?? '',
+        search: el.dataset.search ?? '',
+        aff: JSON.parse(el.dataset.aff ?? '[]'),
+      }),
+    );
+    const affiliations = items.flatMap((item) => item.aff);
+
+    let page = 1;
+    let shown: Item[] = [];
+    let selected: Item | null = null;
+    let columns = 0;
+
+    /** Options come from the entries themselves, sorted, "All …" first. */
+    const fill = (select: HTMLSelectElement, values: (string | null)[], all: string) => {
+      const keep = select.value;
+      const unique = [...new Set(values.filter((v): v is string => Boolean(v)))].sort(
+        collator.compare,
+      );
+      select.replaceChildren(new Option(all, ''), ...unique.map((v) => new Option(v, v)));
+      // A value that no longer applies is dropped rather than kept invisibly.
+      select.value = unique.includes(keep) ? keep : '';
+    };
+
+    const inDepartment = (a: Affiliation) => !department.value || a.d === department.value;
+    const inTeam = (a: Affiliation) => !team.value || a.t === team.value;
+
+    const updateTeams = () =>
+      fill(team, affiliations.filter(inDepartment).map((a) => a.t), text.allTeams!);
+    const updateRoles = () =>
+      fill(
+        role,
+        affiliations.filter((a) => inDepartment(a) && inTeam(a)).flatMap((a) => a.r),
+        text.allRoles!,
+      );
+
+    fill(department, affiliations.map((a) => a.d), text.allDepartments!);
+    updateTeams();
+    updateRoles();
+
+    /** One affiliation has to satisfy all three filters at once. */
+    const matches = (item: Item, terms: string[]) =>
+      item.aff.some((a) => inDepartment(a) && inTeam(a) && (!role.value || a.r.includes(role.value))) &&
+      terms.every((term) => item.search.includes(term));
+
+    const currentColumns = () =>
+      getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+
+    /** The profile goes straight after the last card in the opener's row. */
+    const place = () => {
+      if (!selected) return;
+      columns = currentColumns();
+      const index = shown.indexOf(selected);
+      const rowEnd = Math.min(shown.length - 1, (Math.floor(index / columns) + 1) * columns - 1);
+      shown[rowEnd].el.after(slot);
+    };
+
+    const setExpanded = () => {
+      for (const item of items) {
+        const open = item === selected;
+        item.card.setAttribute('aria-expanded', String(open));
+        item.el.classList.toggle('is-selected', open);
+        item.read.textContent = open ? text.readLess! : text.readMore!;
+      }
+    };
+
+    const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const open = (item: Item) => {
+      selected = item;
+      const template = root.querySelector<HTMLTemplateElement>(
+        `template[data-dir-template="${CSS.escape(item.key)}"]`,
+      );
+      body.replaceChildren(template ? template.content.cloneNode(true) : '');
+      slot.setAttribute('aria-label', item.name);
+      setExpanded();
+      place();
+      slot.hidden = false;
+      if (slot.getBoundingClientRect().bottom > window.innerHeight) {
+        slot.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    };
+
+    const close = (returnFocus: boolean) => {
+      const was = selected;
+      selected = null;
+      slot.hidden = true;
+      body.replaceChildren();
+      setExpanded();
+      if (returnFocus && was) was.card.focus();
+    };
+
+    const pageButton = (label: string, target: number, opts: { current?: boolean; hidden?: boolean; name?: string } = {}) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      if (opts.name) button.setAttribute('aria-label', opts.name);
+      if (opts.current) button.setAttribute('aria-current', 'page');
+      if (opts.hidden) {
+        // Kept in place so the numbers do not shift between pages.
+        button.disabled = true;
+        button.classList.add('is-off');
+      }
+      button.addEventListener('click', () => {
+        page = target;
+        close(false);
+        render();
+        count.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+        pager.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+      });
+      return button;
+    };
+
+    const renderPager = (pages: number) => {
+      pager.replaceChildren();
+      if (pages <= 1) return;
+      const numbers =
+        pages <= 7
+          ? Array.from({ length: pages }, (_, i) => i + 1)
+          : [...new Set([1, 2, page - 1, page, page + 1, pages - 1, pages])]
+              .filter((n) => n >= 1 && n <= pages)
+              .sort((a, b) => a - b);
+      pager.append(
+        pageButton(text.previous!, page - 1, { hidden: page === 1, name: text.previous }),
+      );
+      let last = 0;
+      for (const n of numbers) {
+        if (last && n - last > 1) {
+          const gap = document.createElement('span');
+          gap.className = 'dir__gap';
+          gap.textContent = '…';
+          pager.append(gap);
+        }
+        pager.append(
+          pageButton(String(n), n, {
+            current: n === page,
+            name: text.page!.replace('{page}', String(n)),
+          }),
+        );
+        last = n;
+      }
+      pager.append(pageButton(text.next!, page + 1, { hidden: page === pages, name: text.next }));
+    };
+
+    const renderContext = () => {
+      // One block at most: the team's if it has one, else the department's.
+      const pick =
+        contexts.find((c) => team.value && c.dataset.dirContext === team.value) ??
+        contexts.find((c) => department.value && c.dataset.dirContext === department.value);
+      for (const c of contexts) c.hidden = c !== pick;
+    };
+
+    const render = () => {
+      const terms = fold(search.value).split(/\s+/).filter(Boolean);
+      const hits = items.filter((item) => matches(item, terms));
+      const total = hits.length;
+      const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+      page = Math.min(Math.max(page, 1), pages);
+      shown = hits.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+      for (const item of items) item.el.hidden = !shown.includes(item);
+      if (selected && !shown.includes(selected)) close(false);
+
+      const from = (page - 1) * PER_PAGE + 1;
+      count.textContent = total
+        ? text
+            .count!.replace('{from}', String(from))
+            .replace('{to}', String(from + shown.length - 1))
+            .replace('{total}', String(total))
+        : text.none!;
+      empty.hidden = total > 0;
+      clear.hidden = !(search.value || department.value || team.value || role.value);
+      renderContext();
+      renderPager(total ? pages : 1);
+      place();
+    };
+
+    const filtersChanged = () => {
+      page = 1;
+      close(false);
+      render();
+    };
+
+    search.addEventListener('input', filtersChanged);
+    department.addEventListener('change', () => {
+      updateTeams();
+      updateRoles();
+      filtersChanged();
+    });
+    team.addEventListener('change', () => {
+      updateRoles();
+      filtersChanged();
+    });
+    role.addEventListener('change', filtersChanged);
+    clear.addEventListener('click', () => {
+      search.value = '';
+      department.value = '';
+      updateTeams();
+      team.value = '';
+      updateRoles();
+      role.value = '';
+      filtersChanged();
+      search.focus();
+    });
+
+    for (const item of items) {
+      item.card.addEventListener('click', () => {
+        if (selected === item) close(true);
+        else open(item);
+      });
+    }
+
+    $<HTMLButtonElement>('[data-dir-close]').addEventListener('click', () => close(true));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && selected) close(true);
+    });
+    // Escape also works with focus outside the directory, e.g. after a click.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && selected && !root.contains(document.activeElement)) close(false);
+    });
+
+    // Keeps the profile under the right row when the column count changes.
+    new ResizeObserver(() => {
+      if (selected && currentColumns() !== columns) place();
+    }).observe(grid);
+
+    $<HTMLElement>('[data-dir-controls]').hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  .dir {
+    --dir-cols: 4;
+    --dir-gap: var(--s-5);
+    /* The backdrop the supplied portraits were cut on (229/255). */
+    --dir-backdrop: #e5e5e5;
+  }
+
+  @media (max-width: 48rem) {
+    .dir {
+      --dir-cols: 3;
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .dir {
+      --dir-cols: 2;
+      --dir-gap: var(--s-4);
+    }
+  }
+
+  .dir [hidden] {
+    display: none !important;
+  }
+
+  /* -- search and filters -- */
+
+  .dir__search {
+    position: relative;
+  }
+
+  .dir__search input {
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--s-3) var(--s-4) var(--s-3) 3rem;
+    border: 1px solid var(--c-rule);
+    border-radius: 0;
+    background: var(--c-white);
+    color: var(--c-black);
+    font: inherit;
+  }
+
+  .dir__search input:focus-visible {
+    outline-offset: 0;
+  }
+
+  .dir__search-icon {
+    position: absolute;
+    top: 50%;
+    left: 1.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: 0 -50%;
+    fill: none;
+    stroke: var(--c-black);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .dir__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-3);
+    border-block-end: 1px solid var(--c-rule);
+  }
+
+  .dir__filter-label {
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  .dir__select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .dir__select::after {
+    content: '';
+    position: absolute;
+    right: 0.25rem;
+    top: 45%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid var(--c-accent);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .dir__select select {
+    appearance: none;
+    max-width: 15rem;
+    padding: var(--s-2) 1.5rem var(--s-2) 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .dir__clear {
+    padding: var(--s-2) 0;
+    border: 0;
+    background: none;
+    color: var(--c-link);
+    font: inherit;
+    font-size: var(--t-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .dir__clear:hover {
+    color: var(--c-link-hover);
+  }
+
+  .dir__context {
+    max-width: var(--measure);
+    margin-block-start: var(--s-6);
+  }
+
+  .dir__context-heading {
+    margin: 0 0 var(--s-3);
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+  }
+
+  .dir__context p {
+    margin: 0;
+  }
+
+  .dir__count {
+    margin: var(--s-5) 0 var(--s-4);
+    font-size: var(--t-sm);
+    scroll-margin-block-start: 7rem;
+  }
+
+  /* -- the grid -- */
+
+  .dir__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--dir-cols), minmax(0, 1fr));
+    gap: var(--s-6) var(--dir-gap);
+  }
+
+  .dir__item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .dir__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* The red frame on the portrait is the focus indicator. */
+  .dir__card:focus-visible {
+    outline: none;
+  }
+
+  .dir__portrait,
+  .dir__profile-photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--dir-backdrop);
+  }
+
+  .dir__portrait :global(img),
+  .dir__profile-photo :global(img) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /*
+   * Grey on the card, colour in the profile. A lower --dir-contrast (the
+   * Advisory Board's portraitContrast) softens the face and the brightness
+   * step keeps the 229/255 backdrop exactly that grey; see the carousel.
+   */
+  .dir__portrait :global(img) {
+    filter: grayscale(1) contrast(var(--dir-contrast, 1))
+      brightness(calc(0.898 / (var(--dir-contrast, 1) * 0.398 + 0.5)));
+  }
+
+  .dir__initials {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--f-heading);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    color: var(--c-accent);
+  }
+
+  .dir__portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--c-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease;
+  }
+
+  .dir__card:focus-visible .dir__portrait::after,
+  .dir__item.is-selected .dir__portrait::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .dir__card:hover .dir__portrait::after {
+      opacity: 1;
+    }
+  }
+
+  .dir__name {
+    margin-block-start: var(--s-4);
+    font-family: var(--f-heading);
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .dir__title {
+    margin-block-start: var(--s-1);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* margin-block-start: auto lines up every "Read more" in a row. */
+  .dir__read {
+    margin-block-start: auto;
+    padding-block-start: var(--s-3);
+    color: var(--c-link);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  .dir__read::after {
+    content: '+';
+    content: '+' / '';
+    margin-inline-start: 0.35em;
+  }
+
+  .dir__item.is-selected .dir__read::after {
+    content: '−';
+    content: '−' / '';
+  }
+
+  @media (hover: hover) {
+    .dir__card:hover .dir__read {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* -- the open profile -- */
+
+  .dir__profile {
+    position: relative;
+    grid-column: 1 / -1;
+    padding-block: var(--s-6);
+    border-block-start: 2px solid var(--c-accent);
+    border-block-end: 1px solid var(--c-rule);
+    scroll-margin-block: 7rem var(--s-4);
+  }
+
+  .dir__profile-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  .dir__profile-photo {
+    justify-self: center;
+    max-width: 16rem;
+  }
+
+  .dir__profile-text {
+    padding-inline-end: var(--s-7);
+  }
+
+  .dir__profile-name {
+    margin: 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+  }
+
+  .dir__profile-title {
+    margin: var(--s-2) 0 0;
+    color: var(--c-link);
+    font-weight: 500;
+  }
+
+  .dir__profile-subtitle {
+    margin: var(--s-1) 0 0;
+  }
+
+  .dir__profile-heading {
+    margin: var(--s-5) 0 0;
+    font-family: var(--f-body);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .dir__profile-copy {
+    margin: var(--s-1) 0 0;
+    max-width: var(--measure);
+  }
+
+  .dir__profile-quote {
+    margin: var(--s-2) 0 0;
+    max-width: var(--measure);
+    padding-inline-start: var(--s-4);
+    border-inline-start: 3px solid var(--c-accent);
+  }
+
+  /* An address, but set as ordinary text. */
+  .dir__email {
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .dir__email:hover {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .dir__close {
+    position: absolute;
+    top: var(--s-4);
+    right: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .dir__close:hover {
+    color: var(--c-link-hover);
+  }
+
+  .dir__empty {
+    padding-block: var(--s-6);
+    border-block-end: 1px solid var(--c-rule);
+  }
+
+  /* -- pages -- */
+
+  .dir__pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-block-start: var(--s-7);
+  }
+
+  .dir__pages :global(button) {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 var(--s-3);
+    border: 1px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+
+  .dir__pages :global(button:first-child),
+  .dir__pages :global(button:last-child) {
+    border-color: var(--c-rule);
+  }
+
+  .dir__pages :global(button:hover) {
+    border-color: var(--c-accent);
+  }
+
+  .dir__pages :global(button[aria-current='page']) {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--c-white);
+  }
+
+  .dir__pages :global(button.is-off) {
+    visibility: hidden;
+  }
+
+  @media (max-width: 32rem) {
+    .dir__filter-label {
+      display: none;
+    }
+
+    .dir__select select {
+      max-width: 10.5rem;
+    }
+
+    .dir__profile-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+
+    .dir__profile-photo {
+      width: min(65%, 12rem);
+    }
+
+    .dir__profile-text {
+      padding-inline-end: 0;
+    }
+
+    .dir__profile {
+      padding-block-start: var(--s-8);
+    }
+
+    .dir__pages {
+      gap: var(--s-1);
+    }
+
+    .dir__pages :global(button) {
+      min-width: 2.25rem;
+      padding: 0 var(--s-2);
+    }
+  }
+</style>

@@ -311,6 +311,7 @@ const block = ({ image }: SchemaContext) =>
           'events-category',
           'team',
           'advisory-board',
+          'directory',
           'press',
           'podcast',
           'summits',
@@ -327,6 +328,14 @@ const block = ({ image }: SchemaContext) =>
          * a scrolling row that opens one profile at a time beneath it.
          */
         layout: z.enum(['grid', 'carousel']).default('grid'),
+        /**
+         * Only for source "directory": text shown under the filters while
+         * this department or team is selected. Groups without an entry get
+         * none.
+         */
+        groupDescriptions: z
+          .array(z.object({ group: z.string(), heading: optionalText, text: z.string() }))
+          .default([]),
         actions: z.array(action).default([]),
       }),
     }),
@@ -556,6 +565,41 @@ const team = defineCollection({
       country: optionalText,
       photo: image().optional(),
       order: z.number().default(0),
+    }),
+});
+
+/**
+ * People in the "Meet the CYH" directory on Who We Are, one YAML file each.
+ * The Advisory Board joins them from its own collection. The file name is the
+ * portrait's name: src/assets/people/CYH-Team-portraits-webp/<file>.webp is
+ * used when no photo is set, so an uploaded portrait shows without an edit.
+ */
+const directory = defineCollection({
+  loader: glob({ base: './src/content/directory', pattern: '**/*.yaml' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      /** Under the name on the card, e.g. "Co-Head" or "Consultant — Legal". */
+      displayTitle: z.string(),
+      /**
+       * Where the person sits. Each entry is matched as a whole by the
+       * filters, so Finance + Board never pairs with the wrong role.
+       */
+      affiliations: z
+        .array(
+          z.object({
+            department: z.string(),
+            /** Empty for someone who leads a whole department. */
+            team: optionalText,
+            /** The role filter's terms, e.g. "Team Head" for a Co-Head. */
+            roles: z.array(z.string()).min(1),
+          }),
+        )
+        .min(1),
+      background: optionalText,
+      whyCYH: optionalText,
+      email: optionalText,
+      photo: image().optional(),
     }),
 });
 
@@ -806,6 +850,32 @@ const settings = defineCollection({
       carouselPause: z.string(),
       carouselPlay: z.string(),
       closeProfile: z.string(),
+      /** The "Meet the CYH" directory. */
+      directorySearch: z.string(),
+      directorySearchPlaceholder: z.string(),
+      directoryFilterBy: z.string(),
+      directoryDepartment: z.string(),
+      directoryTeam: z.string(),
+      directoryRole: z.string(),
+      directoryAllDepartments: z.string(),
+      directoryAllTeams: z.string(),
+      directoryAllRoles: z.string(),
+      directoryClearFilters: z.string(),
+      /** {from}, {to} and {total} are filled in. */
+      directoryCount: z.string(),
+      directoryNone: z.string(),
+      directoryEmpty: z.string(),
+      directoryPages: z.string(),
+      directoryPrevious: z.string(),
+      directoryNext: z.string(),
+      /** {page} is filled in. */
+      directoryPage: z.string(),
+      directoryBackground: z.string(),
+      directoryWhy: z.string(),
+      directoryContact: z.string(),
+      /** Department, team and role of the Advisory Board in the directory. */
+      directoryAdvisoryGroup: z.string(),
+      directoryAdvisoryRole: z.string(),
     }),
   }),
 });
@@ -816,6 +886,7 @@ export const collections = {
   news,
   events,
   team,
+  directory,
   advisoryBoard,
   partners,
   initiatives,
