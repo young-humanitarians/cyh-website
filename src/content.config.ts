@@ -430,6 +430,14 @@ const block = ({ image }: SchemaContext) =>
       discriminant: z.literal('partnerColumns'),
       value: z.object({
         ...blockBase,
+        /**
+         * A heading under the columns that introduces the next group of
+         * partners. With it, the red line between the columns runs on down
+         * and branches into an upside-down T above it.
+         */
+        bridge: optionalText,
+        /** Body text under the bridge heading, as wide as the two columns. */
+        bridgeText: optionalText,
         partners: z
           .array(
             z.object({

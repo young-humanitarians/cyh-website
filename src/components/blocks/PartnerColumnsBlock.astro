@@ -21,6 +21,11 @@ import type { Block } from '~/lib/blocks';
  *
  * There is no name heading, so the logo's alt text is the partner's name.
  *
+ * A red line stands in the middle of the gap. With a `bridge` heading it
+ * runs on below the columns and branches across their width, an
+ * upside-down T, with the heading for the next group of partners centred
+ * under it. Both strokes draw themselves on scroll.
+ *
  * Logos keep their own colours (design-rules §9), with no box, border or
  * shadow. Each one's width is set by eye in the content so the marks weigh
  * the same rather than measuring the same.
@@ -30,7 +35,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { partners, placeholder, ...section } = block;
+const { partners, bridge, bridgeText, placeholder, ...section } = block;
 const { ui } = await getSiteSettings();
 
 /** "https://www.icrc.org/" → "icrc.org", for the link label. */
@@ -47,46 +52,59 @@ function domain(url: string): string {
   {partners.length === 0 && placeholder && <Placeholder text={placeholder} />}
   {
     partners.length > 0 && (
-      <ul class="pc" role="list">
-        {partners.map((partner) => (
-          <li class="pc__item">
-            <h3 class="pc__label">{partner.label}</h3>
-            <div class="pc__logo">
-              {partner.logo && (
-                <Image
-                  src={partner.logo}
-                  alt={partner.name}
-                  widths={[partner.width, partner.width * 2]}
-                  sizes={`${partner.width}px`}
-                  style={`width: ${partner.width}px; translate: ${partner.nudge}px 0`}
-                />
+      <div class:list={['pc-group', bridge && 'pc-group--bridge']}>
+        <ul class="pc" role="list">
+          {partners.map((partner) => (
+            <li class="pc__item">
+              <h3 class="pc__label">{partner.label}</h3>
+              <div class="pc__logo">
+                {partner.logo && (
+                  <Image
+                    src={partner.logo}
+                    alt={partner.name}
+                    widths={[partner.width, partner.width * 2]}
+                    sizes={`${partner.width}px`}
+                    style={`width: ${partner.width}px; translate: ${partner.nudge}px 0`}
+                  />
+                )}
+              </div>
+              <p class="pc__text" set:html={inline(partner.text)} />
+              {partner.href && (
+                <p class="pc__link">
+                  <a
+                    href={isExternal(partner.href) ? partner.href : withBase(partner.href)}
+                    {...(isExternal(partner.href) ? { target: '_blank', rel: 'noopener' } : {})}
+                  >
+                    {ui.visitPartner} {domain(partner.href)} <span aria-hidden="true">→</span>
+                  </a>
+                </p>
               )}
-            </div>
-            <p class="pc__text" set:html={inline(partner.text)} />
-            {partner.href && (
-              <p class="pc__link">
-                <a
-                  href={isExternal(partner.href) ? partner.href : withBase(partner.href)}
-                  {...(isExternal(partner.href) ? { target: '_blank', rel: 'noopener' } : {})}
-                >
-                  {ui.visitPartner} {domain(partner.href)} <span aria-hidden="true">→</span>
-                </a>
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+        {bridge && (
+          <>
+            <div class="pc__bar" aria-hidden="true" />
+            <h3 class="pc__bridge" set:html={inline(bridge)} />
+            {bridgeText && <p class="pc__bridge-text" set:html={inline(bridgeText)} />}
+          </>
+        )}
+      </div>
     )
   }
 </Section>
 
 <style>
-  .pc {
-    /* The space between the columns; the red divider sits in its middle. */
-    /* Centred in the text column, like the directory above it, so the gap
-       and the columns share its width: on a 1512px window about 200px of
-       gap and 400px per column. */
+  /* On the group, so the columns, the line and the bar all see them. */
+  .pc-group {
+    /* The space between the columns; the red line stands in its middle. */
     --pc-gap: clamp(5rem, 13vw, 16rem);
+    /* How far the line runs on below the links before it branches. */
+    --pc-tail: var(--s-8);
+  }
+
+  .pc {
+    position: relative;
     display: grid;
     gap: var(--s-8);
     margin: var(--s-7) 0 0;
@@ -101,16 +119,21 @@ function domain(url: string): string {
     min-width: 0;
   }
 
-  /* The partnership heads the column, centred over the logo. Red for now;
-     the owner may change it. */
-  .pc__label {
+  /* The partnership heads the column, centred over the logo, in black
+     like the heading for the next group. */
+  .pc__label,
+  .pc__bridge {
     margin: 0;
     font-family: var(--f-heading);
     font-size: var(--t-h4);
     font-weight: 500;
     line-height: 1.25;
     text-align: center;
-    color: var(--c-accent);
+    color: var(--c-fg);
+  }
+
+  .pc__bridge {
+    margin-block-start: var(--s-8);
   }
 
   /* One fixed-height row for the logos, so the text below lines up. */
@@ -119,7 +142,7 @@ function domain(url: string): string {
     align-items: center;
     justify-content: center;
     min-height: 7.5rem;
-    margin-block-end: var(--s-3);
+    margin-block-end: var(--s-6);
   }
 
   .pc__logo :global(img) {
@@ -130,17 +153,35 @@ function domain(url: string): string {
 
   /* 2px above body copy, at the owner's request. */
   .pc__text,
-  .pc__link {
+  .pc__link,
+  .pc__bridge-text {
     font-size: calc(var(--t-body) + 2px);
   }
 
-  .pc__text {
+  /* Justified at the owner's request. */
+  .pc__text,
+  .pc__bridge-text {
     margin: 0;
+    text-align: justify;
   }
 
-  /* The partner's name, in bold (500 is the heaviest Poppins loaded). */
-  .pc__text :global(strong) {
+  /* The text under the bridge heading spans the two columns exactly: its
+     left edge is the ICRC text's, its right edge the MSF text's. */
+  .pc__bridge-text {
+    max-width: calc(55rem + var(--pc-gap));
+    margin: var(--s-7) auto 0;
+  }
+
+  /* The partner's name, bold and black (500 is the heaviest Poppins loaded). */
+  .pc__text :global(strong),
+  .pc__bridge-text :global(strong) {
     font-weight: 500;
+  }
+
+  /* Bold in the text for the next group is red too, at the owner's request
+     ("more than 100 partners"). */
+  .pc__bridge-text :global(strong) {
+    color: var(--c-accent);
   }
 
   .pc__link {
@@ -164,12 +205,49 @@ function domain(url: string): string {
     text-underline-offset: 0.2em;
   }
 
+  /* The line belongs to the side-by-side layout only. */
+  .pc__bar {
+    display: none;
+  }
+
   @media (min-width: 48rem) {
     .pc {
       /* 27.5rem: about 10% wider than the columns were, at the owner's request. */
       grid-template-columns: repeat(2, minmax(0, 27.5rem));
       justify-content: center;
       column-gap: var(--pc-gap);
+    }
+
+    /*
+     * The red line, in the middle of the gap. On its own it is centred on
+     * the columns at 36% of their height.
+     */
+    .pc::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(50% - 1px);
+      inset-block: 32%;
+      width: 2px;
+      background: var(--c-accent);
+    }
+
+    /* Above a bridge heading it starts at the same place but runs on down,
+       past the links, into the bar. */
+    .pc-group--bridge .pc::after {
+      inset-block-end: calc(-1 * var(--pc-tail) - 2px);
+    }
+
+    /* The bar of the upside-down T, 70% as wide as the two columns. */
+    .pc__bar {
+      display: block;
+      width: calc(0.7 * min(100%, 55rem + var(--pc-gap)));
+      height: 2px;
+      margin: var(--pc-tail) auto 0;
+      background: var(--c-accent);
+    }
+
+    .pc__bridge {
+      margin-block-start: var(--s-8);
     }
   }
 
@@ -188,24 +266,6 @@ function domain(url: string): string {
         gap: 0;
       }
 
-      /* Placed by hand, so the divider below can share a cell. Without the
-         column, the description would move into a second column beside it. */
-      .pc__item > * {
-        grid-column: 1;
-      }
-      .pc__label {
-        grid-row: 1;
-      }
-      .pc__logo {
-        grid-row: 2;
-      }
-      .pc__text {
-        grid-row: 3;
-      }
-      .pc__link {
-        grid-row: 4;
-      }
-
       .pc__label,
       .pc__text {
         margin-block-end: var(--s-4);
@@ -215,49 +275,68 @@ function domain(url: string): string {
         margin: 0;
         align-self: end;
       }
-
-      /*
-       * A red line between two columns: in the middle of the gap, centred
-       * on the whole column (label to link), 36% of its height.
-       */
-      .pc__item + .pc__item::before {
-        content: '';
-        grid-row: 1 / span 4;
-        grid-column: 1;
-        align-self: center;
-        justify-self: start;
-        width: 2px;
-        height: 36%;
-        background: var(--c-accent);
-        translate: calc(-0.5 * var(--pc-gap) - 1px) 0;
-      }
     }
   }
 
   /*
-   * The divider draws itself downwards as the columns scroll into view,
-   * like the glossary underline (design-rules §10). The timeline is the
-   * column's, named on it because the line is its ::before.
+   * The line draws itself downwards as the columns scroll into view, like
+   * the glossary underline (design-rules §10); under a bridge heading the
+   * bar then spreads out from the middle.
+   *
+   * Both run on the columns' view timeline, shared with the bar (a sibling)
+   * through timeline-scope. Under a bridge the ranges are measured in the
+   * columns' own height ("entry" percentages) rather than the window's:
+   * the section is the last before the footer, so the page runs out of
+   * scroll, and a range in vh would never finish on a tall screen. Here the
+   * line starts as its top enters the window, grows at about 60% of the
+   * scrolling speed (so it visibly draws down the text), and the bar
+   * spreads over the next 160px.
    */
-  @supports (animation-timeline: view()) and (grid-template-rows: subgrid) {
+  @supports (animation-timeline: view()) {
     @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-      .pc__item + .pc__item {
-        view-timeline-name: --pc-divider;
+      .pc-group {
+        timeline-scope: --pc-line;
+      }
+
+      .pc {
+        view-timeline-name: --pc-line;
         view-timeline-axis: block;
       }
 
-      .pc__item + .pc__item::before {
+      .pc::after {
         transform-origin: 50% 0;
-        animation-name: pc-divider;
+        animation-name: pc-stem;
         animation-timing-function: ease-out;
         animation-fill-mode: both;
-        animation-timeline: --pc-divider;
+        animation-timeline: --pc-line;
         animation-range: cover 35vh cover 75vh;
       }
 
-      @keyframes pc-divider {
+      .pc-group--bridge .pc::after {
+        animation-timing-function: linear;
+        animation-range: entry 32% entry calc(148% + 112px);
+      }
+
+      .pc__bar {
+        animation-name: pc-bar;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --pc-line;
+        animation-range: entry calc(148% + 112px) entry calc(148% + 272px);
+      }
+
+      @keyframes pc-stem {
         from {
           scale: 1 0;
+        }
+        to {
+          scale: 1 1;
+        }
+      }
+
+      @keyframes pc-bar {
+        from {
+          scale: 0 1;
         }
         to {
           scale: 1 1;

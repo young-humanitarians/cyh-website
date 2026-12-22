@@ -488,6 +488,16 @@ const sectionsField = fields.array(
 
       partnerColumns: fields.object({
         ...sectionBase,
+        bridge: fields.text({
+          label: 'Heading for the next group',
+          description:
+            'Optional. Shown centred under the columns; the red line between them runs down and branches into an upside-down T above it.',
+        }),
+        bridgeText: fields.text({
+          label: 'Text for the next group',
+          description: 'Optional. Under that heading, as wide as the two columns, justified. **bold** and [links](/path) work.',
+          multiline: true,
+        }),
         partners: fields.array(
           fields.object({
             label: fields.text({
