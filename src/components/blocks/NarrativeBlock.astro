@@ -1,0 +1,376 @@
+---
+import Section from '~/components/Section.astro';
+import Placeholder from '~/components/Placeholder.astro';
+import ActionRow from '~/components/ActionRow.astro';
+import { getSiteSettings } from '~/lib/site';
+import { inline, type Citation } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * One section that reads top to bottom as a single piece (Mission & Vision
+ * on Who We Are): paragraphs, red statements, animated illustrations,
+ * columns under top rules, a three-dot pause, a bold closing paragraph and
+ * buttons, in the order the content gives them. No bands, cards or
+ * dividers between the parts.
+ *
+ * Animations are SVGs from src/assets/animations/, inlined (design-rules
+ * §10) so the page's CSS reaches inside them. Each one plays when it is
+ * half on screen and resets once it has left the screen entirely, so
+ * scrolling back plays it again. Its white ground is multiplied into the
+ * section's background. Without JavaScript the file plays once on load;
+ * under reduced motion it shows finished, by its own CSS.
+ *
+ * Paragraphs can cite a source as `[1](cite:id)`; the citations are listed
+ * on the block. The script below makes the bubbles behave (see .cite in
+ * global.css).
+ */
+interface Props {
+  block: Block<'narrative'>;
+}
+
+const { block } = Astro.props;
+const { parts, citations, placeholder, heading, ...section } = block;
+const { ui } = await getSiteSettings();
+
+const cites = {
+  entries: new Map<string, Citation>(citations.map(({ id, ...citation }) => [id, citation])),
+  label: ui.source,
+};
+const render = (text: string) => inline(text, true, cites);
+
+const animations = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  '/src/assets/animations/*.svg',
+  { eager: true },
+);
+const animation = (file: string) => animations[`/src/assets/animations/${file}`]?.default;
+---
+
+<Section {...section} heading={heading}>
+  {parts.length === 0 && placeholder && <Placeholder text={placeholder} />}
+  {
+    parts.length > 0 && (
+      <div class="nv">
+        {parts.map((part) => {
+          switch (part.discriminant) {
+            case 'paragraph':
+              return <p class="nv__p" set:html={render(part.value.text)} />;
+            case 'statement':
+              return <p class="nv__statement" set:html={render(part.value.text)} />;
+            case 'animation': {
+              const Art = animation(part.value.file);
+              return Art ? (
+                <div class="nv__art" data-nv-art>
+                  <Art />
+                </div>
+              ) : null;
+            }
+            case 'columns':
+              return (
+                <div
+                  class:list={[
+                    'nv__cols',
+                    part.value.accentLast && 'nv__cols--accent',
+                    part.value.justify && 'nv__cols--justify',
+                    part.value.hyphenate && 'nv__cols--hyphenate',
+                  ]}
+                  style={`--nv-cols: ${part.value.items.length}`}
+                >
+                  {part.value.items.map((item) => (
+                    <div class="nv__col">
+                      <h3 class="nv__col-heading" set:html={render(item.heading)} />
+                      <p set:html={render(item.text)} />
+                    </div>
+                  ))}
+                </div>
+              );
+            case 'pause':
+              return (
+                <div class="nv__pause" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              );
+            case 'closing':
+              return <p class="nv__closing" set:html={render(part.value.text)} />;
+            case 'actions':
+              return <ActionRow actions={part.value.actions} align="center" />;
+          }
+        })}
+        <script is:inline>
+          (() => {
+            const root = document.currentScript.parentElement;
+
+            // Animations: wait, blank, until half on screen; reset once off it.
+            const arts = root.querySelectorAll('[data-nv-art]');
+            if (
+              arts.length &&
+              'IntersectionObserver' in window &&
+              !matchMedia('(prefers-reduced-motion: reduce)').matches
+            ) {
+              const observer = new IntersectionObserver(
+                (entries) => {
+                  for (const entry of entries) {
+                    if (entry.intersectionRatio >= 0.5) entry.target.removeAttribute('data-wait');
+                    else if (!entry.isIntersecting) entry.target.setAttribute('data-wait', '');
+                  }
+                },
+                { threshold: [0, 0.5] },
+              );
+              for (const art of arts) {
+                art.setAttribute('data-wait', '');
+                observer.observe(art);
+              }
+            }
+
+            // Citation bubbles: hover, focus and tap open; Escape or a click
+            // elsewhere closes; a tap or Enter on the number keeps it open.
+            const cites = [...root.querySelectorAll('.cite')];
+            const margin = 16;
+            // Worked out from the marker and the bubble's width rather than
+            // from where the bubble lands, and against the window width read
+            // while the bubble is shut: an overhanging bubble can widen the
+            // page on phones, which would skew a measurement taken after.
+            // Before it shows, the bubble is shifted for the widest it can be
+            // (its CSS max-width), so not even one layout pass overhangs.
+            const shiftFor = (mark, w, width) => {
+              const left = mark.left + mark.width / 2 - w / 2;
+              return Math.round(Math.min(Math.max(left, margin), width - margin - w) - left);
+            };
+            const open = (cite) => {
+              for (const other of cites) if (other !== cite) close(other);
+              const width = document.documentElement.clientWidth;
+              const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+              const bubble = cite.querySelector('.cite__bubble');
+              const mark = cite.querySelector('.cite__mark').getBoundingClientRect();
+              const widest = Math.min(24 * rem, width - 2 * rem);
+              cite.style.setProperty('--cite-shift', `${shiftFor(mark, widest, width)}px`);
+              cite.setAttribute('data-open', '');
+              cite.querySelector('.cite__mark').setAttribute('aria-expanded', 'true');
+              cite.style.setProperty('--cite-shift', `${shiftFor(mark, bubble.offsetWidth, width)}px`);
+              cite.toggleAttribute('data-below', mark.top - bubble.offsetHeight < margin);
+            };
+            const close = (cite) => {
+              clearTimeout(cite.timer);
+              cite.removeAttribute('data-open');
+              delete cite.dataset.pinned;
+              cite.querySelector('.cite__mark').setAttribute('aria-expanded', 'false');
+            };
+            const later = (cite) => {
+              clearTimeout(cite.timer);
+              cite.timer = setTimeout(() => {
+                if (!cite.dataset.pinned && !cite.contains(document.activeElement)) close(cite);
+              }, 200);
+            };
+            for (const cite of cites) {
+              cite.setAttribute('data-js', '');
+              const mark = cite.querySelector('.cite__mark');
+              cite.addEventListener('pointerenter', (event) => {
+                if (event.pointerType === 'touch') return;
+                clearTimeout(cite.timer);
+                if (!cite.hasAttribute('data-open')) open(cite);
+              });
+              cite.addEventListener('pointerleave', () => later(cite));
+              cite.addEventListener('focusin', () => {
+                clearTimeout(cite.timer);
+                if (!cite.hasAttribute('data-open')) open(cite);
+              });
+              cite.addEventListener('focusout', (event) => {
+                if (!cite.contains(event.relatedTarget)) close(cite);
+              });
+              mark.addEventListener('click', () => {
+                if (cite.dataset.pinned) return close(cite);
+                open(cite);
+                cite.dataset.pinned = 'true';
+              });
+            }
+            if (cites.length) {
+              document.addEventListener('pointerdown', (event) => {
+                for (const cite of cites) if (!cite.contains(event.target)) close(cite);
+              });
+              document.addEventListener('keydown', (event) => {
+                if (event.key !== 'Escape') return;
+                for (const cite of cites) {
+                  if (!cite.hasAttribute('data-open')) continue;
+                  if (cite.contains(document.activeElement)) cite.querySelector('.cite__mark').focus();
+                  close(cite);
+                }
+              });
+              addEventListener('resize', () => cites.filter((c) => c.hasAttribute('data-open')).forEach(close));
+            }
+          })();
+        </script>
+      </div>
+    )
+  }
+</Section>
+
+<style>
+  .nv {
+    /* The text size of the other text sections on Who We Are: body + 2px. */
+    --nv-text: calc(var(--t-body) + 2px);
+    font-size: var(--nv-text);
+  }
+
+  .nv > :global(* + *) {
+    margin-block-start: var(--s-5);
+  }
+
+  .nv :global(strong) {
+    font-weight: 500;
+  }
+
+  /*
+   * Justified, like the rest of Who We Are. The statements stay ragged, as
+   * do columns set not to justify.
+   */
+  .nv__p,
+  .nv__cols--justify .nv__col p,
+  .nv__closing {
+    text-align: justify;
+  }
+
+  /*
+   * The statements: red throughout, modestly larger than the body and well
+   * under the section heading. At this size (24px and up) the red counts
+   * as large text, so it clears the 3:1 contrast minimum on the grey band.
+   */
+  .nv__statement {
+    font-size: max(1.5rem, var(--t-lg));
+    font-weight: 300;
+    line-height: 1.45;
+    color: var(--c-accent);
+  }
+
+  .nv > .nv__statement {
+    margin-block-start: var(--s-7);
+  }
+
+  .nv__statement + .nv__p {
+    margin-block-start: var(--s-4);
+  }
+
+  /* Illustrations: half the column, the same size, centred. */
+  .nv__art {
+    width: clamp(17rem, 50%, 40rem);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .nv > .nv__art {
+    margin-block: var(--s-6);
+  }
+
+  .nv__art + :global(*) {
+    margin-block-start: 0;
+  }
+
+  .nv__art :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* White drawing paper takes on the section's background. */
+    mix-blend-mode: multiply;
+  }
+
+  /*
+   * Held back, blank, until the script lets it play (see the script).
+   * Important, because the crack's file animates its finishing layer by
+   * id (#crack-complete), which would otherwise outrank this and leave the
+   * finished crack showing on the way back.
+   */
+  .nv__art[data-wait] :global(*) {
+    animation-name: none !important;
+  }
+
+  /* Columns: equal, each under a top rule; stacked on narrow screens. */
+  .nv__cols {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (min-width: 48rem) {
+    .nv__cols {
+      grid-template-columns: repeat(var(--nv-cols), minmax(0, 1fr));
+      column-gap: var(--s-7);
+    }
+  }
+
+  .nv > .nv__cols {
+    margin-block-start: var(--s-6);
+  }
+
+  .nv__col {
+    border-top: 2px solid var(--c-fg);
+    padding-top: var(--s-4);
+  }
+
+  /* Column texts 2px under the paragraphs, which justifies them better. */
+  .nv__col p {
+    font-size: calc(var(--nv-text) - 2px);
+  }
+
+  /*
+   * The one exception to the site's no-hyphenation rule (design-rules §4):
+   * narrow justified columns gape without it. Only where the content asks.
+   */
+  .nv__cols--hyphenate .nv__col p {
+    hyphens: auto;
+  }
+
+  .nv__col-heading {
+    font-size: calc(var(--t-body) + 4px);
+    font-weight: 500;
+    line-height: 1.3;
+    margin-block-end: var(--s-2);
+  }
+
+  .nv__cols--accent .nv__col:last-child {
+    border-top-color: var(--c-accent);
+  }
+
+  .nv__cols--accent .nv__col:last-child .nv__col-heading {
+    color: var(--c-accent);
+  }
+
+  /* The pause: two small black dots with a larger red one between. */
+  .nv__pause {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .nv > .nv__pause {
+    margin-block-start: var(--s-7);
+  }
+
+  .nv__pause span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--c-fg);
+  }
+
+  .nv__pause span:nth-child(2) {
+    width: 8px;
+    height: 8px;
+    background: var(--c-accent);
+  }
+
+  .nv__pause + :global(*) {
+    margin-block-start: var(--s-5);
+  }
+
+  .nv__closing {
+    font-weight: 500;
+  }
+
+  .nv > .nv__closing {
+    margin-block-start: var(--s-7);
+  }
+
+  .nv > .nv__closing + :global(.button-row) {
+    margin-block-start: var(--s-7);
+  }
+</style>

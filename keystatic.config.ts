@@ -174,6 +174,17 @@ const flowStage = (label: string, description?: string) =>
  * Stored as { discriminant, value }, which is both what this conditional
  * field writes and what src/content.config.ts validates.
  */
+/** The kinds of part a "Text with illustrations" section is made of. */
+const NARRATIVE_PARTS = [
+  { label: 'Paragraph', value: 'paragraph' },
+  { label: 'Red statement', value: 'statement' },
+  { label: 'Animation', value: 'animation' },
+  { label: 'Columns', value: 'columns' },
+  { label: 'Pause (three dots)', value: 'pause' },
+  { label: 'Closing paragraph (bold)', value: 'closing' },
+  { label: 'Buttons', value: 'actions' },
+] as const;
+
 const sectionsField = fields.array(
   fields.conditional(
     fields.select({
@@ -194,6 +205,7 @@ const sectionsField = fields.array(
         { label: 'Pathways diagram', value: 'pathways' },
         { label: 'Media logos (“Featured in”)', value: 'press' },
         { label: 'Partners side by side', value: 'partnerColumns' },
+        { label: 'Text with illustrations', value: 'narrative' },
         { label: 'Call to action', value: 'cta' },
       ],
       defaultValue: 'text',
@@ -682,6 +694,84 @@ const sectionsField = fields.array(
           multiline: true,
         }),
         actions: actionArray(),
+      }),
+      narrative: fields.object({
+        ...sectionBase,
+        parts: fields.array(
+          fields.conditional(
+            fields.select({
+              label: 'Part',
+              options: NARRATIVE_PARTS,
+              defaultValue: 'paragraph',
+            }),
+            {
+              paragraph: fields.object({
+                text: fields.text({
+                  label: 'Paragraph',
+                  multiline: true,
+                  description:
+                    '**bold**, *italic*, ==red== and [links](/path) work. Cite a source with [1](cite:id), using the id of one of the citations below.',
+                }),
+              }),
+              statement: fields.object({
+                text: fields.text({
+                  label: 'Statement',
+                  multiline: true,
+                  description: 'Set larger and in red. Put the opening words in **bold**, e.g. **Our mission** is to …',
+                }),
+              }),
+              animation: fields.object({
+                file: fields.text({
+                  label: 'Animation',
+                  description:
+                    'The file name of an animated SVG in src/assets/animations/, e.g. cyh-crack-animation.svg. It plays when it scrolls into view, and again each time it comes back.',
+                }),
+              }),
+              columns: fields.object({
+                accentLast: fields.checkbox({
+                  label: 'Last column in red',
+                  description: 'Gives the last column a red line and heading, e.g. the second of two phases.',
+                }),
+                justify: fields.checkbox({
+                  label: 'Justify the text',
+                  description: 'Turn off where the columns are too narrow and justifying leaves gaps between words.',
+                  defaultValue: true,
+                }),
+                hyphenate: fields.checkbox({
+                  label: 'Allow hyphenation',
+                  description:
+                    'Breaks long words at line ends. The site never does this otherwise; it is on only for the Mission & Vision example columns, at the project owner’s request. Ask before turning it on elsewhere.',
+                }),
+                items: fields.array(
+                  fields.object({
+                    heading: fields.text({ label: 'Heading' }),
+                    text: fields.text({ label: 'Text', multiline: true }),
+                  }),
+                  { label: 'Columns', itemLabel: (props) => props.fields.heading.value || 'Column' },
+                ),
+              }),
+              pause: fields.empty(),
+              closing: fields.object({
+                text: fields.text({ label: 'Closing paragraph', multiline: true, description: 'Set in bold.' }),
+              }),
+              actions: fields.object({ actions: actionArray() }),
+            },
+          ),
+          {
+            label: 'Parts, in reading order',
+            itemLabel: (props) =>
+              NARRATIVE_PARTS.find((part) => part.value === props.discriminant)?.label ?? 'Part',
+          },
+        ),
+        citations: fields.array(
+          fields.object({
+            id: fields.text({ label: 'Id', description: 'Short and unique, e.g. hijazi. Paragraphs cite it as [1](cite:hijazi).' }),
+            text: fields.text({ label: 'Reference', multiline: true, description: '*italic* works, e.g. for a report title.' }),
+            linkLabel: fields.text({ label: 'Link text', description: 'e.g. Read the report (PDF)' }),
+            href: fields.text({ label: 'Link address' }),
+          }),
+          { label: 'Citations', itemLabel: (props) => props.fields.id.value || 'Citation' },
+        ),
       }),
       cta: fields.object({
         ...sectionBase,
@@ -1433,6 +1523,7 @@ export default config({
             closePhoto: fields.text({ label: 'Photos: close the enlarged photo' }),
             logoCarouselPause: fields.text({ label: 'Partner logos: pause (read out, not shown)' }),
             logoCarouselPlay: fields.text({ label: 'Partner logos: play (read out, not shown)' }),
+            source: fields.text({ label: 'Citation marker, read out with its number, e.g. "Source" 1' }),
             directorySearch: fields.text({ label: 'Directory: search label' }),
             directorySearchPlaceholder: fields.text({ label: 'Directory: search placeholder' }),
             directoryFilterBy: fields.text({ label: 'Directory: "Filter by"' }),

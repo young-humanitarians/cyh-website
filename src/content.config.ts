@@ -133,6 +133,46 @@ const cloudLogo = ({ image }: SchemaContext) =>
     newRow: z.boolean().default(false),
   });
 
+/**
+ * One part of a narrative block, in reading order. Stored as
+ * { discriminant, value }, the shape Keystatic's conditional field writes.
+ */
+const narrativePart = z.discriminatedUnion('discriminant', [
+  z.object({ discriminant: z.literal('paragraph'), value: z.object({ text: z.string() }) }),
+  /** Larger and red; `**Our mission**` sets the opening words bolder. */
+  z.object({ discriminant: z.literal('statement'), value: z.object({ text: z.string() }) }),
+  /** An animated SVG from src/assets/animations/, by file name. */
+  z.object({
+    discriminant: z.literal('animation'),
+    value: z.object({ file: z.string() }),
+  }),
+  /** Equal columns, each under a top rule; stacked on narrow screens. */
+  z.object({
+    discriminant: z.literal('columns'),
+    value: z.object({
+      /** Last column's rule and heading in red (the second of two phases). */
+      accentLast: z.boolean().default(false),
+      /** Justify the column texts; off where narrow columns gape. */
+      justify: z.boolean().default(true),
+      /**
+       * Break long words at line ends. The site otherwise never hyphenates
+       * (design-rules §4); the owner allowed it for the Mission & Vision
+       * example columns only.
+       */
+      hyphenate: z.boolean().default(false),
+      items: z.array(z.object({ heading: z.string(), text: z.string() })).default([]),
+    }),
+  }),
+  /** Three small dots, red between black: a pause before what follows. */
+  z.object({ discriminant: z.literal('pause'), value: z.unknown().optional() }),
+  /** A bold closing paragraph. */
+  z.object({ discriminant: z.literal('closing'), value: z.object({ text: z.string() }) }),
+  z.object({
+    discriminant: z.literal('actions'),
+    value: z.object({ actions: z.array(action).default([]) }),
+  }),
+]);
+
 const block = ({ image }: SchemaContext) =>
   z.discriminatedUnion('discriminant', [
     /** Running copy, optionally as a large standalone statement. */
@@ -512,6 +552,33 @@ const block = ({ image }: SchemaContext) =>
               nudge: z.number().default(0),
               text: z.string(),
               /** The partner's website; the link reads "Visit <domain> →". */
+              href: optionalText,
+            }),
+          )
+          .default([]),
+      }),
+    }),
+
+    /**
+     * A section that reads top to bottom as one piece: paragraphs, red
+     * statements, animated illustrations, columns, a pause and buttons, in
+     * the order given (Mission & Vision on Who We Are). Paragraphs can cite
+     * a source as `[1](cite:<id>)`, which opens the matching citation in a
+     * bubble.
+     */
+    z.object({
+      discriminant: z.literal('narrative'),
+      value: z.object({
+        ...blockBase,
+        parts: z.array(narrativePart).default([]),
+        citations: z
+          .array(
+            z.object({
+              /** What paragraphs cite it by, as `[1](cite:<id>)`. */
+              id: z.string(),
+              /** The reference. Inline markup (*italic*) is allowed. */
+              text: z.string(),
+              linkLabel: optionalText,
               href: optionalText,
             }),
           )
@@ -959,6 +1026,8 @@ const settings = defineCollection({
       /** The partner logo carousel on Who We Are. */
       logoCarouselPause: z.string(),
       logoCarouselPlay: z.string(),
+      /** A citation marker, read out with its number: "Source 1". */
+      source: z.string(),
       /** The "Meet the CYH" directory. */
       directorySearch: z.string(),
       directorySearchPlaceholder: z.string(),

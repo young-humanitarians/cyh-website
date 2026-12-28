@@ -48,10 +48,10 @@ navigation:
   - label: Get Involved
     href: /get-involved
     children:
-      - label: As a partner
-        href: /get-involved#partner
       - label: As a volunteer
         href: /get-involved#join
+      - label: As a partner
+        href: /get-involved#partner
       # Get Involved has no donor section; the donation page is Support.
       - label: As a donor
         href: /support
@@ -180,6 +180,7 @@ ui:
   closePhoto: Close photo
   logoCarouselPause: Pause the partner logos
   logoCarouselPlay: Play the partner logos
+  source: Source
   directorySearch: Search the directory
   directorySearchPlaceholder: Search by name, role or keyword…
   directoryFilterBy: Filter by

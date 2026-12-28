@@ -107,6 +107,14 @@ for "So we built one." in Our Story on Who We Are, on a white section, where
 it passes AA at 4.56:1. Use it on white sections only: on `#F7F7F7` it is
 the failing pair above.
 
+**Red statements and phase headings** in Mission & Vision on Who We Are
+(on `#F7F7F7`, set by the section's brief): the two statements ("Our
+mission is …", "Our vision is …") are at least 24px, where `#ED000C` on the
+grey counts as large text and clears the 3:1 minimum. The red column
+heading ("The multiplier", 22px at weight 500) and the citation number
+after the Hijazi quotation are below that size, so they share the
+exception above: kept at the brief's request, and not to be extended.
+
 ---
 
 ## 3. Section colour themes
@@ -250,7 +258,12 @@ text stay on the flat 16px `--t-base`.
 **Line breaking (owner's rule, December 2026).**
 - No automatic hyphenation, anywhere: `hyphens: manual` on `body`. Lines
   wrap at word boundaries and only hyphens written in the text appear.
-  Don't set `hyphens: auto` on any element.
+  Don't set `hyphens: auto` on any element. The one exception, at the
+  owner's request (December 2026): the three example columns in Mission &
+  Vision on Who We Are (For individuals, For companies, Across sectors),
+  which are justified and too narrow to justify cleanly without it. It is
+  a per-columns setting ("Allow hyphenation") in the narrative block; don't
+  turn it on elsewhere without asking the owner.
 - Emergency breaks are allowed: `overflow-wrap: break-word` on `body`, so
   an unusually long string such as a URL can break mid-word rather than
   overflow its box.
@@ -451,7 +464,7 @@ Who We Are     → Mission & Vision, Our Story, Meet the CYH, Partnerships
 What We Do     → Theory of Change
                  Initiatives → Events, CYH Lab, HSG Master's Course,
                                Humanitarian Wayfinder, Podcast
-Get Involved   → As a partner, As a volunteer, As a donor
+Get Involved   → As a volunteer, As a partner, As a donor
 ```
 
 A top-level item with a sub-menu is either a **page** (Who We Are, Get
@@ -784,6 +797,18 @@ the end of the page it would otherwise have finished before anyone reached
 it. Under reduced motion the file shows the finished drawing, and without
 JavaScript it draws once on load. It never loops, so it has no pause
 button.
+
+**The three Mission & Vision drawings** on Who We Are (the crack, the
+sphere of influence and the red thread, `cyh-crack-animation.svg`,
+`cyh-sphere-of-influence-red-animation.svg` and
+`cyh-humanitarian-culture-animation.svg`, supplied with the section's
+brief in December 2026) follow the same pattern, in
+`NarrativeBlock.astro`: each plays its own timing once it is half on
+screen and resets once it has left the screen, so it plays again when the
+reader comes back. They are inlined at half the column's width (never
+narrower than 17rem), with `mix-blend-mode: multiply` so their white paper
+takes on the grey band. Same fallbacks as the handshake. The artwork and
+its timings are the files' own; don't change them in code.
 
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.

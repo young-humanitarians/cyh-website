@@ -486,6 +486,79 @@ hr {
 }
 
 /*
+ * A citation marker after a quotation, `[1](cite:id)` in content (see
+ * src/lib/inline.ts): a small red number that opens the reference in a
+ * bubble. Here rather than in a component for the same reason as .term:
+ * it arrives through set:html.
+ *
+ * NarrativeBlock.astro opens it on hover, focus and tap, keeps it open while
+ * the pointer or focus is inside, closes it on Escape or a click elsewhere,
+ * and moves it sideways (--cite-shift) or below the marker (data-below) so
+ * it stays on screen. Without that script, hover and focus open it here.
+ */
+.cite {
+  position: relative;
+}
+
+.cite__mark {
+  font: inherit;
+  font-size: 0.75em;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: super;
+  color: var(--c-accent);
+  padding: 0 0.15em;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cite__bubble {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  translate: calc(-50% + var(--cite-shift, 0px)) 0;
+  z-index: 30;
+  /* Closed, it takes no room, so it cannot widen the page near an edge. */
+  display: none;
+  /* No gap, so the pointer can reach the bubble without losing the hover. */
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: var(--s-4);
+  background: var(--c-white);
+  color: var(--c-black);
+  border: 1px solid var(--c-black);
+  border-radius: var(--radius);
+  text-align: start;
+  font-family: var(--f-body);
+  font-size: var(--t-sm);
+  font-weight: 300;
+  line-height: var(--lh-body);
+}
+
+.cite[data-below] .cite__bubble {
+  inset-block-end: auto;
+  inset-block-start: 100%;
+}
+
+.cite:not([data-js]):hover .cite__bubble,
+.cite:not([data-js]):focus-within .cite__bubble,
+.cite[data-open] .cite__bubble {
+  display: block;
+}
+
+.cite__text {
+  display: block;
+}
+
+.cite__link {
+  display: inline-block;
+  margin-block-start: var(--s-2);
+  color: var(--c-red);
+  font-weight: 500;
+}
+
+/*
  * Body copy rendered from MDX. Runs the full width of its container rather
  * than sitting in a reading column, so it lines up with the headings around
  * it. In a card the container is the card, so this only bites on page bodies.

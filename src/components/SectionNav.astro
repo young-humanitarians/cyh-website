@@ -182,13 +182,13 @@ const { ui } = await getSiteSettings();
       --sidenav-outer: max(0px, (100vw - var(--wrap)) / 2);
       --sidenav-pad: max(var(--gutter), var(--sidenav-room) - var(--sidenav-outer));
       /*
-       * The right side keeps the normal gutter, so the text and content run
-       * to the same right edge as on every other page and as the menu bar.
-       * Mirroring the left padding instead, to keep the text centred, left
-       * about a sixth of a laptop screen empty on the right; the project
-       * owner chose the wider column in December 2026.
+       * The right side: the normal gutter plus 5% of the window. The
+       * project owner first chose the normal gutter alone (December 2026),
+       * then asked for everything to come in by 5% on the right only, having
+       * judged the first at 80% zoom. Mirroring the left padding instead, to
+       * keep the text centred, left about a sixth of a laptop screen empty.
        */
-      --sidenav-pad-end: var(--gutter);
+      --sidenav-pad-end: calc(var(--gutter) + 5vw);
     }
 
     .with-sidenav :global(.section > .wrap),
