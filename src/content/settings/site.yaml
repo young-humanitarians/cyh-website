@@ -29,16 +29,18 @@ navigation:
       - label: Initiatives
         href: /initiatives-new
         children:
-          - label: Events
-            href: /initiatives-new#events
-          - label: CYH Lab
-            href: /initiatives-new#cyh-lab
           - label: HSG Master's Course
             href: /initiatives-new#hsg-master-course
           - label: Humanitarian Wayfinder
             href: /initiatives-new#humanitarian-wayfinder
+          - label: CYH Lab
+            href: /initiatives-new#cyh-lab
           - label: Podcast
             href: /initiatives-new#podcast
+          - label: Events
+            href: /initiatives-new#events
+          - label: Past Events
+            href: /initiatives-new#past-events
   - label: Summit
     href: /summit
     children: []
