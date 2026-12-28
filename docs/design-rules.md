@@ -298,6 +298,18 @@ full width on its own once it is taken out of the Placeholders folder. The
 site header and footer stay at the full width on every page, so on
 reading-width pages the logo sits left of the column.
 
+**Legal pages are narrower.** Imprint and Data Protection use
+`template: utility`, a 720px (45rem) column (`data-width="utility"`), at the
+owner's request. They have a plain left-aligned title, no photo, banner,
+animation or side menu, and the text follows the title without the usual
+section padding in between. Their headings are small and even, at the
+owner's request: sections (h2) at `--t-lg`, about 21–27px, and
+sub-sections (h3) at 18px. At the page-section sizes they dwarfed the
+short passages under them, and long numbered headings ran to three lines.
+Numbered headings take a full stop after the number ("3.", "3.1."). The Imprint's browser-tab title is
+"Imprint | Circle of Young Humanitarians", as the owner specified; other
+pages use "Page — Circle of Young Humanitarians".
+
 The project owner chose the reading width in December 2026, after lines
 of about 140 characters across the full column proved too long to read.
 Before that, the rebuild had tried the live site's 1800px page with text in

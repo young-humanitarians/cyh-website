@@ -271,6 +271,49 @@ main[data-width='reading'] {
   --measure: var(--content);
 }
 
+/*
+ * The legal pages (Imprint, Data Protection; `template: utility`): a 45rem
+ * (720px) column, at the owner's request, centred like the reading column.
+ * Their headings are kept small and even, at the owner's request: sections
+ * at the large-text size (about 21-27px), sub-sections at 18px. At the
+ * page-section sizes they dwarfed the short passages under them, and long
+ * numbered headings ran to three lines.
+ */
+main[data-width='utility'] {
+  --content: 45rem;
+  --wrap: calc(var(--content) + 2 * var(--gutter));
+  --measure: var(--content);
+}
+
+main[data-width='utility'] .prose h2 {
+  font-size: var(--t-lg);
+  line-height: 1.35;
+  margin-block-start: var(--s-7);
+}
+
+main[data-width='utility'] .prose h3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  margin-block-start: var(--s-6);
+}
+
+main[data-width='utility'] .prose address {
+  font-style: normal;
+}
+
+/*
+ * The text follows the title directly, one section rhythm below it: the
+ * title's own bottom padding alone, without the body section's top padding
+ * or the first heading's top margin stacked on top of it.
+ */
+main[data-width='utility'] .page-header ~ .section:first-of-type {
+  padding-block-start: 0;
+}
+
+main[data-width='utility'] .prose > :first-child {
+  margin-block-start: 0;
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);

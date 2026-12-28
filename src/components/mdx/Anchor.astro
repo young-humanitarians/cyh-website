@@ -14,7 +14,8 @@ type Props = { href?: string | undefined } & Record<string, unknown>;
 
 const { href, ...rest } = Astro.props as Props;
 const target = href ?? '#';
-const external = isExternal(target) && !target.startsWith('#');
+/* Web addresses only: a mailto: or tel: link opening a blank tab helps nobody. */
+const external = isExternal(target) && /^(?:https?:)?\/\//i.test(target);
 ---
 
 <a

@@ -642,8 +642,12 @@ const pages = defineCollection({
     z.object({
       title: z.string(),
       description: z.string(),
-      /** `home` gets its own route; everything else renders at /<id>. */
-      template: z.enum(['home', 'default']).default('default'),
+      /**
+       * `home` gets its own route; everything else renders at /<id>.
+       * `utility` is for legal pages (Imprint, Data Protection): the plain
+       * title and body copy in a narrower 720px column, nothing else.
+       */
+      template: z.enum(['home', 'default', 'utility']).default('default'),
       seo,
       /** Hides the page from the build. Used for unfinished revamp pages. */
       draft: z.boolean().default(false),

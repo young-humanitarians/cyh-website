@@ -9,13 +9,16 @@ import '~/styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** `utility`: the narrower 720px column of the legal pages. */
+  width?: 'utility' | undefined;
 }
 
-const { title, description } = Astro.props;
+const { title, description, width } = Astro.props;
 
 const settings = await getSiteSettings();
 const path = Astro.url.pathname;
-const pageTitle = title === settings.siteName ? title : `${title} — ${settings.siteName}`;
+/* A title that already names the site, such as a page's own SEO title, is used as it is. */
+const pageTitle = title.endsWith(settings.siteName) ? title : `${title} — ${settings.siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 /*
@@ -89,7 +92,7 @@ const fullWidth = here === pathOnly('/') || placeholderPaths.has(here);
     <Header settings={settings} path={path} />
 
     {/* tabindex so the skip link moves focus here, not just the scroll. */}
-    <main id="main" tabindex="-1" data-width={fullWidth ? undefined : 'reading'}>
+    <main id="main" tabindex="-1" data-width={width ?? (fullWidth ? undefined : 'reading')}>
       <slot />
     </main>
 

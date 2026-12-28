@@ -27,6 +27,7 @@ const { hero, seo, sections, showBody, sideNav } = page.data;
 <BaseLayout
   title={seo?.title ?? page.data.title}
   description={seo?.description ?? page.data.description}
+  width={page.data.template === 'utility' ? 'utility' : undefined}
 >
   <PageHeader
     title={page.data.title}

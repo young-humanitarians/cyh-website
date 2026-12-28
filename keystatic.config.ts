@@ -901,9 +901,11 @@ export default config({
         }),
         template: fields.select({
           label: 'Template',
-          description: 'Leave this on "Standard page" unless you are editing the home page.',
+          description:
+            'Leave this on "Standard page" unless you are editing the home page or a legal page.',
           options: [
             { label: 'Standard page', value: 'default' },
+            { label: 'Legal page (Imprint, Data Protection): narrow text column', value: 'utility' },
             { label: 'Home page', value: 'home' },
           ],
           defaultValue: 'default',
