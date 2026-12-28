@@ -296,9 +296,25 @@ const { navigation, ui, siteName, logoAlt } = settings;
    * indented and set off by a thin red rule, rather than in a flyout.
    */
   .site-nav__sections {
+    position: relative;
     margin-inline-start: var(--s-3);
     padding-inline-start: var(--s-2);
-    border-inline-start: 1px solid var(--c-red);
+  }
+
+  /*
+   * The rule spans the text only, from the top of the first link to the
+   * bottom of the last, not their whole tap areas: inset by each link's
+   * padding and by the space the 1.8 line height adds above and below a
+   * line (0.4em).
+   */
+  .site-nav__sections::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--s-1) + 0.4em);
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--c-red);
+    font-size: var(--t-body);
   }
 
   .site-nav__link[data-active],
@@ -327,10 +343,14 @@ const { navigation, ui, siteName, logoAlt } = settings;
       border-block-start: 1px solid var(--c-black);
     }
 
+    /*
+     * Indented under its heading, without a rule of its own: the thin red
+     * rule marks a page's own subpages only (.site-nav__sections, e.g.
+     * Events to Podcast under Initiatives), as in the wide-screen menu.
+     */
     .site-nav__sub {
       padding-block-end: var(--s-2);
       padding-inline-start: var(--s-4);
-      border-inline-start: 1px solid var(--c-red);
       margin-inline-start: var(--s-2);
     }
   }
