@@ -2,6 +2,7 @@
 import { href } from '~/lib/urls';
 import SocialLinks from '~/components/SocialLinks.astro';
 import type { SiteSettings } from '~/lib/site';
+import { inline } from '~/lib/inline';
 
 interface Props {
   settings: SiteSettings;
@@ -9,7 +10,11 @@ interface Props {
 
 const { settings } = Astro.props;
 const { footer, newsletter, ui, siteName } = settings;
-const year = new Date().getFullYear();
+/*
+ * The year of the build, but never before 2027: the site launches in
+ * January 2027 and the owner wants that year shown from the start.
+ */
+const year = Math.max(new Date().getFullYear(), 2027);
 ---
 
 <footer class="site-footer" data-theme="black">
@@ -59,6 +64,13 @@ const year = new Date().getFullYear();
       <p class="site-footer__copyright">
         {footer.copyright}
         {' '}{year}
+        {footer.credit && (
+          <>
+            {' '}
+            <span aria-hidden="true">|</span>{' '}
+            <span set:html={inline(footer.credit, false)} />
+          </>
+        )}
       </p>
       {
         footer.legalLinks.length > 0 && (
@@ -230,7 +242,8 @@ const year = new Date().getFullYear();
     padding: 0;
   }
 
-  .site-footer__links a {
+  .site-footer__links a,
+  .site-footer__copyright :global(a) {
     text-decoration-color: var(--outline);
     text-underline-offset: 0.3em;
   }

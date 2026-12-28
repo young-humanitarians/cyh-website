@@ -792,6 +792,10 @@ const sectionsField = fields.array(
                   label: 'Centre it',
                   description: 'e.g. a closing question under a centred focus. Placed straight after one, it also sits closer to it.',
                 }),
+                inset: fields.checkbox({
+                  label: 'Indent it on both sides',
+                  description: 'Sets the paragraph in from both edges, e.g. a sentence that closes the section.',
+                }),
               }),
               statement: fields.object({
                 text: fields.text({
@@ -1714,6 +1718,11 @@ export default config({
             email: fields.text({ label: 'Email', validation: { isRequired: true } }),
             legalLinks: linkObject('Legal links'),
             copyright: fields.text({ label: 'Copyright', validation: { isRequired: true } }),
+            credit: fields.text({
+              label: 'Credit',
+              description:
+                'Shown after the copyright and year, set off by a bar. Links work: Illustrations by [Rhea Schmid](https://rheaschmid.com/)',
+            }),
           },
           { label: 'Footer' },
         ),

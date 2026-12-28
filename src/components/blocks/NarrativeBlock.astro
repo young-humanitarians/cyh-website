@@ -117,7 +117,11 @@ const endsInActions =
             case 'paragraph':
               return (
                 <p
-                  class:list={['nv__p', part.value.centred && 'nv__p--centred']}
+                  class:list={[
+                    'nv__p',
+                    part.value.centred && 'nv__p--centred',
+                    part.value.inset && 'nv__p--inset',
+                  ]}
                   set:html={render(part.value.text)}
                 />
               );
@@ -180,11 +184,15 @@ const endsInActions =
             }
             case 'focus': {
               const { intro, title, text: definition, aside, image, alt } = part.value;
+              // Closing punctuation sits outside the phrase, so the rule
+              // under it keeps to the words ("culture." keeps r to l).
+              const [, phrase, stop] = /^(.*?)([.!?:]*)$/s.exec(title.trim()) ?? [, title, ''];
               return (
                 <div class="nv__focus">
                   {intro && <p class="nv__focus-intro" set:html={render(intro)} />}
                   <h3 class="nv__focus-title">
-                    <span class="nv__focus-phrase" set:html={render(title)} />
+                    <span class="nv__focus-phrase" set:html={render(phrase ?? title)} />
+                    {stop}
                   </h3>
                   {definition && <p class="nv__focus-text" set:html={render(definition)} />}
                   {aside && <p class="nv__focus-aside" set:html={render(aside)} />}
@@ -476,6 +484,11 @@ const endsInActions =
 
   .nv .nv__p--centred {
     text-align: center;
+  }
+
+  /* Indented on both sides (the sentence that closes Our Theory of Change). */
+  .nv .nv__p--inset {
+    margin-inline: clamp(1.5rem, 8vw, 6rem);
   }
 
   /*

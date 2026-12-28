@@ -157,8 +157,16 @@ const cloudLogo = ({ image }: SchemaContext) =>
 const narrativePart = (image: SchemaContext['image']) => z.discriminatedUnion('discriminant', [
   z.object({
     discriminant: z.literal('paragraph'),
-    /** `centred`: e.g. the question that closes a centred focus. */
-    value: z.object({ text: z.string(), centred: z.boolean().default(false) }),
+    /**
+     * `centred`: e.g. the question that closes a centred focus.
+     * `inset`: indented on both sides, e.g. the sentence that closes Our
+     * Theory of Change.
+     */
+    value: z.object({
+      text: z.string(),
+      centred: z.boolean().default(false),
+      inset: z.boolean().default(false),
+    }),
   }),
   /** Larger and red; `**Our mission**` sets the opening words bolder. */
   z.object({ discriminant: z.literal('statement'), value: z.object({ text: z.string() }) }),
@@ -1164,6 +1172,12 @@ const settings = defineCollection({
       email: z.string(),
       legalLinks: z.array(link).default([]),
       copyright: z.string(),
+      /**
+       * A credit after the copyright and year, set off by a bar
+       * ("Illustrations by [Rhea Schmid](https://rheaschmid.com/)").
+       * Links work.
+       */
+      credit: z.string().default(''),
     }),
     /** German interface strings — everything the templates say themselves. */
     ui: z.object({
