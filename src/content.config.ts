@@ -509,6 +509,35 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
+     * A centred closing band: heading, a short line, a row of small
+     * illustrations with labels, and buttons. The illustrations come from
+     * one sprite sheet, a grid of equal cells (`columns` × `rows`); each item
+     * names its cell, counted from 1 along the top row, then the next. See
+     * ContextsBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('contexts'),
+      value: z.object({
+        ...blockBase,
+        sprite: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+        columns: z.number().int().min(1).default(3),
+        rows: z.number().int().min(1).default(2),
+        /** For screen readers: what the row of illustrations is. */
+        listLabel: optionalText,
+        items: z
+          .array(
+            z.object({
+              /** A line break in the label is kept. */
+              label: z.string(),
+              cell: z.number().int().min(1),
+            }),
+          )
+          .default([]),
+        actions: z.array(action).default([]),
+      }),
+    }),
+
+    /**
      * Partner logos, pulled from the `partners` collection by category.
      * `variant` picks the presentation:
      *   grid     — a logo per box, for long lists such as Summit partners

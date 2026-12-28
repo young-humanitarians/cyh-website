@@ -214,6 +214,7 @@ const sectionsField = fields.array(
         { label: 'Evidence with sources', value: 'evidence' },
         { label: 'Text with a chart', value: 'chart' },
         { label: 'The CYH Effect (formula and animated illustration)', value: 'effect' },
+        { label: 'Closing row of illustrations', value: 'contexts' },
         { label: 'Partner logos', value: 'logos' },
         { label: 'Videos', value: 'videos' },
         { label: 'Photo gallery', value: 'gallery' },
@@ -454,6 +455,32 @@ const sectionsField = fields.array(
         animationLabel: fields.text({ label: 'The animation, described for screen readers', multiline: true }),
         circleAlt: fields.text({ label: 'Enlarged viewer: alt text of the full circle', multiline: true }),
         journeyAlt: fields.text({ label: 'Enlarged viewer: alt text of the full journey', multiline: true }),
+      }),
+
+      contexts: fields.object({
+        ...sectionBase,
+        sprite: fields.image({
+          label: 'Illustrations (one sheet)',
+          description: 'One image holding all the small drawings in a grid of equal cells, on white.',
+          directory: 'src/assets/pages',
+          publicPath: '../../assets/pages/',
+        }),
+        columns: fields.integer({ label: 'Cells across the sheet', defaultValue: 3 }),
+        rows: fields.integer({ label: 'Cells down the sheet', defaultValue: 2 }),
+        listLabel: fields.text({ label: 'The row of drawings, for screen readers', description: 'e.g. Five life contexts' }),
+        items: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', description: 'A line break here is kept.', multiline: true, validation: { isRequired: true } }),
+            cell: fields.integer({
+              label: 'Drawing',
+              description: 'Its cell on the sheet, counted from 1 along the top row, then the next row.',
+              defaultValue: 1,
+              validation: { isRequired: true, min: 1 },
+            }),
+          }),
+          { label: 'Drawings', itemLabel: (props) => props.fields.label.value.replace(/\s+/g, ' ') || 'Drawing' },
+        ),
+        actions: actionArray(),
       }),
 
       logos: fields.object({

@@ -1,0 +1,165 @@
+---
+import { getImage } from 'astro:assets';
+import ActionRow from '~/components/ActionRow.astro';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * A centred closing band (Theory of Change: "We meet people where they
+ * are."): the heading at the size of the newsletter's "Stay connected."
+ * (.title-md), a short line, a row of small drawings with labels, then
+ * buttons. Built from the owner's reference (CYH-closing-contexts, December
+ * 2026) on the site's own section padding, type and buttons.
+ *
+ * The drawings are cells of one sprite sheet, `columns` × `rows` equal cells,
+ * each shown with background-size and background-position: an item's `cell`
+ * is counted from 1 along the top row, then the next. The sheet is converted
+ * to WebP at its full size, so the cells stay sharp on high-density screens.
+ * The drawings are decoration; the labels carry the meaning.
+ *
+ * One row on wide screens (up to 170px an item); the items wrap on narrow
+ * ones, centred. No cards, rules, circles or motion, as the owner asked.
+ */
+interface Props {
+  block: Block<'contexts'>;
+}
+
+const {
+  block: { theme, anchor, heading, intro, sprite, columns, rows, listLabel, items, actions },
+} = Astro.props;
+
+const sheet = sprite ? await getImage({ src: sprite, format: 'webp', width: sprite.width }) : undefined;
+
+/** A cell's background position: 0% at the first column or row, 100% at the last. */
+const position = (cell: number) => {
+  const index = cell - 1;
+  const column = index % columns;
+  const row = Math.floor(index / columns);
+  const x = columns > 1 ? (column / (columns - 1)) * 100 : 0;
+  const y = rows > 1 ? (row / (rows - 1)) * 100 : 0;
+  return `${x}% ${y}%`;
+};
+
+const labelId = anchor ? `${anchor}-heading` : undefined;
+---
+
+<section
+  class="section contexts"
+  data-theme={theme === 'white' ? undefined : theme}
+  id={anchor}
+  aria-labelledby={heading ? labelId : undefined}
+  style={sheet ? `--contexts-sheet: url("${sheet.src}"); --contexts-size: ${columns * 100}% ${rows * 100}%` : undefined}
+>
+  <div class="wrap">
+    {heading && <h2 id={labelId} class="title-md contexts__heading">{heading}</h2>}
+    {intro && <p class="contexts__intro" set:html={inline(intro)} />}
+    {
+      items.length > 0 && (
+        <ul class="contexts__list" aria-label={listLabel}>
+          {items.map((item) => (
+            <li class="contexts__item">
+              <span class="contexts__art" aria-hidden="true">
+                {sheet && <span class="contexts__drawing" style={`background-position: ${position(item.cell)}`} />}
+              </span>
+              <span class="contexts__label">
+                {item.label.split('\n').map((line, i) => (
+                  <Fragment>
+                    {i > 0 && <br />}
+                    {line}
+                  </Fragment>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <ActionRow actions={actions} align="center" />
+  </div>
+</section>
+
+<style>
+  .contexts {
+    text-align: center;
+  }
+
+  .contexts__heading {
+    margin-inline: auto;
+  }
+
+  .contexts__intro {
+    max-width: 690px;
+    margin: var(--s-4) auto 0;
+  }
+
+  /*
+   * The reference's row: wraps on narrow screens, centred. Items align at
+   * the top (the reference centred them), so the drawings share one line
+   * and a two-line label simply runs a line deeper.
+   */
+  .contexts__list {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) auto var(--s-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: center;
+    gap: clamp(12px, 3vw, 32px);
+  }
+
+  .contexts__item {
+    display: grid;
+    grid-template-rows: 146px auto;
+    align-items: start;
+    justify-items: center;
+    flex: 1 1 130px;
+    max-width: 170px;
+    min-width: 0;
+    gap: 10px;
+    font-family: var(--f-heading);
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .contexts__art {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contexts__drawing {
+    display: block;
+    width: min(100%, 146px);
+    aspect-ratio: 1;
+    background-image: var(--contexts-sheet);
+    background-size: var(--contexts-size);
+    background-repeat: no-repeat;
+    mix-blend-mode: multiply;
+  }
+
+  .contexts :global(.button-row) {
+    margin: 0;
+  }
+
+  @media (max-width: 700px) {
+    .contexts__list {
+      max-width: 500px;
+      gap: 10px;
+    }
+
+    .contexts__item {
+      flex: 0 0 clamp(96px, 26vw, 146px);
+      grid-template-rows: 102px auto;
+      gap: 7px;
+      font-size: clamp(13px, 3.5vw, 16px);
+    }
+
+    .contexts__drawing {
+      width: min(100%, 102px);
+    }
+  }
+</style>

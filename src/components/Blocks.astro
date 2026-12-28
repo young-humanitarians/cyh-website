@@ -18,6 +18,7 @@ import PressBlock from '~/components/blocks/PressBlock.astro';
 import NarrativeBlock from '~/components/blocks/NarrativeBlock.astro';
 import ChartBlock from '~/components/blocks/ChartBlock.astro';
 import EffectBlock from '~/components/blocks/EffectBlock.astro';
+import ContextsBlock from '~/components/blocks/ContextsBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -74,6 +75,8 @@ const blocks = flattenSections(sections);
         return <ChartBlock block={block} />;
       case 'effect':
         return <EffectBlock block={block} />;
+      case 'contexts':
+        return <ContextsBlock block={block} />;
     }
   })
 }
