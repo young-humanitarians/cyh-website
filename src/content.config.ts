@@ -220,6 +220,72 @@ const narrativePart = (image: SchemaContext['image']) => z.discriminatedUnion('d
       alt: z.string().default(''),
     }),
   }),
+  /**
+   * Large red figures, each beside a short line, set against each other
+   * with a connecting word between them ("6 in 10 … yet 58% …", Our Theory
+   * of Change). Words between numbers in a figure ("in") are set smaller.
+   */
+  z.object({
+    discriminant: z.literal('figures'),
+    value: z.object({
+      items: z.array(z.object({ figure: z.string(), text: z.string() })).default([]),
+      between: z.string().default(''),
+    }),
+  }),
+  /**
+   * A heading and a paragraph beside an animated SVG from
+   * src/assets/animations/, by file name. The animation plays once, when it
+   * scrolls into view (We can all be humanitarians, Our Theory of Change).
+   */
+  z.object({
+    discriminant: z.literal('premise'),
+    value: z.object({ heading: z.string(), text: z.string().default(''), file: z.string().default('') }),
+  }),
+  /**
+   * The interactive path from a starting point through a series of stages
+   * (From helplessness to systemic change, Our Theory of Change). The stages
+   * are grouped by mechanism (Humanitarian Lens, Skill Activation), and
+   * within a mechanism by method (Educate, Exchange, Empower), shown as red
+   * bars over their stages. Each stage carries the challenge and the
+   * response for the step that leads into it; selecting the stage shows
+   * them. `start` is the first stage, which no step leads into.
+   */
+  z.object({
+    discriminant: z.literal('journey'),
+    value: z.object({
+      heading: z.string().default(''),
+      text: z.string().default(''),
+      start: z.string(),
+      hint: z.string().default(''),
+      challengeLabel: z.string().default(''),
+      responseLabel: z.string().default(''),
+      mechanisms: z
+        .array(
+          z.object({
+            name: z.string(),
+            text: z.string().default(''),
+            icon: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            methods: z
+              .array(
+                z.object({
+                  name: z.string(),
+                  stages: z
+                    .array(
+                      z.object({
+                        name: z.string(),
+                        challenge: z.string().default(''),
+                        response: z.string().default(''),
+                      }),
+                    )
+                    .default([]),
+                }),
+              )
+              .default([]),
+          }),
+        )
+        .default([]),
+    }),
+  }),
   /** Three small dots, red between black: a pause before what follows. */
   z.object({ discriminant: z.literal('pause'), value: z.unknown().optional() }),
   /** A bold closing paragraph. */
@@ -1133,6 +1199,11 @@ const settings = defineCollection({
       chartTotal: z.string(),
       chartRanges: z.string(),
       chartExplore: z.string(),
+      /** Theory of Change journey: the arrows that step back and forward. */
+      journeyPrevious: z.string(),
+      journeyNext: z.string(),
+      /** Read out for a stage button: "{from} to {to}". */
+      journeyStep: z.string(),
       /** The advisory board carousel. */
       readLess: z.string(),
       carouselPrevious: z.string(),

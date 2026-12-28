@@ -194,6 +194,9 @@ const NARRATIVE_PARTS = [
   { label: 'Columns', value: 'columns' },
   { label: 'Columns with illustrations', value: 'illustratedColumns' },
   { label: 'Centred focus (large red phrase)', value: 'focus' },
+  { label: 'Two large figures', value: 'figures' },
+  { label: 'Heading and text beside an animation', value: 'premise' },
+  { label: 'Path of stages (interactive)', value: 'journey' },
   { label: 'Pause (three dots)', value: 'pause' },
   { label: 'Closing paragraph (bold)', value: 'closing' },
   { label: 'Buttons', value: 'actions' },
@@ -881,6 +884,78 @@ const sectionsField = fields.array(
                   label: 'Illustration description',
                   description: 'What the illustration shows, for screen readers.',
                 }),
+              }),
+              figures: fields.object({
+                items: fields.array(
+                  fields.object({
+                    figure: fields.text({
+                      label: 'Figure',
+                      description: 'Set large and in red, e.g. 58% or 6 in 10. A word between numbers ("in") is set smaller.',
+                    }),
+                    text: fields.text({ label: 'Text', multiline: true, description: 'The short line beside the figure.' }),
+                  }),
+                  { label: 'Figures', itemLabel: (props) => props.fields.figure.value || 'Figure' },
+                ),
+                between: fields.text({
+                  label: 'Word between them',
+                  description: 'Shown between the figures, e.g. "yet". Leave empty for none.',
+                }),
+              }),
+              premise: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                text: fields.text({ label: 'Text', multiline: true }),
+                file: fields.text({
+                  label: 'Animation',
+                  description:
+                    'The file name of an animated SVG in src/assets/animations/, e.g. cyh-map-journey.svg. Shown beside the text, it plays once, when it scrolls into view.',
+                }),
+              }),
+              journey: fields.object({
+                heading: fields.text({ label: 'Heading' }),
+                text: fields.text({ label: 'Introduction', multiline: true }),
+                start: fields.text({
+                  label: 'Starting stage',
+                  description: 'The first stage, which no step leads into, e.g. Helplessness. It opens the first method.',
+                  validation: { isRequired: true },
+                }),
+                hint: fields.text({ label: 'Hint', description: 'A small line under the stages, e.g. "Select a stage to explore how change happens."' }),
+                challengeLabel: fields.text({ label: 'Label over the challenge', description: 'e.g. The challenge' }),
+                responseLabel: fields.text({ label: 'Label over the response', description: 'e.g. The CYH’s response. Shown in red.' }),
+                mechanisms: fields.array(
+                  fields.object({
+                    name: fields.text({ label: 'Name', description: 'e.g. Humanitarian Lens', validation: { isRequired: true } }),
+                    text: fields.text({ label: 'Description', multiline: true }),
+                    icon: fields.image({
+                      label: 'Illustration',
+                      description: 'A small drawing beside the name, on a transparent or white background, cropped close.',
+                      directory: 'src/assets/pages',
+                      publicPath: '../../assets/pages/',
+                    }),
+                    methods: fields.array(
+                      fields.object({
+                        name: fields.text({ label: 'Method', description: 'Shown on a red bar over its stages, e.g. Educate.', validation: { isRequired: true } }),
+                        stages: fields.array(
+                          fields.object({
+                            name: fields.text({ label: 'Stage', validation: { isRequired: true } }),
+                            challenge: fields.text({
+                              label: 'The challenge',
+                              multiline: true,
+                              description: 'Of the step from the stage before this one to this one.',
+                            }),
+                            response: fields.text({
+                              label: 'The response',
+                              multiline: true,
+                              description: 'What the CYH does about it.',
+                            }),
+                          }),
+                          { label: 'Stages', itemLabel: (props) => props.fields.name.value || 'Stage' },
+                        ),
+                      }),
+                      { label: 'Methods', itemLabel: (props) => props.fields.name.value || 'Method' },
+                    ),
+                  }),
+                  { label: 'Mechanisms', itemLabel: (props) => props.fields.name.value || 'Mechanism' },
+                ),
               }),
               pause: fields.empty(),
               closing: fields.object({
@@ -1672,6 +1747,12 @@ export default config({
             chartTotal: fields.text({ label: 'Chart: after the year\'s total, e.g. "65 total"' }),
             chartRanges: fields.text({ label: 'Chart: name of the date-range buttons' }),
             chartExplore: fields.text({ label: 'Chart: how to explore it, for screen readers' }),
+            journeyPrevious: fields.text({ label: 'Theory of Change path: previous step' }),
+            journeyNext: fields.text({ label: 'Theory of Change path: next step' }),
+            journeyStep: fields.text({
+              label: 'Theory of Change path: a stage, for screen readers',
+              description: 'Keep {from} and {to}, which become the two stages, e.g. "{from} to {to}".',
+            }),
             playVideo: fields.text({ label: 'Hero video: play button' }),
             readLess: fields.text({ label: 'Read less' }),
             carouselPrevious: fields.text({ label: 'Carousel: previous' }),

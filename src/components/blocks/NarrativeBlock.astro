@@ -29,6 +29,12 @@ import type { Block } from '~/lib/blocks';
  * Theory of Change's "What is being lost?" adds illustrated columns and a
  * centred focus, and sets its text at the body size, ragged right, to match
  * the chart section above it (`text: body`).
+ *
+ * Its "Our Theory of Change" adds two large figures, a heading beside an
+ * animation that plays once (the map), and the path of stages from
+ * helplessness to systemic change: select a stage, or step with the arrows,
+ * to see the challenge and the CYH's response for the step into it.
+ * Without JavaScript every step is listed under the stages.
  */
 interface Props {
   block: Block<'narrative'>;
@@ -59,6 +65,42 @@ const artWidth = (items: { image?: { width: number } | undefined }[], width: num
   const widest = Math.max(...items.map((item) => item.image?.width ?? 0));
   return `${((width / widest) * 100).toFixed(2)}%`;
 };
+
+const escape = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** "6 in 10": the word between the numbers is set smaller. */
+const figure = (value: string) =>
+  escape(value).replace(/(\d)\s+([A-Za-z]+)\s+(?=\d)/g, '$1 <small>$2</small> ');
+
+/**
+ * The path of stages, numbered: the starting stage is 0 and every stage
+ * after it is the step that leads into it (1 to n). The first method of the
+ * first mechanism opens with the starting stage.
+ */
+const journeyOf = (value: Extract<(typeof parts)[number], { discriminant: 'journey' }>['value']) => {
+  let index = 0;
+  let previous = value.start;
+  const steps: { from: string; to: string; challenge: string; response: string }[] = [];
+  const mechanisms = value.mechanisms.map((mechanism, m) => {
+    const methods = mechanism.methods.map((method, k) => {
+      const stages: { name: string; index: number; from?: string }[] = [];
+      if (m === 0 && k === 0) stages.push({ name: value.start, index: index++ });
+      for (const stage of method.stages) {
+        steps.push({ from: previous, to: stage.name, challenge: stage.challenge, response: stage.response });
+        stages.push({ name: stage.name, index: index++, from: previous });
+        previous = stage.name;
+      }
+      return { name: method.name, stages };
+    });
+    const count = methods.reduce((sum, method) => sum + method.stages.length, 0);
+    return { ...mechanism, methods, count };
+  });
+  return { mechanisms, steps };
+};
+/** Read out for a stage: "Helplessness to awareness". */
+const stepLabel = (from: string, to: string) =>
+  ui.journeyStep.replace('{from}', from).replace('{to}', to.charAt(0).toLowerCase() + to.slice(1));
 
 /** Closing paragraph, then buttons, then nothing: see the last CSS rule. */
 const endsInActions =
@@ -150,6 +192,134 @@ const endsInActions =
                 </div>
               );
             }
+            case 'figures': {
+              const { items, between } = part.value;
+              return (
+                <div class="fg">
+                  {items.map((item, i) => (
+                    <>
+                      {i > 0 && between && <p class="fg__between">{between}</p>}
+                      <div class="fg__item">
+                        <p class="fg__figure" set:html={figure(item.figure)} />
+                        <p class="fg__text" set:html={render(item.text)} />
+                      </div>
+                    </>
+                  ))}
+                </div>
+              );
+            }
+            case 'premise': {
+              const Art = part.value.file ? animation(part.value.file) : undefined;
+              return (
+                <div class:list={['pm', Art && 'pm--art']}>
+                  <div class="pm__copy">
+                    <h3 class="pm__heading" set:html={render(part.value.heading)} />
+                    {part.value.text && <p set:html={render(part.value.text)} />}
+                  </div>
+                  {Art && (
+                    <div class="pm__art" data-nv-art data-once>
+                      <Art />
+                    </div>
+                  )}
+                </div>
+              );
+            }
+            case 'journey': {
+              const jr = part.value;
+              const { mechanisms, steps } = journeyOf(jr);
+              const columns = mechanisms.map((mechanism) => `${mechanism.count}fr`).join(' ');
+              return (
+                <div class="jr" data-jr>
+                  {jr.heading && <h3 class="jr__heading" set:html={render(jr.heading)} />}
+                  {jr.text && <p class="jr__intro" set:html={render(jr.text)} />}
+                  <div class="jr__track" style={`--jr-cols: ${columns}`}>
+                    {mechanisms.map((mechanism) => (
+                      <div class="jr__mech">
+                        <div class="jr__about">
+                          {mechanism.icon && (
+                            <div class="jr__icon">
+                              <Image src={mechanism.icon} alt="" width={Math.min(mechanism.icon.width, 160)} />
+                            </div>
+                          )}
+                          <div>
+                            <h4 class="jr__name" set:html={render(mechanism.name)} />
+                            {mechanism.text && <p class="jr__about-text" set:html={render(mechanism.text)} />}
+                          </div>
+                        </div>
+                        <div class="jr__methods">
+                          {mechanism.methods.map((method) => (
+                            <div class="jr__method" style={`--jr-n: ${method.stages.length}`}>
+                              <p class="jr__bar">{method.name}</p>
+                              <div class="jr__stages">
+                                {method.stages.map((stage) =>
+                                  stage.from === undefined ? (
+                                    <span class="jr__stage" data-jr-stage data-origin>
+                                      {stage.name}
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      class="jr__stage"
+                                      data-jr-stage
+                                      data-destination={stage.index === 1 ? '' : undefined}
+                                      aria-pressed={stage.index === 1 ? 'true' : 'false'}
+                                      aria-label={stepLabel(stage.from, stage.name)}
+                                    >
+                                      {stage.name}
+                                    </button>
+                                  ),
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {jr.hint && (
+                    <p class="jr__hint" data-jr-hint hidden>
+                      {jr.hint}
+                    </p>
+                  )}
+                  <div class="jr__detail">
+                    <div class="jr__nav" data-jr-nav hidden>
+                      <button type="button" class="jr__arrow" aria-label={ui.journeyPrevious} data-jr-prev>
+                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                          <path d="M13 8H3M7 4L3 8l4 4" />
+                        </svg>
+                      </button>
+                      <button type="button" class="jr__arrow" aria-label={ui.journeyNext} data-jr-next>
+                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                          <path d="M3 8h10M9 4l4 4-4 4" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="jr__steps" aria-live="polite" aria-atomic="true">
+                      {steps.map((step) => (
+                        <div class="jr__step" data-jr-step>
+                          <h4 class="jr__title">
+                            {step.from} <span aria-hidden="true">→</span>
+                            <span class="visually-hidden">to</span> {step.to}
+                          </h4>
+                          <div class="jr__explain">
+                            <div>
+                              {jr.challengeLabel && <h5 class="jr__label">{jr.challengeLabel}</h5>}
+                              <p set:html={render(step.challenge)} />
+                            </div>
+                            <div>
+                              {jr.responseLabel && (
+                                <h5 class="jr__label jr__label--response">{jr.responseLabel}</h5>
+                              )}
+                              <p set:html={render(step.response)} />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
             case 'pause':
               return (
                 <div class="nv__pause" aria-hidden="true">
@@ -178,8 +348,11 @@ const endsInActions =
               const observer = new IntersectionObserver(
                 (entries) => {
                   for (const entry of entries) {
-                    if (entry.intersectionRatio >= 0.5) entry.target.removeAttribute('data-wait');
-                    else if (!entry.isIntersecting) entry.target.setAttribute('data-wait', '');
+                    if (entry.intersectionRatio >= 0.5) {
+                      entry.target.removeAttribute('data-wait');
+                      // An animation marked to play once stays as it ends.
+                      if (entry.target.hasAttribute('data-once')) observer.unobserve(entry.target);
+                    } else if (!entry.isIntersecting) entry.target.setAttribute('data-wait', '');
                   }
                 },
                 { threshold: [0, 0.5] },
@@ -188,6 +361,51 @@ const endsInActions =
                 art.setAttribute('data-wait', '');
                 observer.observe(art);
               }
+            }
+
+            // The path of stages: one step shown at a time, chosen by its
+            // stage or with the arrows; the arrow keys move along the stages.
+            for (const jr of root.querySelectorAll('[data-jr]')) {
+              const stages = [...jr.querySelectorAll('[data-jr-stage]')];
+              const buttons = stages.filter((stage) => stage.tagName === 'BUTTON');
+              const steps = [...jr.querySelectorAll('[data-jr-step]')];
+              const nav = jr.querySelector('[data-jr-nav]');
+              const prev = jr.querySelector('[data-jr-prev]');
+              const next = jr.querySelector('[data-jr-next]');
+              if (!steps.length || buttons.length !== steps.length) continue;
+              let current = 1;
+              const select = (step) => {
+                current = Math.max(1, Math.min(steps.length, step));
+                stages.forEach((stage, i) => {
+                  stage.toggleAttribute('data-origin', i === current - 1);
+                  stage.toggleAttribute('data-destination', i === current);
+                  if (stage.tagName === 'BUTTON') stage.setAttribute('aria-pressed', String(i === current));
+                });
+                steps.forEach((panel, i) => (panel.hidden = i !== current - 1));
+                const focused = document.activeElement;
+                prev.disabled = current === 1;
+                next.disabled = current === steps.length;
+                // An arrow that has just run out hands the focus to the other.
+                if (focused === prev && prev.disabled) next.focus();
+                if (focused === next && next.disabled) prev.focus();
+              };
+              buttons.forEach((button, i) => {
+                button.addEventListener('click', () => select(i + 1));
+                button.addEventListener('keydown', (event) => {
+                  const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 };
+                  if (!(event.key in keys)) return;
+                  event.preventDefault();
+                  const target = Math.max(0, Math.min(buttons.length - 1, keys[event.key]));
+                  select(target + 1);
+                  buttons[target].focus();
+                });
+              });
+              prev.addEventListener('click', () => select(current - 1));
+              next.addEventListener('click', () => select(current + 1));
+              nav.hidden = false;
+              jr.querySelector('[data-jr-hint]')?.removeAttribute('hidden');
+              jr.setAttribute('data-js', '');
+              select(1);
             }
           })();
         </script>
@@ -278,7 +496,7 @@ const endsInActions =
    * id (#crack-complete), which would otherwise outrank this and leave the
    * finished crack showing on the way back.
    */
-  .nv__art[data-wait] :global(*) {
+  [data-nv-art][data-wait] :global(*) {
     animation-name: none !important;
   }
 
@@ -502,6 +720,425 @@ const endsInActions =
   .nv__focus-art {
     width: min(315px, 75%);
     margin: var(--s-4) auto 0;
+  }
+
+  /*
+   * Two large figures set against each other, between black rules, with
+   * the connecting word ("yet") centred between them. Each figure stands
+   * beside its line on wide screens and above it on narrower ones; the two
+   * stay side by side down to phones.
+   */
+  .fg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-block: 1px solid var(--c-rule);
+  }
+
+  .fg__item {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+
+  .fg__figure {
+    flex: none;
+    font-family: var(--f-heading);
+    font-size: clamp(2.375rem, 5.8vw, 5rem);
+    font-weight: 500;
+    line-height: 1.03;
+    color: var(--c-accent);
+    white-space: nowrap;
+  }
+
+  .fg__figure :global(small) {
+    font-size: 0.53em;
+  }
+
+  .fg__text {
+    font-size: var(--t-base);
+    line-height: 1.55;
+    max-width: 16rem;
+  }
+
+  .fg__between {
+    text-align: center;
+  }
+
+  @media (max-width: 58rem) {
+    .fg__item {
+      display: block;
+    }
+
+    .fg__figure {
+      margin-block-end: var(--s-2);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .fg {
+      gap: var(--s-3);
+    }
+
+    .fg__text {
+      font-size: var(--t-sm);
+    }
+  }
+
+  /*
+   * Each figure rises into place as it arrives (§10): 24px, scroll-driven,
+   * the second a little after the first.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .fg__item {
+        animation-name: fg-rise;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 30%;
+      }
+
+      .fg__item:last-child {
+        animation-range: entry 30% cover 35%;
+      }
+
+      @keyframes fg-rise {
+        from {
+          opacity: 0;
+          translate: 0 24px;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+    }
+  }
+
+  /*
+   * A heading and its paragraph beside an animation (the map): text on the
+   * left, the drawing on the right; stacked, the drawing centred, on narrow
+   * screens.
+   */
+  .nv > .pm {
+    margin-block: var(--s-7);
+  }
+
+  .pm--art {
+    display: grid;
+    gap: var(--s-6);
+    align-items: center;
+  }
+
+  @media (min-width: 44rem) {
+    .pm--art {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .pm__heading,
+  .jr__heading {
+    font-size: var(--t-h4);
+    margin-block-end: var(--s-2);
+  }
+
+  .pm__art {
+    width: min(100%, 26.5rem);
+    justify-self: end;
+  }
+
+  @media (max-width: 43.99rem) {
+    .pm__art {
+      width: min(100%, 22rem);
+      justify-self: center;
+    }
+  }
+
+  .pm__art :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+
+  /*
+   * The path of stages. The two mechanisms stand side by side, each as
+   * wide as its share of the stages, under a red rule: the drawing, name
+   * and description, then the red method bars over their stages. Stacked
+   * on narrower screens, each keeps its own rule, description and bars, so
+   * the two stay distinct. On phones a mechanism's methods stack too, each
+   * bar over its own stages, so the stage names fit unbroken.
+   */
+  .nv > .jr {
+    margin-block-start: var(--s-7);
+  }
+
+  .jr__intro {
+    margin-block-end: var(--s-5);
+  }
+
+  .jr__track {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (min-width: 56rem) {
+    .jr__track {
+      grid-template-columns: var(--jr-cols);
+      column-gap: var(--s-3);
+    }
+  }
+
+  .jr__mech {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--s-2);
+    min-width: 0;
+    border-top: 2px solid var(--c-accent);
+    padding-top: var(--s-4);
+  }
+
+  .jr__about {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding-block-end: var(--s-2);
+  }
+
+  .jr__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+  }
+
+  .jr__icon :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 4.5rem;
+    max-height: 4.25rem;
+  }
+
+  .jr__name {
+    font-size: clamp(1.125rem, 1.75vw, 1.4375rem);
+    line-height: 1.2;
+    margin-block-end: var(--s-1);
+  }
+
+  .jr__about-text {
+    font-size: var(--t-sm);
+    line-height: 1.55;
+  }
+
+  .jr__methods {
+    display: flex;
+    gap: 4px;
+  }
+
+  .jr__method {
+    flex: var(--jr-n) 1 0;
+    min-width: 0;
+    display: grid;
+    align-content: end;
+    gap: var(--s-2);
+  }
+
+  @media (max-width: 30rem) {
+    .jr__methods {
+      flex-direction: column;
+      gap: var(--s-3);
+    }
+  }
+
+  .jr__bar {
+    padding: var(--s-2) var(--s-1);
+    background: var(--c-accent);
+    color: var(--c-white);
+    font-family: var(--f-heading);
+    font-size: clamp(1rem, 1.4vw, 1.1875rem);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .jr__stages {
+    display: grid;
+    grid-template-columns: repeat(var(--jr-n), minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  /*
+   * The stages: white tiles on the grey band. The starting stage of the
+   * step shown is outlined in black, its destination in red.
+   */
+  .jr__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 4rem;
+    min-width: 0;
+    padding: var(--s-2) var(--s-1);
+    border: 2px solid transparent;
+    background: var(--c-white);
+    color: var(--c-fg);
+    font: inherit;
+    font-family: var(--f-heading);
+    font-size: clamp(0.875rem, 1.15vw, 0.9375rem);
+    line-height: 1.35;
+    text-align: center;
+    transition: border-color 0.16s ease;
+  }
+
+  button.jr__stage {
+    cursor: pointer;
+  }
+
+  button.jr__stage:hover {
+    border-color: var(--c-accent);
+  }
+
+  .jr__stage[data-origin] {
+    border-color: var(--c-fg);
+  }
+
+  .jr__stage[data-destination] {
+    border-color: var(--c-accent);
+    font-weight: 500;
+  }
+
+  .jr__hint {
+    margin-block-start: var(--s-3);
+    font-size: 0.8125rem;
+  }
+
+  .jr__detail {
+    position: relative;
+    margin-block-start: var(--s-3);
+    padding: var(--s-5);
+    background: var(--c-white);
+  }
+
+  .jr__nav {
+    position: absolute;
+    inset-block-start: var(--s-5);
+    inset-inline-end: var(--s-5);
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  /* Shown by the script: without it the arrows would do nothing. */
+  .jr__nav[hidden] {
+    display: none;
+  }
+
+  /* As the directory's arrows: red outline, filled red on hover. */
+  .jr__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--c-accent);
+    background: none;
+    color: var(--c-accent);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .jr__arrow svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .jr__arrow:hover:not(:disabled) {
+    background: var(--c-accent);
+    color: var(--c-white);
+  }
+
+  .jr__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* Without JavaScript every step is listed, one under the other. */
+  .jr__step + .jr__step {
+    margin-block-start: var(--s-6);
+  }
+
+  .jr[data-js] .jr__step + .jr__step {
+    margin-block-start: 0;
+  }
+
+  .jr__title {
+    font-size: clamp(1.1875rem, 1.75vw, 1.5625rem);
+    line-height: 1.25;
+    min-height: 2.75rem;
+    margin-block-end: var(--s-4);
+  }
+
+  /* Clear of the arrows. */
+  .jr[data-js] .jr__title {
+    padding-inline-end: 6.5rem;
+  }
+
+  .jr__explain {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 44rem) {
+    .jr__explain {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+  }
+
+  .jr__label {
+    font-size: var(--t-base);
+    line-height: 1.35;
+    margin-block-end: var(--s-1);
+  }
+
+  .jr__label--response {
+    color: var(--c-accent);
+  }
+
+  .jr__explain p {
+    font-size: var(--t-base);
+    line-height: 1.62;
+  }
+
+  @media (max-width: 30rem) {
+    .jr__detail {
+      padding: var(--s-4);
+    }
+
+    .jr__nav {
+      inset-block-start: var(--s-4);
+      inset-inline-end: var(--s-4);
+    }
+
+    .jr[data-js] .jr__title {
+      padding-inline-end: 6.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jr__stage,
+    .jr__arrow {
+      transition: none;
+    }
   }
 
   /* The pause: two small black dots with a larger red one between. */

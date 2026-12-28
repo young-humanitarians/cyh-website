@@ -895,6 +895,40 @@ common-ground question that closes the section is centred, and follows the
 motif with no extra space: the drawing's own white margin is the gap. The
 illustrations, like the animations, use `mix-blend-mode: multiply`.
 
+**Our Theory of Change** on Theory of Change, `NarrativeBlock.astro` again
+(`text: body`), is a `light` band, following "What is being lost?" on white.
+Being on `#F7F7F7`, the surfaces inside it are white: the stage tiles and
+the panel that explains a step. That keeps to §2, where the preview it was
+built from had grey tiles and a grey panel on white. Its motion:
+
+- The two UNICEF figures (`#ED000C`, 38–80px) rise 24px into place as they
+  arrive, scroll-driven, the second a little after the first. They sit
+  between 1px black rules (the preview's were grey).
+- The map (`cyh-map-journey.svg`) beside "We can all be humanitarians." is
+  an inlined animation. Its red dotted path draws in dot by dot. Unlike the
+  Mission & Vision animations, it plays **once**, when it is half on screen,
+  and then stays drawn, at the owner's request (`data-once`). Its `<title>`
+  and `<desc>` ids and its keyframes are prefixed `cyh-map-` so they can't
+  collide with anything else on the page.
+- "From helplessness to systemic change" changes only on a click, tap or
+  key press. Nothing in it moves by itself.
+
+The path's layout: the two mechanisms stand side by side, each as wide as
+its share of the seven stages, so every tile is the same width. Each
+mechanism has a 2px red rule over its drawing, name and description. The
+`#ED000C` method bars (Educate, Exchange, Empower) sit over the stages they
+cover. The step shown has its starting stage outlined in black and its
+destination in red. Below 56rem the mechanisms stack, each keeping its own
+rule, description and bars, so Humanitarian Lens and Skill Activation stay
+distinct. Below 30rem a mechanism's methods stack as well, each bar over its
+own stages, so no stage name is broken mid-word. The previous/next arrows
+are the directory's arrow buttons. Without JavaScript every step is listed
+under the stages, and the arrows and hint are hidden. The drawings beside
+the mechanism names are the site's existing Humanitarian Lens and Skill
+Activation icons, cropped close
+(`src/assets/pages/theory-of-change-new/humanitarian-lens.png`,
+`skill-activation.png`).
+
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.
 
