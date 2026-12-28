@@ -221,6 +221,7 @@ const videoSources = [video, videoFallback]
     overlay && 'page-header--overlay',
     overlay && !hasBody && 'page-header--bare',
     overlay && overlayTone === 'light' && 'page-header--light',
+    overlay && lead && 'page-header--subtitled',
     still && 'page-header--still',
   ]}
   data-theme={theme === 'white' ? undefined : theme}
@@ -508,6 +509,20 @@ const videoSources = [video, videoFallback]
 
     .page-header__subtitle {
       font-size: var(--t-base);
+    }
+
+    /*
+     * The same for the dark wash, when a subtitle sits on the photo: the
+     * text then reaches well up the band, past the corner wash. Kept light
+     * enough that the faces above still read as photographed.
+     */
+    .page-header--subtitled:not(.page-header--light) .page-header__overlay {
+      background: linear-gradient(
+        to top,
+        rgb(0 0 0 / 0.72),
+        rgb(0 0 0 / 0.45) 50%,
+        rgb(0 0 0 / 0) 85%
+      );
     }
   }
 

@@ -631,10 +631,15 @@ plain monochrome glyphs.
   top padding then shrinks to `clamp(44px, 4.2vw, 66px)`. Photos only, not
   video. An exact focal point (`hero.focusX`, `hero.focusY`, in percent)
   sets the crop directly and overrides `hero.focus`; Who We Are uses
-  50% 28%. The lead, if filled in, sits on the image under the title and
-  its rule; only buttons then follow below the image.
+  50% 28%, Theory of Change 50% 52%. The lead, if filled in, sits on the
+  image under the title and its rule (Theory of Change); only buttons then
+  follow below the image. With a lead on the image, phones up to 620px get
+  a dark wash rising from the bottom (72% to 45% to clear by 85%), because
+  the text fills most of the band and the corner wash cannot reach its
+  top. There the band shows the photo's full height, so the crop cannot
+  move the faces clear of the text.
 - **A drawing can carry the title in black** (`hero.overlayTone: light`;
-  Theory of Change, `cyh-effect-upscaled-4x.webp`). A dark wash would muddy
+  no page uses it at present). A dark wash would muddy
   a drawing on a white ground, so the title and subtitle are black over a
   white wash kept to the corner behind them (94% to 75% to clear by 60%).
   On phones the text fills most of the band, so the wash rises from the
