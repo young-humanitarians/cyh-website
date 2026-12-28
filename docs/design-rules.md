@@ -859,8 +859,7 @@ black dots on white, dark red with red hatching, and red at 28% opacity.
 Each has its own pattern, so they stay distinct in greyscale and for
 colour-blind readers. These replace the greys and pink of the owner's
 reference file. Its source is a citation bubble on a red "1" after the
-chart title (and after the claim in the paragraph above), the same as on
-Mission & Vision, rather than a footnote under the chart, at the owner's
+chart title, the same as on Mission & Vision, rather than a footnote under the chart, at the owner's
 request. The bubble behaviour is shared (`CiteBubbles.astro`).
 
 **The three Mission & Vision drawings** on Who We Are (the crack, the
@@ -874,6 +873,25 @@ reader comes back. They are inlined at half the column's width (never
 narrower than 17rem), with `mix-blend-mode: multiply` so their white paper
 takes on the grey band. Same fallbacks as the handshake. The artwork and
 its timings are the files' own; don't change them in code.
+
+**What is being lost?** on Theory of Change, also `NarrativeBlock.astro`
+(`text: body`: the site's body size, ragged right, like the chart section
+above it), is static but for one rule (below). Rhea's two column
+illustrations (`CYH-Rhea-personal-level.jpeg`,
+`CYH-Rhea-societal-level.jpeg`) are drawn at the same scale, so each is
+shown at its share of the wider one's width and the people in them come out
+the same size. Don't set them to the same width. Side by side, the
+columns share one set of rows (`subgrid`), so headings, illustrations and
+points start level. Under them, the centred focus sets "our humanitarian
+culture" in lowercase `#ED000C` at 31–46px, on one line (it scales down
+with the window on phones rather than wrapping), on white, with the small
+cracked-ground motif beneath it (at most 315px wide). The 3px red rule under
+the phrase is 80% of the phrase's width, from about the r of "our" to the l
+of "culture", and blooms from its centre out (`scale` 0 → 1 on the x axis)
+over 200px of scrolling as the phrase comes into view, at the owner's
+request. Like the Partnerships bar, it is a line drawing itself, not
+something flying in or zooming. Under reduced motion it is simply there. The
+illustrations, like the animations, use `mix-blend-mode: multiply`.
 
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.

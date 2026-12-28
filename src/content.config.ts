@@ -154,7 +154,7 @@ const cloudLogo = ({ image }: SchemaContext) =>
  * One part of a narrative block, in reading order. Stored as
  * { discriminant, value }, the shape Keystatic's conditional field writes.
  */
-const narrativePart = z.discriminatedUnion('discriminant', [
+const narrativePart = (image: SchemaContext['image']) => z.discriminatedUnion('discriminant', [
   z.object({ discriminant: z.literal('paragraph'), value: z.object({ text: z.string() }) }),
   /** Larger and red; `**Our mission**` sets the opening words bolder. */
   z.object({ discriminant: z.literal('statement'), value: z.object({ text: z.string() }) }),
@@ -178,6 +178,42 @@ const narrativePart = z.discriminatedUnion('discriminant', [
        */
       hyphenate: z.boolean().default(false),
       items: z.array(z.object({ heading: z.string(), text: z.string() })).default([]),
+    }),
+  }),
+  /**
+   * Columns that each open with an illustration and then set out points,
+   * each a small heading over a paragraph (What is being lost? on Theory of
+   * Change). The illustrations are drawn at one scale: see NarrativeBlock.
+   */
+  z.object({
+    discriminant: z.literal('illustratedColumns'),
+    value: z.object({
+      items: z
+        .array(
+          z.object({
+            heading: z.string(),
+            image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            alt: z.string().default(''),
+            points: z.array(z.object({ heading: z.string(), text: z.string() })).default([]),
+          }),
+        )
+        .default([]),
+    }),
+  }),
+  /**
+   * A centred composition around one large red phrase: a short lead-in, the
+   * phrase under a red rule, a definition, an aside and a small static
+   * illustration. Everything but the phrase is optional.
+   */
+  z.object({
+    discriminant: z.literal('focus'),
+    value: z.object({
+      intro: z.string().default(''),
+      title: z.string(),
+      text: z.string().default(''),
+      aside: z.string().default(''),
+      image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+      alt: z.string().default(''),
     }),
   }),
   /** Three small dots, red between black: a pause before what follows. */
@@ -627,7 +663,13 @@ const block = ({ image }: SchemaContext) =>
       discriminant: z.literal('narrative'),
       value: z.object({
         ...blockBase,
-        parts: z.array(narrativePart).default([]),
+        /**
+         * `large` (body + 2px, justified) is Who We Are's text; `body` (the
+         * site's body size, ragged right) matches the chart section above it
+         * on Theory of Change.
+         */
+        text: z.enum(['large', 'body']).default('large'),
+        parts: z.array(narrativePart(image)).default([]),
         citations: citationList,
       }),
     }),

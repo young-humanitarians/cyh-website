@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
 import ActionRow from '~/components/ActionRow.astro';
@@ -24,13 +25,17 @@ import type { Block } from '~/lib/blocks';
  * Paragraphs can cite a source as `[1](cite:id)`; the citations are listed
  * on the block. CiteBubbles.astro makes the bubbles behave (see .cite in
  * global.css).
+ *
+ * Theory of Change's "What is being lost?" adds illustrated columns and a
+ * centred focus, and sets its text at the body size, ragged right, to match
+ * the chart section above it (`text: body`).
  */
 interface Props {
   block: Block<'narrative'>;
 }
 
 const { block } = Astro.props;
-const { parts, citations, placeholder, heading, ...section } = block;
+const { parts, citations, placeholder, heading, text, ...section } = block;
 const { ui } = await getSiteSettings();
 
 const cites = {
@@ -45,6 +50,16 @@ const animations = import.meta.glob<{ default: (props: Record<string, unknown>) 
 );
 const animation = (file: string) => animations[`/src/assets/animations/${file}`]?.default;
 
+/**
+ * Illustrations in one row of columns are drawn at the same scale, so each
+ * is shown at its share of the widest one's width: the people in them come
+ * out the same size although the pictures differ in width.
+ */
+const artWidth = (items: { image?: { width: number } | undefined }[], width: number) => {
+  const widest = Math.max(...items.map((item) => item.image?.width ?? 0));
+  return `${((width / widest) * 100).toFixed(2)}%`;
+};
+
 /** Closing paragraph, then buttons, then nothing: see the last CSS rule. */
 const endsInActions =
   parts.at(-1)?.discriminant === 'actions' && parts.at(-2)?.discriminant === 'closing';
@@ -54,7 +69,7 @@ const endsInActions =
   {parts.length === 0 && placeholder && <Placeholder text={placeholder} />}
   {
     parts.length > 0 && (
-      <div class:list={['nv', endsInActions && 'nv--ends-in-actions']}>
+      <div class:list={['nv', text === 'body' && 'nv--body', endsInActions && 'nv--ends-in-actions']}>
         {parts.map((part) => {
           switch (part.discriminant) {
             case 'paragraph':
@@ -88,6 +103,48 @@ const endsInActions =
                   ))}
                 </div>
               );
+            case 'illustratedColumns': {
+              const { items } = part.value;
+              const rows = 2 + Math.max(0, ...items.map((item) => item.points.length));
+              return (
+                <div class="nv__icols" style={`--nv-cols: ${items.length}; --nv-rows: ${rows}`}>
+                  {items.map((item) => (
+                    <div class="nv__icol">
+                      <h3 class="nv__col-heading" set:html={render(item.heading)} />
+                      <div class="nv__icol-art">
+                        {item.image && (
+                          <Image
+                            src={item.image}
+                            alt={item.alt}
+                            style={`width: ${artWidth(items, item.image.width)}`}
+                          />
+                        )}
+                      </div>
+                      {item.points.map((point) => (
+                        <div class="nv__point">
+                          <h4 class="nv__point-heading" set:html={render(point.heading)} />
+                          <p set:html={render(point.text)} />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              );
+            }
+            case 'focus': {
+              const { intro, title, text: definition, aside, image, alt } = part.value;
+              return (
+                <div class="nv__focus">
+                  {intro && <p class="nv__focus-intro" set:html={render(intro)} />}
+                  <h3 class="nv__focus-title">
+                    <span class="nv__focus-phrase" set:html={render(title)} />
+                  </h3>
+                  {definition && <p class="nv__focus-text" set:html={render(definition)} />}
+                  {aside && <p class="nv__focus-aside" set:html={render(aside)} />}
+                  {image && <Image class="nv__focus-art" src={image} alt={alt} />}
+                </div>
+              );
+            }
             case 'pause':
               return (
                 <div class="nv__pause" aria-hidden="true">
@@ -142,6 +199,11 @@ const endsInActions =
     font-size: var(--nv-text);
   }
 
+  /* Theory of Change: the site's body size, like the chart section above. */
+  .nv--body {
+    --nv-text: var(--t-body);
+  }
+
   .nv > :global(* + *) {
     margin-block-start: var(--s-5);
   }
@@ -154,9 +216,7 @@ const endsInActions =
    * Justified, like the rest of Who We Are. The statements stay ragged, as
    * do columns set not to justify.
    */
-  .nv__p,
-  .nv__cols--justify .nv__col p,
-  .nv__closing {
+  .nv:not(.nv--body) :is(.nv__p, .nv__cols--justify .nv__col p, .nv__closing) {
     text-align: justify;
   }
 
@@ -261,6 +321,167 @@ const endsInActions =
 
   .nv__cols--accent .nv__col:last-child .nv__col-heading {
     color: var(--c-accent);
+  }
+
+  /*
+   * Illustrated columns: under the same top rule as the plain columns. Side
+   * by side, the columns share one set of rows (subgrid), so the headings,
+   * the illustrations and each point start level across the row. The
+   * illustrations sit on a common baseline, centred.
+   */
+  .nv > .nv__icols {
+    margin-block-start: var(--s-6);
+  }
+
+  .nv__icols {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  .nv__icol {
+    border-top: 2px solid var(--c-fg);
+    padding-top: var(--s-4);
+  }
+
+  @media (min-width: 48rem) {
+    .nv__icols {
+      grid-template-columns: repeat(var(--nv-cols), minmax(0, 1fr));
+      row-gap: 0;
+    }
+
+    .nv__icol {
+      display: grid;
+      grid-row: span var(--nv-rows);
+      grid-template-rows: subgrid;
+      align-content: start;
+    }
+  }
+
+  .nv__icol .nv__col-heading {
+    margin-block-end: var(--s-4);
+  }
+
+  .nv__icol-art {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-block-end: var(--s-5);
+  }
+
+  .nv__icol-art :global(img),
+  .nv__focus-art {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    /* White paper takes on the band's colour, as with the animations. */
+    mix-blend-mode: multiply;
+  }
+
+  .nv__point + .nv__point {
+    margin-block-start: var(--s-5);
+  }
+
+  .nv__point-heading {
+    font-size: var(--nv-text);
+    font-weight: 500;
+    line-height: 1.45;
+    margin-block-end: var(--s-1);
+  }
+
+  /*
+   * The focus: a centred composition around one large red phrase over a red
+   * rule. The phrase stays on one line, scaling down on narrow screens, so
+   * the rule can always run from about the r of "our" to the l of
+   * "culture": 80% of the phrase's width, centred.
+   */
+  /* Less below: the illustration's own white margin adds to the gap. */
+  .nv > .nv__focus {
+    margin-block: var(--s-7) var(--s-5);
+  }
+
+  .nv__focus {
+    max-width: 47.5rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .nv__focus-intro {
+    line-height: 1.5;
+    margin-block-end: var(--s-2);
+  }
+
+  .nv__focus-title {
+    font-size: min(clamp(1.9375rem, 3.6vw, 2.875rem), 7.2vw);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--c-accent);
+    white-space: nowrap;
+  }
+
+  /* Shrinks to the phrase, so the rule's 80% is of the phrase's width. */
+  .nv__focus-phrase {
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .nv__focus-phrase::after {
+    content: '';
+    display: block;
+    width: 80%;
+    height: 3px;
+    margin: 14px auto 16px;
+    background: var(--c-accent);
+  }
+
+  /*
+   * The rule blooms from its centre out as the phrase scrolls into view,
+   * like the bar in Partnerships (§10): over 200px of scrolling, starting
+   * once the phrase is well inside the window. Without scroll-driven
+   * animations, or under reduced motion, it is simply there.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .nv__focus-phrase {
+        view-timeline-name: --nv-focus;
+        view-timeline-axis: block;
+      }
+
+      .nv__focus-phrase::after {
+        transform-origin: 50% 50%;
+        animation-name: nv-bloom;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: --nv-focus;
+        animation-range: cover 120px cover 320px;
+      }
+
+      @keyframes nv-bloom {
+        from {
+          scale: 0 1;
+        }
+        to {
+          scale: 1 1;
+        }
+      }
+    }
+  }
+
+  .nv__focus-text {
+    max-width: 35rem;
+    margin-inline: auto;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.6;
+  }
+
+  .nv__focus-aside {
+    margin-block-start: var(--s-4);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .nv__focus-art {
+    width: min(315px, 75%);
+    margin: var(--s-4) auto 0;
   }
 
   /* The pause: two small black dots with a larger red one between. */

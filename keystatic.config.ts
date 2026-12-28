@@ -192,6 +192,8 @@ const NARRATIVE_PARTS = [
   { label: 'Red statement', value: 'statement' },
   { label: 'Animation', value: 'animation' },
   { label: 'Columns', value: 'columns' },
+  { label: 'Columns with illustrations', value: 'illustratedColumns' },
+  { label: 'Centred focus (large red phrase)', value: 'focus' },
   { label: 'Pause (three dots)', value: 'pause' },
   { label: 'Closing paragraph (bold)', value: 'closing' },
   { label: 'Buttons', value: 'actions' },
@@ -758,6 +760,16 @@ const sectionsField = fields.array(
       }),
       narrative: fields.object({
         ...sectionBase,
+        text: fields.select({
+          label: 'Text size',
+          description:
+            'Larger and justified, as on Who We Are, or the site’s body size and ragged right, to match a chart section beside it (Theory of Change).',
+          options: [
+            { label: 'Larger, justified', value: 'large' },
+            { label: 'Body size, ragged right', value: 'body' },
+          ],
+          defaultValue: 'large',
+        }),
         parts: fields.array(
           fields.conditional(
             fields.select({
@@ -810,6 +822,61 @@ const sectionsField = fields.array(
                   }),
                   { label: 'Columns', itemLabel: (props) => props.fields.heading.value || 'Column' },
                 ),
+              }),
+              illustratedColumns: fields.object({
+                items: fields.array(
+                  fields.object({
+                    heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                    image: fields.image({
+                      label: 'Illustration',
+                      description:
+                        'Shown under the heading. Draw the illustrations of one row at the same scale: each is shown in proportion to its width in pixels, so the people in them come out the same size.',
+                      directory: 'src/assets/pages',
+                      publicPath: '../../assets/pages/',
+                    }),
+                    alt: fields.text({
+                      label: 'Illustration description',
+                      description: 'What the illustration shows, for screen readers.',
+                    }),
+                    points: fields.array(
+                      fields.object({
+                        heading: fields.text({ label: 'Heading' }),
+                        text: fields.text({
+                          label: 'Text',
+                          multiline: true,
+                          description:
+                            '**bold**, *italic* and [links](/path) work. Cite a source with [2](cite:id), using the id of one of the citations below.',
+                        }),
+                      }),
+                      { label: 'Points', itemLabel: (props) => props.fields.heading.value || 'Point' },
+                    ),
+                  }),
+                  { label: 'Columns', itemLabel: (props) => props.fields.heading.value || 'Column' },
+                ),
+              }),
+              focus: fields.object({
+                intro: fields.text({ label: 'Lead-in', description: 'A short line above the phrase.' }),
+                title: fields.text({
+                  label: 'Phrase',
+                  description: 'Set large and in red, centred, over a short red rule.',
+                  validation: { isRequired: true },
+                }),
+                text: fields.text({
+                  label: 'Definition',
+                  multiline: true,
+                  description: 'Under the rule. **bold** works.',
+                }),
+                aside: fields.text({ label: 'Aside', multiline: true, description: 'A line under the definition.' }),
+                image: fields.image({
+                  label: 'Illustration',
+                  description: 'Small, static and centred at the bottom.',
+                  directory: 'src/assets/pages',
+                  publicPath: '../../assets/pages/',
+                }),
+                alt: fields.text({
+                  label: 'Illustration description',
+                  description: 'What the illustration shows, for screen readers.',
+                }),
               }),
               pause: fields.empty(),
               closing: fields.object({
