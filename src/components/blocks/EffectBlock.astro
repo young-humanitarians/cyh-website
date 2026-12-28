@@ -1,0 +1,313 @@
+---
+import { getSiteSettings } from '~/lib/site';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+import circle from '~/assets/pages/theory-of-change-new/cyh-effect/cyh-effect-circle-2048x1959.webp';
+import journeyLeft from '~/assets/pages/theory-of-change-new/cyh-effect/journey-left-422x760.jpg';
+import journeyCenter from '~/assets/pages/theory-of-change-new/cyh-effect/journey-center-362x760.jpg';
+import journeyRight from '~/assets/pages/theory-of-change-new/cyh-effect/journey-right-1064x760.jpg';
+
+/**
+ * The CYH Effect, Section 4 of the Theory of Change page: the owner's
+ * approved handoff (December 2026), integrated, not redesigned.
+ *
+ * A heading and intro, a formula of illustrated terms ("Humanitarian Lens +
+ * Skill Activation + Sphere of Influence = The CYH Effect"), then two short
+ * passages beside Rhea Schmid's illustration. The illustration paints itself
+ * once it is 35% in view: a 50-second journey across three drawn panels,
+ * then a 6-second pull back to the full circle, where it stays. A player
+ * under it pauses, replays and scrubs. Once finished, the circle (or
+ * "Expand illustration") opens a viewer with the full circle or the full
+ * journey, zoomable to 300%. With reduced motion the finished circle shows
+ * straight away, and the player still works; without JavaScript, or if the
+ * engine fails, the static circle stays.
+ *
+ * Markup and CSS are the handoff's section-4.html and cyh-effect.css, as
+ * supplied, with the text drawn from the page's content and the site's `ui`
+ * strings. The CSS keeps its own sizes, controls and greys: the owner asked
+ * for the approved design, and the differences from the rule book are
+ * recorded in design-rules §10. Its host variables --red, --heading and
+ * --body point at the site's tokens; --gutter is the site's own. The one
+ * edit: the background is the section theme's, set in Keystatic (the
+ * handoff hard-coded #F7F7F7; on Theory of Change it is white, so the
+ * sections keep alternating).
+ *
+ * The engine is src/lib/cyh-effect.js. Its artwork is imported here, not
+ * chosen in the content: the engine's registration is measured against these
+ * eight images byte for byte, so they are used as supplied (`.src`, never
+ * through <Image>, which would resize and recompress them; the canvas also
+ * needs them from the site's own origin to read their pixels).
+ */
+interface Props {
+  block: Block<'effect'>;
+}
+
+const {
+  block: {
+    theme = 'light',
+    anchor,
+    heading,
+    intro,
+    formulaLabel,
+    terms,
+    story,
+    illustrationAlt,
+    animationLabel,
+    circleAlt,
+    journeyAlt,
+  },
+} = Astro.props;
+
+const { ui } = await getSiteSettings();
+
+const id = anchor || 'cyh-effect';
+const words = JSON.stringify({
+  play: ui.effectPlay,
+  pause: ui.effectPause,
+  playAgain: ui.effectPlayAgain,
+  progressText: ui.effectProgressText,
+  time: ui.effectTime,
+  circleAlt: circleAlt ?? '',
+  journeyAlt: journeyAlt ?? '',
+});
+/** The time readout before the engine starts, as the handoff had it. */
+const startTime = ui.effectTime.replace('{now}', '0.0').replace('{total}', '56');
+---
+
+<section
+  class="cyh-effect"
+  data-theme={theme === 'white' ? undefined : theme}
+  id={anchor}
+  aria-labelledby={heading ? `${id}-title` : undefined}
+>
+  <div class="content wrap">
+    {heading && <h2 id={`${id}-title`}>{heading}</h2>}
+    {intro && <p class="effect-intro" set:html={inline(intro)} />}
+    {
+      terms.length > 0 && (
+        <div class="effect-formula" role="group" aria-label={formulaLabel}>
+          {terms.map((term, i) => (
+            <Fragment>
+              {i > 0 && (
+                <span class="formula-operator" aria-hidden="true">
+                  {i === terms.length - 1 ? '=' : '+'}
+                </span>
+              )}
+              <div class:list={['effect-term', i > 0 && i === terms.length - 1 && 'effect-result']}>
+                <div class="effect-art">{term.image && <img src={term.image.src} alt="" />}</div>
+                <span>{term.label}</span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      )
+    }
+    <div class="effect-story" data-effect-animation data-effect-words={words}>
+      <div class="effect-copy">
+        {
+          story.map((part) => (
+            <div class="effect-copy-part">
+              <h3>{part.heading}</h3>
+              <p set:html={inline(part.text)} />
+            </div>
+          ))
+        }
+      </div>
+      <figure class="effect-radial effect-animated">
+        <div class="effect-animation-frame">
+          <img class="effect-static" src={circle.src} alt={illustrationAlt ?? ''} width="2048" height="1959" />
+          <canvas hidden width="2048" height="1959" role="img" aria-label={animationLabel}></canvas>
+          <button data-expand class="effect-expand" type="button" hidden aria-label={ui.effectExpandLabel}>
+            {ui.effectExpand} <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <dialog data-effect-dialog class="effect-dialog" aria-labelledby={`${id}-dialog-title`}>
+          <div class="effect-dialog-toolbar">
+            <div id={`${id}-dialog-title`}>{heading}</div>
+            <div class="effect-view-toggle" role="group" aria-label={ui.effectViewer}>
+              <button type="button" data-view-circle aria-pressed="true">{ui.effectFullCircle}</button>
+              <button type="button" data-view-journey aria-pressed="false">{ui.effectFullJourney}</button>
+            </div>
+            <label class="effect-dialog-zoom">
+              {ui.effectZoom} <input data-zoom type="range" min="100" max="300" value="100" step="10" /><span data-zoom-value>100%</span>
+            </label>
+            <button data-close type="button" aria-label={ui.effectCloseLabel}>{ui.effectClose}</button>
+          </div>
+          <div data-zoom-scroll class="effect-zoom-scroll">
+            <div class="effect-zoom-inner">
+              <img data-enlarged-image alt={circleAlt ?? ''} width="2048" height="1959" />
+            </div>
+          </div>
+        </dialog>
+        <div hidden aria-hidden="true">
+          <img data-art-left src={journeyLeft.src} alt="" />
+          <img data-art-center src={journeyCenter.src} alt="" />
+          <img data-art-right src={journeyRight.src} alt="" />
+        </div>
+      </figure>
+      <div class="effect-controls" hidden aria-label={ui.effectControls}>
+        <div class="effect-control-row">
+          <button data-play type="button">{ui.effectPlay}</button><button data-replay type="button">{ui.effectReplay}</button>
+          <input data-seek type="range" min="0" max="1000" value="0" aria-label={ui.effectProgress} />
+          <span data-time class="effect-time">{startTime}</span>
+        </div>
+        {/* The design-time timing sliders: never shown (showTimingControls is false), but the engine reads them. */}
+        <label class="effect-duration" data-preview-timing hidden><span></span><input data-duration type="range" min="30" max="100" step="1" value="50" /><span data-duration-value></span></label>
+        <label class="effect-duration" data-preview-timing hidden><span></span><input data-zoom-duration type="range" min="3" max="15" step="1" value="6" /><span data-zoom-duration-value></span></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountEffect } from '~/lib/cyh-effect.js';
+
+  for (const host of document.querySelectorAll<HTMLElement>('[data-effect-animation]')) mountEffect(host);
+</script>
+
+<style is:global>
+  /* The site's tokens for the handoff's host variables (see above). */
+  .cyh-effect {
+    --red: var(--c-red);
+    --heading: var(--f-heading);
+    --body: var(--f-body);
+  }
+
+  /*
+   * cyh-effect.css from the handoff, as supplied, but for two edits:
+   *  - the background is the section theme's (see above);
+   *  - the viewer toolbar's phone rules (max-width 650px and 520px) carry the
+   *    .cyh-effect prefix. Without it the desktop toolbar rule outranked
+   *    them, in the handoff's own reference too: on a phone the toolbar ran
+   *    534px wide in a 371px dialog, pushing the Close button off-screen
+   *    and the image out of its fit. The handoff's other unprefixed phone
+   *    rules (.effect-story, .effect-formula, .effect-control-row) are left
+   *    as they are, inactive, so the section looks as approved.
+   */
+/* CYH Effect: scoped styles extracted from the approved preview.
+   Host site theme variables --red, --heading, --body and --gutter take precedence.
+   No global resets or styles for Section 1–3. */
+.cyh-effect,.cyh-effect *{box-sizing:border-box}
+.cyh-effect{font-family:var(--body,Poppins,Arial,sans-serif);font-size:18px;line-height:1.75;font-weight:300;color:#000}
+.cyh-effect .content.wrap{width:100%;max-width:calc(1000px + 2 * var(--gutter,3vw));padding-inline:var(--gutter,3vw);margin-inline:auto}
+.cyh-effect h2,.cyh-effect h3{font-family:var(--heading,Inter,Arial,sans-serif);font-weight:500;line-height:1.22;letter-spacing:0;margin:0}
+.cyh-effect h2{font-size:clamp(28px,2.55vw,38px);margin-bottom:22px}
+.cyh-effect p{margin:0 0 1.1rem}
+.cyh-effect button{font:inherit;cursor:pointer}
+.cyh-effect button:focus-visible{outline:2px solid var(--red,#ED000C);outline-offset:4px}
+
+.cyh-effect{background:var(--c-bg)}
+.cyh-effect .content{padding-block:52px 64px}
+.cyh-effect .effect-intro{max-width:800px;margin-bottom:12px}
+.cyh-effect .effect-formula{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:start;gap:clamp(8px,2vw,24px);border-bottom:1px solid #dedede;padding:25px 0 28px;margin:0 0 26px}
+.cyh-effect .effect-term{display:grid;gap:9px;text-align:center;align-items:center;justify-items:center;min-width:0;font:500 clamp(14px,1.6vw,20px)/1.3 var(--heading,Inter,Arial,sans-serif)}
+.cyh-effect .effect-art{height:110px;display:flex;justify-content:center;align-items:center;width:100%}
+.cyh-effect .effect-art img{display:block;max-height:94px;max-width:100%;width:auto;object-fit:contain;mix-blend-mode:multiply}
+.cyh-effect .formula-operator{color:var(--red,#ED000C);font:500 31px/110px var(--heading,Inter,Arial,sans-serif)}
+.cyh-effect .effect-term:nth-child(1) .effect-art img{max-width:96px;width:78%;height:auto}
+.cyh-effect .effect-term:nth-child(3) .effect-art img{max-height:83px}
+.cyh-effect .effect-result{color:var(--red,#ED000C)}
+.cyh-effect .effect-story{display:grid;grid-template-columns:minmax(0, .83fr) minmax(0,1.17fr);align-items:center;gap:20px}
+.cyh-effect .effect-copy{display:grid;gap:25px}
+.cyh-effect .effect-copy-part h3{font-size:clamp(21px,2vw,27px);margin-bottom:9px}
+.cyh-effect .effect-copy-part p{font-size:17px;line-height:1.7;margin:0}
+.cyh-effect .effect-radial{margin:0;min-width:0}
+.cyh-effect .effect-radial img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+@media(max-width:700px){
+ .cyh-effect .content{padding-block:36px 42px}
+.cyh-effect .effect-formula{gap:5px;padding:16px 0 23px;margin-bottom:24px}
+.cyh-effect .effect-term{font-size:clamp(10px,2.8vw,14px);gap:6px}
+.cyh-effect .effect-art{height:62px}
+.cyh-effect .effect-art img,.cyh-effect .effect-term:nth-child(3) .effect-art img{max-height:62px}
+.cyh-effect .formula-operator{font-size:19px;line-height:62px}
+.cyh-effect .effect-story{grid-template-columns:1fr;gap:16px}
+.cyh-effect .effect-copy{gap:19px}
+.cyh-effect .effect-copy-part p{font-size:16px}
+.cyh-effect .effect-radial{max-width:540px;margin-inline:auto}
+}
+@media(max-width:360px){.effect-formula{gap:3px}
+.cyh-effect .formula-operator{font-size:16px}}
+.cyh-effect .effect-animation-frame.is-finished{cursor:zoom-in}
+.cyh-effect .effect-expand{position:absolute;bottom:10px;right:10px;border:1px solid #ccc;border-radius:4px;background:rgba(255,255,255,.94);padding:7px 12px;cursor:zoom-in;color:#333;font:500 12px/1.4 Arial,sans-serif;box-shadow:0 1px 4px #0001}
+.cyh-effect .effect-expand[hidden]{display:none!important}
+.cyh-effect .effect-expand:hover,.cyh-effect .effect-expand:focus-visible{color:var(--red,#ED000C);border-color:var(--red,#ED000C)}
+.cyh-effect .effect-dialog{background:white;color:#292929;width:min(95vw,1260px);max-width:95vw;height:94vh;max-height:94vh;padding:0;border:0;border-radius:7px;box-shadow:0 15px 50px #0004;overflow:hidden}
+.cyh-effect .effect-dialog::backdrop{background:rgba(18,18,18,.73)}
+.cyh-effect .effect-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.cyh-effect .effect-dialog-toolbar{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #dedede;font:500 16px/1.4 var(--heading,Inter,Arial,sans-serif)}
+.cyh-effect .effect-dialog-zoom{display:flex;gap:7px;align-items:center;font:400 12px/1.4 Arial,sans-serif}
+.cyh-effect .effect-dialog-zoom input{accent-color:var(--red,#ED000C);width:clamp(70px,13vw,145px)}
+.cyh-effect .effect-dialog-zoom span{min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.cyh-effect .effect-dialog-toolbar button{border:1px solid #cecece;border-radius:4px;background:#fff;color:#303030;padding:6px 10px;white-space:nowrap;cursor:pointer;font:400 13px/1.4 Arial,sans-serif}
+.cyh-effect .effect-zoom-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:6px}
+.cyh-effect .effect-zoom-inner{min-width:100%;min-height:100%;width:max-content;display:grid;place-items:center}
+.cyh-effect .effect-radial .effect-zoom-inner img{display:block;max-width:none;max-height:none;mix-blend-mode:normal;object-fit:contain}
+.cyh-effect .effect-dialog-toolbar div{white-space:nowrap}@media(max-width:520px){.cyh-effect .effect-dialog-toolbar{gap:7px;padding:9px;font-size:13px}
+.cyh-effect .effect-dialog-zoom{gap:3px}
+.cyh-effect .effect-dialog-zoom input{width:70px}
+.cyh-effect .effect-dialog-toolbar button{font-size:12px;padding:5px}}
+.cyh-effect .effect-animation-frame{width:100%;aspect-ratio:2048/1959;overflow:hidden;position:relative;mix-blend-mode:multiply;background:#fff}
+.cyh-effect .effect-animation-frame canvas,.cyh-effect .effect-animation-frame .effect-static{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+.cyh-effect .effect-animation-frame .effect-static{filter:saturate(1.42) contrast(1.022);mix-blend-mode:normal}
+.cyh-effect .effect-animation-frame [hidden],.cyh-effect .effect-controls[hidden]{display:none!important}
+.cyh-effect .effect-controls{display:grid;gap:8px;color:#555;font:400 12px/1.4 Arial,sans-serif;margin:8px auto 0;max-width:600px}
+.cyh-effect .effect-control-row,.cyh-effect .effect-duration{display:flex;gap:9px;align-items:center}
+.cyh-effect .effect-controls button{border:1px solid #cecece;background:#fff;color:#303030;border-radius:4px;font:400 12px/1.2 Arial,sans-serif;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.cyh-effect .effect-controls button:hover,.cyh-effect .effect-controls button:focus-visible{border-color:var(--red,#ED000C);color:var(--red,#ED000C)}
+.cyh-effect .effect-controls input[type=range]{flex:1;min-width:0;accent-color:var(--red,#ED000C);height:18px}
+.cyh-effect .effect-time{min-width:74px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cyh-effect .effect-duration{gap:10px;max-width:350px;margin:0 auto;width:100%;font-variant-numeric:tabular-nums}
+.cyh-effect .effect-duration>span:first-child{min-width:104px}
+.cyh-effect .effect-duration [data-duration-value],.cyh-effect .effect-duration [data-zoom-duration-value]{min-width:29px;text-align:right;white-space:nowrap}
+@media(max-width:380px){.effect-control-row{gap:5px}
+.cyh-effect .effect-controls button{padding:5px 6px}
+.cyh-effect .effect-time{min-width:62px;font-size:11px}}
+.cyh-effect .effect-story{column-gap:20px;row-gap:8px;align-items:center}
+.cyh-effect .effect-copy{grid-column:1;grid-row:1}
+.cyh-effect .effect-story .effect-radial{grid-column:2;grid-row:1;width:100%;align-self:center}
+.cyh-effect .effect-story .effect-controls{grid-column:2;grid-row:2;width:100%;justify-self:center;margin:0 auto}
+.cyh-effect .effect-controls [hidden]{display:none!important}
+.cyh-effect .effect-view-toggle{display:flex;gap:0;align-items:center}
+.cyh-effect .effect-dialog-toolbar .effect-view-toggle button{border-radius:0;padding:7px 11px;line-height:1.25}
+.cyh-effect .effect-dialog-toolbar .effect-view-toggle button:first-child{border-radius:4px 0 0 4px}
+.cyh-effect .effect-dialog-toolbar .effect-view-toggle button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.cyh-effect .effect-dialog-toolbar .effect-view-toggle button[aria-pressed="true"]{background:var(--red,#ED000C);border-color:var(--red,#ED000C);color:#fff}
+.cyh-effect .effect-dialog-toolbar .effect-view-toggle button:focus-visible{outline:2px solid var(--red,#ED000C);outline-offset:2px;z-index:1}
+@media(max-width:700px){.effect-story{column-gap:0;row-gap:12px}
+.cyh-effect .effect-copy{grid-column:1;grid-row:1}
+.cyh-effect .effect-story .effect-radial{grid-column:1;grid-row:2}
+.cyh-effect .effect-story .effect-controls{grid-column:1;grid-row:3;max-width:540px}}
+@media(max-width:650px){
+ .cyh-effect .effect-dialog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 7px}
+.cyh-effect #effect-dialog-title{grid-column:1;grid-row:1}
+.cyh-effect .effect-dialog-toolbar [data-close]{grid-column:2;grid-row:1;justify-self:end}
+.cyh-effect .effect-view-toggle{grid-column:1;grid-row:2}
+.cyh-effect .effect-dialog-zoom{grid-column:2;grid-row:2}
+.cyh-effect .effect-dialog-toolbar .effect-view-toggle button{padding:6px 8px;font-size:12px}
+}
+
+  /*
+   * The site's text sizes, at the owner's request (December 2026), so the
+   * section reads like the others on the page: the heading at the section
+   * heading size (.title-lg), the passage headings at the size of "We can
+   * all be humanitarians." in Our Theory of Change, and all body text at the
+   * site's 18px with its line height, on phones too (the handoff had 28-38px,
+   * 21-27px and 16-18px). The formula labels and the player keep the
+   * handoff's sizes.
+   */
+  .cyh-effect h2 {
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+  }
+
+  .cyh-effect .effect-copy-part h3 {
+    font-size: var(--t-h4);
+    line-height: var(--lh-heading);
+  }
+
+  .cyh-effect .effect-intro,
+  .cyh-effect .effect-copy-part p {
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+  }
+</style>

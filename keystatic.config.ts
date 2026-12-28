@@ -213,6 +213,7 @@ const sectionsField = fields.array(
         { label: 'Numbers', value: 'stats' },
         { label: 'Evidence with sources', value: 'evidence' },
         { label: 'Text with a chart', value: 'chart' },
+        { label: 'The CYH Effect (formula and animated illustration)', value: 'effect' },
         { label: 'Partner logos', value: 'logos' },
         { label: 'Videos', value: 'videos' },
         { label: 'Photo gallery', value: 'gallery' },
@@ -411,6 +412,48 @@ const sectionsField = fields.array(
           },
           { label: 'Chart' },
         ),
+      }),
+
+      effect: fields.object({
+        ...sectionBase,
+        formulaLabel: fields.text({
+          label: 'The formula in words, for screen readers',
+          description: 'e.g. "Humanitarian Lens plus Skill Activation plus Sphere of Influence equals the CYH Effect".',
+        }),
+        terms: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            image: fields.image({
+              label: 'Illustration',
+              description: 'A small drawing above the name, on white.',
+              directory: 'src/assets/pages',
+              publicPath: '../../assets/pages/',
+            }),
+          }),
+          {
+            label: 'Formula terms',
+            description: 'In order. "+" goes between them and "=" before the last, which is the result and shown in red.',
+            itemLabel: (props) => props.fields.label.value || 'Term',
+          },
+        ),
+        story: fields.array(
+          fields.object({
+            heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+            text: fields.text({ label: 'Text', multiline: true }),
+          }),
+          {
+            label: 'Passages beside the illustration',
+            itemLabel: (props) => props.fields.heading.value || 'Passage',
+          },
+        ),
+        illustrationAlt: fields.text({
+          label: 'The illustration, described',
+          description: 'Alt text for the finished illustration, also shown when the animation cannot run.',
+          multiline: true,
+        }),
+        animationLabel: fields.text({ label: 'The animation, described for screen readers', multiline: true }),
+        circleAlt: fields.text({ label: 'Enlarged viewer: alt text of the full circle', multiline: true }),
+        journeyAlt: fields.text({ label: 'Enlarged viewer: alt text of the full journey', multiline: true }),
       }),
 
       logos: fields.object({
@@ -1762,6 +1805,28 @@ export default config({
               label: 'Theory of Change path: a stage, for screen readers',
               description: 'Keep {from} and {to}, which become the two stages, e.g. "{from} to {to}".',
             }),
+            effectPlay: fields.text({ label: 'CYH Effect animation: play button' }),
+            effectPause: fields.text({ label: 'CYH Effect animation: pause button' }),
+            effectPlayAgain: fields.text({ label: 'CYH Effect animation: play button once finished' }),
+            effectReplay: fields.text({ label: 'CYH Effect animation: replay button' }),
+            effectControls: fields.text({ label: 'CYH Effect animation: the player, for screen readers' }),
+            effectProgress: fields.text({ label: 'CYH Effect animation: the progress slider, for screen readers' }),
+            effectProgressText: fields.text({
+              label: 'CYH Effect animation: the slider position, for screen readers',
+              description: 'Keep {now} and {total}, which become seconds, e.g. "{now} of {total} seconds".',
+            }),
+            effectTime: fields.text({
+              label: 'CYH Effect animation: the time beside the slider',
+              description: 'Keep {now} and {total}, which become seconds, e.g. "{now} / {total} s".',
+            }),
+            effectExpand: fields.text({ label: 'CYH Effect animation: expand button' }),
+            effectExpandLabel: fields.text({ label: 'CYH Effect animation: expand button, for screen readers' }),
+            effectViewer: fields.text({ label: 'CYH Effect viewer: the view buttons, for screen readers' }),
+            effectFullCircle: fields.text({ label: 'CYH Effect viewer: full circle button' }),
+            effectFullJourney: fields.text({ label: 'CYH Effect viewer: full journey button' }),
+            effectZoom: fields.text({ label: 'CYH Effect viewer: zoom slider' }),
+            effectClose: fields.text({ label: 'CYH Effect viewer: close button' }),
+            effectCloseLabel: fields.text({ label: 'CYH Effect viewer: close button, for screen readers' }),
             playVideo: fields.text({ label: 'Hero video: play button' }),
             readLess: fields.text({ label: 'Read less' }),
             carouselPrevious: fields.text({ label: 'Carousel: previous' }),

@@ -945,6 +945,39 @@ Activation icons, cropped close
 (`src/assets/pages/theory-of-change-new/humanitarian-lens.png`,
 `skill-activation.png`).
 
+**The CYH Effect** on Theory of Change (`EffectBlock.astro`, engine in
+`src/lib/cyh-effect.js`) is the owner's approved handoff, integrated as
+supplied (December 2026). It is a standing exception to this section and to
+parts of §2 and §4. Don't bring it into line without asking the owner:
+
+- Rhea Schmid's illustration paints itself on a canvas: a 50-second journey
+  across three drawn panels, brushed in ink and then watercolour, and a
+  6-second pull back to the full circle, where it stays. It starts once,
+  when the canvas is 35% in view, and never loops. A player under it
+  (play/pause, replay, a progress slider that scrubs both ways) is the
+  reader's control. Under `prefers-reduced-motion` the finished circle
+  shows at once and plays only on request. Without JavaScript the static
+  circle shows. Once finished, the circle or "Expand illustration" opens a
+  viewer with the full circle or the full journey, zoomable to 300%.
+- Its text is at the site's sizes (owner, December 2026): the heading at the
+  section heading size, the passage headings as "We can all be
+  humanitarians.", body 18px. The formula labels (14–20px) and the player
+  keep the handoff's sizes.
+- Its controls are the handoff's: Arial, 12–13px, greys `#555`, `#303030`,
+  `#cecece`, `#dedede`, `#ccc`, `#333`, small shadows, a 4px radius. The
+  formula's rule is `#dedede`. The viewer has a translucent dark backdrop.
+- The eight images in `src/assets/pages/theory-of-change-new/cyh-effect/`
+  are served byte for byte (`.src`, never `<Image>`). The engine's
+  registration is measured against them, and the canvas reads their pixels.
+  Only the four formula icons are chosen in Keystatic; the animation's
+  artwork is fixed in the component.
+- Two edits to the handoff's CSS: the background is the section theme's,
+  `white`, following "Our Theory of Change" on `light` (the handoff had
+  `#F7F7F7`; the owner moved it to white to keep the sections alternating),
+  and the viewer toolbar's phone
+  rules carry the `.cyh-effect` prefix they lacked. Without it, the Close
+  button sat off-screen on phones.
+
 **Two further standing exceptions**, which predate the above and are about
 interaction rather than scrolling.
 

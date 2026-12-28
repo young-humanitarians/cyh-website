@@ -473,6 +473,42 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
+     * The CYH Effect (Theory of Change, Section 4): a formula of illustrated
+     * terms ("Humanitarian Lens + Skill Activation + Sphere of Influence =
+     * The CYH Effect"), then two short passages beside Rhea Schmid's
+     * illustration, which paints itself as a 56-second animation with a
+     * player and opens larger once finished. See EffectBlock.astro. The
+     * animation's artwork is fixed in the component, not chosen here: the
+     * engine is registered to those exact images.
+     */
+    z.object({
+      discriminant: z.literal('effect'),
+      value: z.object({
+        ...blockBase,
+        /** The whole formula in words, for screen readers. */
+        formulaLabel: optionalText,
+        /** The formula's terms, in order; the last one is the result, after "=". */
+        terms: z
+          .array(
+            z.object({
+              label: z.string(),
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            }),
+          )
+          .default([]),
+        /** Short passages beside the illustration: a heading and a paragraph each. */
+        story: z.array(z.object({ heading: z.string(), text: z.string() })).default([]),
+        /** The finished illustration, described (also shown without JavaScript). */
+        illustrationAlt: optionalText,
+        /** The animation, described for screen readers. */
+        animationLabel: optionalText,
+        /** Alt texts in the enlarged viewer: the full circle, the full journey. */
+        circleAlt: optionalText,
+        journeyAlt: optionalText,
+      }),
+    }),
+
+    /**
      * Partner logos, pulled from the `partners` collection by category.
      * `variant` picks the presentation:
      *   grid     — a logo per box, for long lists such as Summit partners
@@ -1220,6 +1256,26 @@ const settings = defineCollection({
       journeyNext: z.string(),
       /** Read out for a stage button: "{from} to {to}". */
       journeyStep: z.string(),
+      /**
+       * The CYH Effect animation's player and viewer (EffectBlock.astro).
+       * effectTime and effectProgressText keep {now} and {total}, in seconds.
+       */
+      effectPlay: z.string(),
+      effectPause: z.string(),
+      effectPlayAgain: z.string(),
+      effectReplay: z.string(),
+      effectControls: z.string(),
+      effectProgress: z.string(),
+      effectProgressText: z.string(),
+      effectTime: z.string(),
+      effectExpand: z.string(),
+      effectExpandLabel: z.string(),
+      effectViewer: z.string(),
+      effectFullCircle: z.string(),
+      effectFullJourney: z.string(),
+      effectZoom: z.string(),
+      effectClose: z.string(),
+      effectCloseLabel: z.string(),
       /** The advisory board carousel. */
       readLess: z.string(),
       carouselPrevious: z.string(),

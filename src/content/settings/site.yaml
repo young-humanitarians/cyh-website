@@ -177,6 +177,22 @@ ui:
   journeyPrevious: Previous step
   journeyNext: Next step
   journeyStep: "{from} to {to}"
+  effectPlay: Play
+  effectPause: Pause
+  effectPlayAgain: Play again
+  effectReplay: Replay
+  effectControls: Animation playback controls
+  effectProgress: Animation progress
+  effectProgressText: "{now} of {total} seconds"
+  effectTime: "{now} / {total} s"
+  effectExpand: Expand illustration
+  effectExpandLabel: Expand the completed illustration
+  effectViewer: Choose illustration
+  effectFullCircle: Full circle
+  effectFullJourney: Full journey
+  effectZoom: Zoom
+  effectClose: Close ×
+  effectCloseLabel: Close enlarged illustration
   readLess: Read less
   carouselPrevious: Previous
   carouselNext: Next
