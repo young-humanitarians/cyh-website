@@ -314,6 +314,12 @@ a 1200px page, 1700px, and an "On this page" sidebar beside the text.
   stages, closing statement and button are centred on the column's centre
   line. Everything else on the page keeps the single left edge; don't take
   this as licence to centre ordinary text sections.
+- **Section padding** (`--section-pad`) is 80px above and below each
+  section on a laptop, 48px on a phone. Where the colour changes, both
+  paddings show; where two sections of the same colour meet, the second
+  drops its top padding. It was 112px / 56px until December 2026, when the
+  project owner found the gaps at colour changes (about 225px on a laptop)
+  too large.
 - **Page titles and section headings** (`.title-xl`, `.title-lg`) stop at
   90% of the column, so display-size lines break a little earlier than the
   body copy below them. They sit flush left.
@@ -610,6 +616,13 @@ plain monochrome glyphs.
   (`hero.focus`) saying what has to survive the crop — usually the cardboard
   sign. `PageHeader.astro` compensates per breakpoint so the chosen point
   stays put as the window changes.
+- **The title can sit on the photo** (`hero.titleOnImage`, at the project
+  owner's request; Who We Are first). The band is then taller, one height
+  for every page that uses it (20rem on phones, up to 27rem), directly below
+  the site header. The title is white at its bottom left, in the page's own
+  column, over a black gradient that darkens only the lower part of the
+  photo. Lead and buttons, if filled in, follow below the photo; if not, the
+  photo runs straight into the first section. Photos only, not video.
 - **A hero can be a video instead of a photo** (`hero.video`). The home page
   uses one, `public/videos/cyh-intro-lights.webm`, in place of its photo band
   and the red ticker strip that ran across it. A video banner keeps its own

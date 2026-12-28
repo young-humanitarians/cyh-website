@@ -925,6 +925,11 @@ export default config({
               ],
               defaultValue: 'middle',
             }),
+            titleOnImage: fields.checkbox({
+              label: 'Title on the photo',
+              description:
+                'Shows the page title in white over the bottom of a taller photo band. Photos only, not video. Off: a slim photo band with the title below it.',
+            }),
             actions: actionArray(),
             ticker: fields.object(
               {

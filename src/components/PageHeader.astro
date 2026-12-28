@@ -48,6 +48,11 @@ interface Props {
    * home page heading's measured width; see `.page-header__title--fit`.
    */
   fitTitle?: boolean;
+  /**
+   * The title in white over the bottom of a taller photo band, instead of
+   * below a slim one. Photos only: with a video it is ignored.
+   */
+  titleOnImage?: boolean;
 }
 
 const {
@@ -65,7 +70,10 @@ const {
   ticker,
   theme = 'white',
   fitTitle = false,
+  titleOnImage = false,
 } = Astro.props;
+
+const overlay = Boolean(titleOnImage && image && !video);
 
 /**
  * Where in the photo, top to bottom, the band should be centred. Positions in
@@ -110,8 +118,19 @@ function objectPosition(
   return `${(Math.min(1, Math.max(0, position)) * 100).toFixed(1)}%`;
 }
 
+/*
+ * The taller band of a page whose title sits on the photo; it must match the
+ * height of `.page-header--overlay .page-header__banner` below at each of
+ * these widths, or the focal point drifts.
+ */
+const OVERLAY_BANDS = [
+  { name: 'sm', width: 390, height: 320 },
+  { name: 'md', width: 880, height: 320 },
+  { name: 'lg', width: 1440, height: 432 },
+] as const;
+
 const bandPositions = image
-  ? BANDS.map(
+  ? (overlay ? OVERLAY_BANDS : BANDS).map(
       (band) =>
         `--hero-${band.name}: ${objectPosition(FOCUS_POSITION[focus], band, image.height / image.width)}`,
     ).join('; ')
@@ -120,6 +139,9 @@ const bandPositions = image
 const tickerText = ticker?.text;
 const { ui } = await getSiteSettings();
 const hasBanner = Boolean(video || image);
+/* Below an overlaid title, only what the editor actually filled in. */
+const hasBody = !overlay || Boolean(lead) || actions.length > 0;
+const titleClass = ['title-xl', fitTitle && 'page-header__title--fit'];
 /* Browsers play the first source they can, so the preferred file comes first. */
 const videoSources = [video, videoFallback]
   .filter((path): path is string => Boolean(path))
@@ -127,7 +149,12 @@ const videoSources = [video, videoFallback]
 ---
 
 <div
-  class:list={['page-header', hasBanner && 'page-header--banner']}
+  class:list={[
+    'page-header',
+    hasBanner && 'page-header--banner',
+    overlay && 'page-header--overlay',
+    overlay && !hasBody && 'page-header--bare',
+  ]}
   data-theme={theme === 'white' ? undefined : theme}
 >
   {
@@ -183,21 +210,34 @@ const videoSources = [video, videoFallback]
           widths={[640, 1000]}
           sizes="100vw"
           loading="eager"
+          fetchpriority={overlay ? 'high' : undefined}
         />
         {tickerText && <HeroTicker text={tickerText} href={ticker?.href} overlay />}
+        {overlay && (
+          <div class="page-header__overlay">
+            <div class="wrap stack" style="--flow: var(--s-3)">
+              {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+              <h1 class:list={titleClass}>{heading ?? title}</h1>
+            </div>
+          </div>
+        )}
       </figure>
     )
   }
 
-  <div
-    class:list={['wrap stack', fitTitle && 'page-header__body--fit']}
-    style="--flow: var(--s-5)"
-  >
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class:list={['title-xl', fitTitle && 'page-header__title--fit']}>{heading ?? title}</h1>
-    {lead && <p class="lead" set:html={inline(lead)} />}
-    <ActionRow actions={actions} />
-  </div>
+  {
+    hasBody && (
+      <div
+        class:list={['wrap stack', fitTitle && 'page-header__body--fit']}
+        style="--flow: var(--s-5)"
+      >
+        {!overlay && eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        {!overlay && <h1 class:list={titleClass}>{heading ?? title}</h1>}
+        {lead && <p class="lead" set:html={inline(lead)} />}
+        <ActionRow actions={actions} />
+      </div>
+    )
+  }
 
   {!hasBanner && tickerText && <HeroTicker text={tickerText} href={ticker?.href} />}
 </div>
@@ -245,10 +285,67 @@ const videoSources = [video, videoFallback]
    * monitor for a portrait photo. It is what keeps the home page's ticker off
    * the two lines of the cardboard sign at every size.
    */
+  /*
+   * -- title on the photo --
+   *
+   * A taller band, directly below the site header. One height for every
+   * interior page that uses it: 20rem on
+   * phones, growing with the window to 27rem. The title sits at its bottom
+   * left, in the page's own column, so it lines up with the text below.
+   */
+  .page-header--overlay .page-header__banner {
+    height: clamp(20rem, 30vw, 27rem);
+  }
+
+  /* Nothing filled in below the title: the photo runs straight into the
+     first section. */
+  .page-header--bare {
+    padding-block-end: 0;
+  }
+
+  .page-header--bare .page-header__banner {
+    margin-block-end: 0;
+  }
+
+  /*
+   * A dark wash over the lower part of the photo only, so white text reads
+   * on any picture (design-rules §9) while the top stays as photographed.
+   * It sits on the frame, not the image, so the image's scroll drift does
+   * not move it.
+   */
+  .page-header__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    padding-block-end: var(--s-6);
+    color: var(--c-white);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0) 70%);
+  }
+
+  .page-header__overlay .wrap {
+    width: 100%;
+  }
+
+  .page-header__overlay h1,
+  .page-header__overlay .eyebrow {
+    color: var(--c-white);
+  }
+
+  /*
+   * Taller than the frame by twice the scroll drift, and pulled up by one
+   * drift, so the photo still covers the frame at both ends of its travel.
+   * --hero-drift is only set where the drift runs (global.css), so
+   * elsewhere this is exactly the frame. Set here rather than in global.css
+   * because this rule outranks that one: there, the photo stayed frame
+   * height and left a strip at the bottom of every banner.
+   */
   .page-header__banner :global(img) {
     display: block;
     width: 100%;
-    height: 100%;
+    height: calc(100% + 2 * var(--hero-drift, 0px));
+    margin-block-start: calc(var(--hero-drift, 0px) * -1);
     object-fit: cover;
     object-position: center var(--hero-sm);
   }

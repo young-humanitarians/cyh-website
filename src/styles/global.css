@@ -69,6 +69,15 @@
   --s-7: 3rem;
   --s-8: 4rem;
   --s-9: clamp(3.5rem, 2rem + 6vw, 7rem);
+  /*
+   * Above and below every section: 80px on a laptop, 48px on a phone. Was
+   * --s-9 (112px / 56px), which the project owner found too much: where the
+   * colour changes both paddings show, and the gap from one section's last
+   * line to the next heading reached about 225px, a quarter of a laptop
+   * screen. Its own token so the gap between text columns, which also uses
+   * --s-9, is not affected.
+   */
+  --section-pad: clamp(3rem, 1.5rem + 4vw, 5rem);
 
   /* -- Layout -- */
   /*
@@ -274,17 +283,17 @@ main[data-width='reading'] {
 }
 
 .section {
-  padding-block: var(--s-9);
+  padding-block: var(--section-pad);
   background: var(--c-bg);
   color: var(--c-fg);
 }
 
 /*
  * Two sections of the same colour meeting stack both their paddings, so a run
- * of text sections is separated by twice --s-9 — on a wide screen, 224px of
- * nothing between one paragraph and the next. Where the colour does not
+ * of text sections would be separated by twice --section-pad — on a wide
+ * screen, 160px of nothing between one paragraph and the next. Where the colour does not
  * change there is no edge to announce, so the second section drops its top
- * padding and the pair is separated by a single --s-9.
+ * padding and the pair is separated by a single --section-pad.
  *
  * A change of colour keeps both paddings: that space is what makes a black
  * band read as a band rather than as a run-on.

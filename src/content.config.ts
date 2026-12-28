@@ -650,6 +650,12 @@ const pages = defineCollection({
               'bottom',
             ])
             .default('middle'),
+          /**
+           * The page title in white over the bottom of a taller photo band,
+           * instead of a slim band with the title below it. Photos only,
+           * not video.
+           */
+          titleOnImage: z.boolean().default(false),
           actions: z.array(action).default([]),
           /**
            * Optional attention strip laid across the hero image, repeating
