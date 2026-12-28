@@ -18,7 +18,8 @@ import type { Block } from '~/lib/blocks';
  * The drawings are decoration; the labels carry the meaning.
  *
  * One row on wide screens (up to 170px an item); the items wrap on narrow
- * ones, centred. No cards, rules, circles or motion, as the owner asked.
+ * ones, centred. The drawings are 95px (66px on phones), 35% smaller than
+ * the reference's, at the owner's request. No cards, rules, circles or motion, as the owner asked.
  */
 interface Props {
   block: Block<'contexts'>;
@@ -110,7 +111,7 @@ const labelId = anchor ? `${anchor}-heading` : undefined;
 
   .contexts__item {
     display: grid;
-    grid-template-rows: 146px auto;
+    grid-template-rows: 95px auto;
     align-items: start;
     justify-items: center;
     flex: 1 1 130px;
@@ -133,7 +134,7 @@ const labelId = anchor ? `${anchor}-heading` : undefined;
 
   .contexts__drawing {
     display: block;
-    width: min(100%, 146px);
+    width: min(100%, 95px);
     aspect-ratio: 1;
     background-image: var(--contexts-sheet);
     background-size: var(--contexts-size);
@@ -153,13 +154,13 @@ const labelId = anchor ? `${anchor}-heading` : undefined;
 
     .contexts__item {
       flex: 0 0 clamp(96px, 26vw, 146px);
-      grid-template-rows: 102px auto;
+      grid-template-rows: 66px auto;
       gap: 7px;
       font-size: clamp(13px, 3.5vw, 16px);
     }
 
     .contexts__drawing {
-      width: min(100%, 102px);
+      width: min(100%, 66px);
     }
   }
 </style>
