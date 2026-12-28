@@ -473,10 +473,13 @@ beside a `#F7F7F7` section (§2). The highlight is driven by an
 IntersectionObserver, not a scroll listener.
 
 From 68.75rem (1100px) the list floats in the left margin and stays in view
-as the sections scroll. The sections' text column narrows on both sides to
-make room, so it stays centred; only where that would leave under 50rem of
-text does the right margin shrink back to the gutter. On wide screens the
-window's own margin is used first. Band backgrounds still run full width.
+as the sections scroll. The sections' text column narrows on the left to
+make room, and keeps the normal gutter on the right, so the text and
+content run to the same right edge as on every other page; on wide screens
+the window's own margin is used first. The column used to narrow on both
+sides to stay centred, but on a laptop that left about a sixth of the
+screen empty on the right, so the project owner chose the wider, slightly
+off-centre column in December 2026. Don't mirror the padding again. Band backgrounds still run full width.
 Narrower screens get a small "On this page" button floating at the bottom
 right while the sections scroll, opening the list upwards; it never covers
 the footer. Not a full-width bar, and not a sidebar that waits for a 2000px
