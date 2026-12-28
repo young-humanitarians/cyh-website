@@ -925,6 +925,18 @@ export default config({
               ],
               defaultValue: 'middle',
             }),
+            focusX: fields.integer({
+              label: 'Exact focal point: across (%)',
+              description:
+                'Optional. 0 is the left edge of the photo, 100 the right. Filling in either exact value replaces the focal point above; an empty one counts as 50.',
+              validation: { min: 0, max: 100 },
+            }),
+            focusY: fields.integer({
+              label: 'Exact focal point: down (%)',
+              description:
+                'Optional. 0 is the top of the photo, 100 the bottom. Who We Are uses 28.',
+              validation: { min: 0, max: 100 },
+            }),
             titleOnImage: fields.checkbox({
               label: 'Title on the photo',
               description:

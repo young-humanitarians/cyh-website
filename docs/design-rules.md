@@ -617,12 +617,21 @@ plain monochrome glyphs.
   sign. `PageHeader.astro` compensates per breakpoint so the chosen point
   stays put as the window changes.
 - **The title can sit on the photo** (`hero.titleOnImage`, at the project
-  owner's request; Who We Are first). The band is then taller, one height
-  for every page that uses it (20rem on phones, up to 27rem), directly below
-  the site header. The title is white at its bottom left, in the page's own
-  column, over a black gradient that darkens only the lower part of the
-  photo. Lead and buttons, if filled in, follow below the photo; if not, the
-  photo runs straight into the first section. Photos only, not video.
+  owner's request; Who We Are first). This is the "Lighter photograph"
+  concept the owner chose in December 2026, one shape for every page that
+  uses it. The band runs directly below the site header,
+  `clamp(340px, 32vw, 560px)` tall. The title is white at its bottom left,
+  in the page's own column, `clamp(36px, 3.5vw, 56px)`, with a red
+  (`#ED000C`) rule 48 × 3px set 13px below it. Behind the title, a radial
+  black wash from the bottom left corner (75% to 25% to clear by 65%) keeps
+  the rest of the photo as photographed. Up to 620px wide: a
+  `clamp(250px, 68vw, 365px)` band, a `clamp(32px, 8vw, 42px)` title and a
+  37 × 2px rule 8px below it. Lead and buttons, if filled in, follow below
+  the photo. If not, the photo runs straight into the first section, whose
+  top padding then shrinks to `clamp(44px, 4.2vw, 66px)`. Photos only, not
+  video. An exact focal point (`hero.focusX`, `hero.focusY`, in percent)
+  sets the crop directly and overrides `hero.focus`; Who We Are uses
+  50% 28%.
 - **A hero can be a video instead of a photo** (`hero.video`). The home page
   uses one, `public/videos/cyh-intro-lights.webm`, in place of its photo band
   and the red ticker strip that ran across it. A video banner keeps its own

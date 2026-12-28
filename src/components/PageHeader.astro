@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import ActionRow from '~/components/ActionRow.astro';
 import HeroTicker from '~/components/HeroTicker.astro';
@@ -33,6 +33,13 @@ interface Props {
   imageAlt?: string | undefined;
   /** Which part of the photo the banner is centred on. */
   focus?: Focus;
+  /**
+   * An exact focal point, in percent across and down the photo, used as the
+   * image's `object-position` at every width. Either one set overrides
+   * `focus`; the other then defaults to 50.
+   */
+  focusX?: number | null | undefined;
+  focusY?: number | null | undefined;
   /** A silent looping video under public/, shown in place of the image. */
   video?: string | undefined;
   /** The same video in a format every browser plays, tried second. */
@@ -63,6 +70,8 @@ const {
   image,
   imageAlt,
   focus = 'middle',
+  focusX,
+  focusY,
   video,
   videoFallback,
   videoLabel,
@@ -124,17 +133,61 @@ function objectPosition(
  * these widths, or the focal point drifts.
  */
 const OVERLAY_BANDS = [
-  { name: 'sm', width: 390, height: 320 },
-  { name: 'md', width: 880, height: 320 },
-  { name: 'lg', width: 1440, height: 432 },
+  { name: 'sm', width: 390, height: 265 },
+  { name: 'md', width: 880, height: 340 },
+  { name: 'lg', width: 1440, height: 461 },
 ] as const;
 
-const bandPositions = image
-  ? (overlay ? OVERLAY_BANDS : BANDS).map(
+const exactFocus = focusX != null || focusY != null;
+
+const bandPositions = !image
+  ? undefined
+  : exactFocus
+    ? [
+        `--hero-x: ${focusX ?? 50}%`,
+        ...BANDS.map((band) => `--hero-${band.name}: ${focusY ?? 50}%`),
+      ].join('; ')
+    : (overlay ? OVERLAY_BANDS : BANDS).map(
       (band) =>
         `--hero-${band.name}: ${objectPosition(FOCUS_POSITION[focus], band, image.height / image.width)}`,
-    ).join('; ')
-  : undefined;
+      ).join('; ');
+
+/*
+ * A photo with the title on it fills the window at every width, so its
+ * srcset must reach the window's full width, not the 1000px reading column:
+ * up to 3840px, a 1920px window at double density. `sizes="100vw"` lets the
+ * browser pick by window width and pixel density.
+ *
+ * Upload the photographer's full-resolution original; WebP copies are made
+ * from it at each width, never larger than the original, at quality 85 so
+ * the full-width photo stays crisp. A WebP or AVIF no wider than 3840px is
+ * itself offered as the largest size, unresized and not recompressed.
+ */
+const OVERLAY_WIDTHS = [640, 1024, 1440, 1920, 2560, 3200, 3840];
+const OVERLAY_QUALITY = 85;
+const serveOriginal =
+  image !== undefined &&
+  (image.format === 'webp' || image.format === 'avif') &&
+  image.width <= 3840;
+const overlayCopies =
+  overlay && image
+    ? await Promise.all(
+        OVERLAY_WIDTHS.filter((w) => (serveOriginal ? w < image.width : w <= image.width)).map(
+          async (w) => ({
+            width: w,
+            src: (await getImage({ src: image, width: w, format: 'webp', quality: OVERLAY_QUALITY })).src,
+          }),
+        ),
+      )
+    : [];
+const overlaySources =
+  overlay && image
+    ? [...overlayCopies, ...(serveOriginal ? [{ width: image.width, src: image.src }] : [])]
+    : [];
+const overlaySrcset = overlaySources.map((s) => `${s.src} ${s.width}w`).join(', ') || undefined;
+/* For the rare browser without srcset: the copy closest to 1920px. */
+const overlayFallback =
+  overlaySources.find((s) => s.width >= 1920)?.src ?? overlaySources.at(-1)?.src;
 
 const tickerText = ticker?.text;
 const { ui } = await getSiteSettings();
@@ -204,14 +257,27 @@ const videoSources = [video, videoFallback]
   {
     !video && image && (
       <figure class="page-header__banner" style={bandPositions}>
-        <Image
-          src={image}
-          alt={imageAlt ?? ''}
-          widths={[640, 1000]}
-          sizes="100vw"
-          loading="eager"
-          fetchpriority={overlay ? 'high' : undefined}
-        />
+        {overlay ? (
+          <img
+            src={overlayFallback}
+            srcset={overlaySrcset}
+            sizes="100vw"
+            width={image.width}
+            height={image.height}
+            alt={imageAlt ?? ''}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        ) : (
+          <Image
+            src={image}
+            alt={imageAlt ?? ''}
+            widths={[640, 1000]}
+            sizes="100vw"
+            loading="eager"
+          />
+        )}
         {tickerText && <HeroTicker text={tickerText} href={ticker?.href} overlay />}
         {overlay && (
           <div class="page-header__overlay">
@@ -288,13 +354,15 @@ const videoSources = [video, videoFallback]
   /*
    * -- title on the photo --
    *
-   * A taller band, directly below the site header. One height for every
-   * interior page that uses it: 20rem on
-   * phones, growing with the window to 27rem. The title sits at its bottom
-   * left, in the page's own column, so it lines up with the text below.
+   * The "Lighter photograph" concept the owner chose (December 2026), one
+   * shape for every interior page that uses it. A taller band directly
+   * below the site header: 340px, growing with the window to 560px. The
+   * title sits at its bottom left, in the page's own column, so it lines up
+   * with the text below. Phones (up to 620px) follow the concept's own
+   * phone treatment further down.
    */
   .page-header--overlay .page-header__banner {
-    height: clamp(20rem, 30vw, 27rem);
+    height: clamp(21.25rem, 32vw, 35rem);
   }
 
   /* Nothing filled in below the title: the photo runs straight into the
@@ -308,10 +376,10 @@ const videoSources = [video, videoFallback]
   }
 
   /*
-   * A dark wash over the lower part of the photo only, so white text reads
-   * on any picture (design-rules §9) while the top stays as photographed.
-   * It sits on the frame, not the image, so the image's scroll drift does
-   * not move it.
+   * A dark wash only around the title, in the bottom left corner, so white
+   * text reads on any picture (design-rules §9) while the rest of the photo
+   * stays as photographed. It sits on the frame, not the image, so the
+   * image's scroll drift does not move it.
    */
   .page-header__overlay {
     position: absolute;
@@ -319,9 +387,67 @@ const videoSources = [video, videoFallback]
     z-index: 1;
     display: flex;
     align-items: flex-end;
-    padding-block-end: var(--s-6);
+    padding-block-end: clamp(1.75rem, 3.6vw, 3.25rem);
     color: var(--c-white);
-    background: linear-gradient(to top, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0) 70%);
+    background: radial-gradient(
+      ellipse at 12% 100%,
+      rgb(0 0 0 / 0.75),
+      rgb(0 0 0 / 0.25) 35%,
+      rgb(0 0 0 / 0) 65%
+    );
+  }
+
+  .page-header__overlay h1 {
+    font-size: clamp(2.25rem, 3.5vw, 3.5rem);
+    line-height: 1.2;
+    font-weight: 500;
+  }
+
+  /* A short red rule under the title. */
+  .page-header__overlay h1::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-block-start: 13px;
+    background: var(--c-red);
+  }
+
+  /* Phones: a band in proportion to the screen, a smaller title and rule. */
+  @media (max-width: 38.75rem) {
+    .page-header--overlay .page-header__banner {
+      height: clamp(15.625rem, 68vw, 22.8125rem);
+    }
+
+    .page-header__overlay {
+      padding-block-end: 1.5rem;
+    }
+
+    .page-header__overlay h1 {
+      font-size: clamp(2rem, 8vw, 2.625rem);
+    }
+
+    .page-header__overlay h1::after {
+      width: 37px;
+      height: 2px;
+      margin-block-start: 8px;
+    }
+  }
+
+  /*
+   * The photo is already a strong opening, so the first section below it
+   * starts closer than the usual section padding (--section-pad).
+   */
+  /* `~`, not `+`: this component's own <script> sits between them. */
+  :global(.page-header--bare ~ .section:first-of-type),
+  :global(.page-header--bare ~ .with-sidenav > .section:first-of-type) {
+    padding-block-start: clamp(2.75rem, 4.2vw, 4.125rem);
+    /*
+     * No rise into place (band-slide, global.css): this band is already on
+     * screen when the page opens, part way through its travel, so it would
+     * sit below the photo with a strip of white between them.
+     */
+    animation-name: none;
   }
 
   .page-header__overlay .wrap {
@@ -347,18 +473,18 @@ const videoSources = [video, videoFallback]
     height: calc(100% + 2 * var(--hero-drift, 0px));
     margin-block-start: calc(var(--hero-drift, 0px) * -1);
     object-fit: cover;
-    object-position: center var(--hero-sm);
+    object-position: var(--hero-x, center) var(--hero-sm);
   }
 
   @media (min-width: 48rem) {
     .page-header__banner :global(img) {
-      object-position: center var(--hero-md);
+      object-position: var(--hero-x, center) var(--hero-md);
     }
   }
 
   @media (min-width: 62rem) {
     .page-header__banner :global(img) {
-      object-position: center var(--hero-lg);
+      object-position: var(--hero-x, center) var(--hero-lg);
     }
   }
 

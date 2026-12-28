@@ -651,6 +651,12 @@ const pages = defineCollection({
             ])
             .default('middle'),
           /**
+           * An exact focal point in percent, across and down the photo.
+           * Either one set overrides `focus`. See PageHeader.astro.
+           */
+          focusX: z.number().int().min(0).max(100).nullish(),
+          focusY: z.number().int().min(0).max(100).nullish(),
+          /**
            * The page title in white over the bottom of a taller photo band,
            * instead of a slim band with the title below it. Photos only,
            * not video.
