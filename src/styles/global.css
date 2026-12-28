@@ -340,6 +340,12 @@ main[data-width='reading'] {
   border: 0;
 }
 
+/*
+ * Invisible until a keyboard user tabs to it. Clipped rather than moved
+ * above the page: shifted up, it showed during the trackpad's bounce past
+ * the top of the page on Macs. Shown on :focus-visible only, so a click or
+ * a script moving focus never brings it up.
+ */
 .skip-link {
   position: absolute;
   inset-inline-start: var(--s-4);
@@ -350,11 +356,20 @@ main[data-width='reading'] {
   color: var(--c-white);
   font-weight: 500;
   border-radius: var(--radius);
-  transform: translateY(-200%);
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.skip-link:focus {
-  transform: none;
+/* The skip link's target takes focus, but needs no ring of its own. */
+main:focus {
+  outline: none;
+}
+
+.skip-link:focus-visible {
+  clip-path: none;
+  opacity: 1;
+  pointer-events: auto;
   color: var(--c-white);
 }
 

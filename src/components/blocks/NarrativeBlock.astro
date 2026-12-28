@@ -43,13 +43,17 @@ const animations = import.meta.glob<{ default: (props: Record<string, unknown>) 
   { eager: true },
 );
 const animation = (file: string) => animations[`/src/assets/animations/${file}`]?.default;
+
+/** Closing paragraph, then buttons, then nothing: see the last CSS rule. */
+const endsInActions =
+  parts.at(-1)?.discriminant === 'actions' && parts.at(-2)?.discriminant === 'closing';
 ---
 
 <Section {...section} heading={heading}>
   {parts.length === 0 && placeholder && <Placeholder text={placeholder} />}
   {
     parts.length > 0 && (
-      <div class="nv">
+      <div class:list={['nv', endsInActions && 'nv--ends-in-actions']}>
         {parts.map((part) => {
           switch (part.discriminant) {
             case 'paragraph':
@@ -372,5 +376,15 @@ const animation = (file: string) => animations[`/src/assets/animations/${file}`]
 
   .nv > .nv__closing + :global(.button-row) {
     margin-block-start: var(--s-7);
+  }
+
+  /*
+   * Buttons that end the section sit midway between the closing text and the
+   * section's edge, instead of above the usual --s-9. The 0.35em is the
+   * empty part of the text's last line, below its letters, which adds to the
+   * gap above the buttons.
+   */
+  :global(.section:has(.nv--ends-in-actions)) {
+    padding-block-end: calc(var(--s-7) + 0.35em);
   }
 </style>
