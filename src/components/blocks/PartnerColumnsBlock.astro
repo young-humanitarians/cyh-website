@@ -194,6 +194,14 @@ function domain(url: string): string {
     --pc-gap: clamp(5rem, 13vw, 16rem);
     /* How far the line runs on below the links before it branches. */
     --pc-tail: var(--s-8);
+    /*
+     * The band from the bridge heading to the line above the closing call
+     * to action (text, logo carousel, Summit feature): halfway between the
+     * two partner columns' width and the full column, at the owner's
+     * request (it had matched the columns and read as too narrow). On
+     * screens narrower than the columns it simply fills the column.
+     */
+    --pc-band: calc((55rem + var(--pc-gap) + 100%) / 2);
   }
 
   .pc {
@@ -263,19 +271,18 @@ function domain(url: string): string {
 
   /* The partner logo carousel under the text. */
   .pc__logos {
-    /* No wider than the text above it, plus 4px a side (owner's limit);
-       on narrower screens both simply fill the column. */
-    max-width: calc(55rem + var(--pc-gap) + 8px);
+    /* No wider than the text above it, plus 4px a side (owner's limit). */
+    max-width: calc(var(--pc-band) + 8px);
     margin: var(--s-7) auto 0;
   }
 
   /* The closing feature: text over the photos on narrow screens, beside
-     them on wide ones, as wide as the text above. */
+     them on wide ones, as wide as the text above (see --pc-band). */
   .pc__feature {
     display: grid;
     gap: var(--s-6);
     align-items: center;
-    max-width: calc(55rem + var(--pc-gap));
+    max-width: var(--pc-band);
     margin: var(--s-8) auto 0;
   }
 
@@ -343,10 +350,9 @@ function domain(url: string): string {
     animation-name: none;
   }
 
-  /* The text under the bridge heading spans the two columns exactly: its
-     left edge is the ICRC text's, its right edge the MSF text's. */
+  /* The text under the bridge heading, as wide as the band (see --pc-band). */
   .pc__bridge-text {
-    max-width: calc(55rem + var(--pc-gap));
+    max-width: var(--pc-band);
     margin: var(--s-7) auto 0;
   }
 
