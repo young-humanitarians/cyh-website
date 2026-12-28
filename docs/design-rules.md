@@ -858,7 +858,10 @@ Its colours are the palette's only: the four series are black cross-hatch,
 black dots on white, dark red with red hatching, and red at 28% opacity.
 Each has its own pattern, so they stay distinct in greyscale and for
 colour-blind readers. These replace the greys and pink of the owner's
-reference file.
+reference file. Its source is a citation bubble on a red "1" after the
+chart title (and after the claim in the paragraph above), the same as on
+Mission & Vision, rather than a footnote under the chart, at the owner's
+request. The bubble behaviour is shared (`CiteBubbles.astro`).
 
 **The three Mission & Vision drawings** on Who We Are (the crack, the
 sphere of influence and the red thread, `cyh-crack-animation.svg`,

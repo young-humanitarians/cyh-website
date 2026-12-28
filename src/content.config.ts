@@ -90,6 +90,23 @@ const seo = z
 const paragraphs = z.array(z.string()).default([]);
 
 /**
+ * Sources a block's text cites as `[1](cite:<id>)`: a small red number that
+ * opens the reference in a bubble on hover, focus and tap (see inline.ts).
+ */
+const citationList = z
+  .array(
+    z.object({
+      /** What the text cites it by, as `[1](cite:<id>)`. */
+      id: z.string(),
+      /** The reference. Inline markup (*italic*, [links](…)) is allowed. */
+      text: z.string(),
+      linkLabel: optionalText,
+      href: optionalText,
+    }),
+  )
+  .default([]);
+
+/**
  * One stage of a pathways diagram: a title, a sentence and an optional
  * illustration.
  *
@@ -313,8 +330,10 @@ const block = ({ image }: SchemaContext) =>
         before: paragraphs,
         after: paragraphs,
         justify: z.boolean().default(false),
+        /** Sources the paragraphs and the chart title cite as `[1](cite:<id>)`. */
+        citations: citationList,
         chart: z.object({
-          /** Shown above the chart. */
+          /** Shown above the chart. May end in a citation, `[1](cite:<id>)`. */
           title: optionalText,
           /** What the chart shows, for screen readers ("State-based conflicts"). */
           label: optionalText,
@@ -609,18 +628,7 @@ const block = ({ image }: SchemaContext) =>
       value: z.object({
         ...blockBase,
         parts: z.array(narrativePart).default([]),
-        citations: z
-          .array(
-            z.object({
-              /** What paragraphs cite it by, as `[1](cite:<id>)`. */
-              id: z.string(),
-              /** The reference. Inline markup (*italic*) is allowed. */
-              text: z.string(),
-              linkLabel: optionalText,
-              href: optionalText,
-            }),
-          )
-          .default([]),
+        citations: citationList,
       }),
     }),
 

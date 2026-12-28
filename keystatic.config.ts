@@ -93,6 +93,18 @@ const statsArray = fields.array(
   { label: 'Numbers', itemLabel: (props) => props.fields.value.value || 'Number' },
 );
 
+/** Sources cited in the text as [1](cite:<id>); see src/lib/inline.ts. */
+const citationsField = () =>
+  fields.array(
+    fields.object({
+      id: fields.text({ label: 'Id', description: 'Short and unique, e.g. hijazi. Text cites it as [1](cite:hijazi).' }),
+      text: fields.text({ label: 'Reference', multiline: true, description: '*italic* and [links](https://…) work, e.g. for a report title or a DOI.' }),
+      linkLabel: fields.text({ label: 'Link text', description: 'e.g. Read the report (PDF)' }),
+      href: fields.text({ label: 'Link address' }),
+    }),
+    { label: 'Citations', itemLabel: (props) => props.fields.id.value || 'Citation' },
+  );
+
 const paragraphArray = (label = 'Paragraphs') =>
   fields.array(fields.text({ label: 'Paragraph', multiline: true }), {
     label,
@@ -353,9 +365,13 @@ const sectionsField = fields.array(
         before: paragraphArray('Paragraphs above the chart'),
         after: paragraphArray('Paragraphs below the chart'),
         justify: fields.checkbox({ label: 'Justify the paragraphs' }),
+        citations: citationsField(),
         chart: fields.object(
           {
-            title: fields.text({ label: 'Chart title' }),
+            title: fields.text({
+              label: 'Chart title',
+              description: 'May end in a citation, e.g. "… 1946–2025[1](cite:ucdp)".',
+            }),
             label: fields.text({
               label: 'What it shows, for screen readers',
               description: 'A short name, e.g. "State-based conflicts". The years are added automatically.',
@@ -808,15 +824,7 @@ const sectionsField = fields.array(
               NARRATIVE_PARTS.find((part) => part.value === props.discriminant)?.label ?? 'Part',
           },
         ),
-        citations: fields.array(
-          fields.object({
-            id: fields.text({ label: 'Id', description: 'Short and unique, e.g. hijazi. Paragraphs cite it as [1](cite:hijazi).' }),
-            text: fields.text({ label: 'Reference', multiline: true, description: '*italic* works, e.g. for a report title.' }),
-            linkLabel: fields.text({ label: 'Link text', description: 'e.g. Read the report (PDF)' }),
-            href: fields.text({ label: 'Link address' }),
-          }),
-          { label: 'Citations', itemLabel: (props) => props.fields.id.value || 'Citation' },
-        ),
+        citations: citationsField(),
       }),
       cta: fields.object({
         ...sectionBase,

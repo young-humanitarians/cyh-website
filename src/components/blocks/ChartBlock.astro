@@ -1,7 +1,8 @@
 ---
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
-import { inline } from '~/lib/inline';
+import CiteBubbles from '~/components/CiteBubbles.astro';
+import { inline, type Citation } from '~/lib/inline';
 import { getSiteSettings } from '~/lib/site';
 import type { Block } from '~/lib/blocks';
 
@@ -22,6 +23,10 @@ import type { Block } from '~/lib/blocks';
  * told apart by pattern as well as colour, so they also read in greyscale
  * and for colour-blind readers.
  *
+ * The paragraphs and the chart title can cite a source as `[1](cite:id)`,
+ * the same hover bubble as on Mission & Vision (CiteBubbles.astro); the
+ * citations are listed on the block.
+ *
  * The figures live in the page's content as one line per year; they are
  * checked here at build time, so a typo fails the build instead of drawing
  * a wrong chart.
@@ -31,8 +36,16 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { before, after, justify, chart, placeholder, ...section } = block;
+const { before, after, justify, citations, chart, placeholder, ...section } = block;
 const { ui } = await getSiteSettings();
+
+const cites = {
+  entries: new Map<string, Citation>(citations.map(({ id, ...citation }) => [id, citation])),
+  label: ui.source,
+};
+const render = (text: string) => inline(text, true, cites);
+/* The title without its citation marker, for screen-reader labels. */
+const plainTitle = chart.title?.replace(/\[[^\]]*\]\(cite:[^)]*\)/g, '').trim();
 
 const series = chart.series;
 const rows = chart.data
@@ -63,7 +76,7 @@ const titleId = `${uid}-title`;
 
 <Section {...section}>
   <div class:list={['chart-text', justify && 'chart-text--justify']}>
-    {before.map((paragraph) => <p set:html={inline(paragraph)} />)}
+    {before.map((paragraph) => <p set:html={render(paragraph)} />)}
 
     {!hasChart && placeholder && <Placeholder text={placeholder} />}
 
@@ -71,22 +84,20 @@ const titleId = `${uid}-title`;
       hasChart && (
         <figure
           class="area-chart"
-          aria-labelledby={chart.title ? titleId : undefined}
+          aria-label={plainTitle || undefined}
           data-area-chart
           data-uid={uid}
           data-rows={JSON.stringify(rows)}
           data-series={JSON.stringify(series)}
           data-ymax={yMax}
-          data-label={chart.label ?? chart.title ?? ''}
+          data-label={chart.label ?? plainTitle ?? ''}
           data-explore={ui.chartExplore}
           data-total={ui.chartTotal}
         >
           {(chart.title || ranges.length > 1) && (
             <div class="area-chart__head">
               {chart.title && (
-                <h3 class="area-chart__title" id={titleId}>
-                  {chart.title}
-                </h3>
+                <h3 class="area-chart__title" id={titleId} set:html={render(chart.title)} />
               )}
               {ranges.length > 1 && (
                 <div class="area-chart__ranges" role="group" aria-label={ui.chartRanges}>
@@ -108,7 +119,7 @@ const titleId = `${uid}-title`;
             class="area-chart__svg"
             role="img"
             tabindex="0"
-            aria-label={`${chart.label ?? chart.title ?? ''}, ${ranges[0] ?? firstYear}–${lastYear}. ${ui.chartExplore}`}
+            aria-label={`${chart.label ?? plainTitle ?? ''}, ${ranges[0] ?? firstYear}–${lastYear}. ${ui.chartExplore}`}
           />
           {chart.summary && (
             <noscript>
@@ -124,7 +135,8 @@ const titleId = `${uid}-title`;
       )
     }
 
-    {after.map((paragraph) => <p set:html={inline(paragraph)} />)}
+    {after.map((paragraph) => <p set:html={render(paragraph)} />)}
+    <CiteBubbles />
   </div>
 </Section>
 

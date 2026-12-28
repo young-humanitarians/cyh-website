@@ -4,6 +4,7 @@ import Placeholder from '~/components/Placeholder.astro';
 import ActionRow from '~/components/ActionRow.astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline, type Citation } from '~/lib/inline';
+import CiteBubbles from '~/components/CiteBubbles.astro';
 import type { Block } from '~/lib/blocks';
 
 /**
@@ -21,7 +22,7 @@ import type { Block } from '~/lib/blocks';
  * under reduced motion it shows finished, by its own CSS.
  *
  * Paragraphs can cite a source as `[1](cite:id)`; the citations are listed
- * on the block. The script below makes the bubbles behave (see .cite in
+ * on the block. CiteBubbles.astro makes the bubbles behave (see .cite in
  * global.css).
  */
 interface Props {
@@ -126,84 +127,9 @@ const endsInActions =
                 observer.observe(art);
               }
             }
-
-            // Citation bubbles: hover, focus and tap open; Escape or a click
-            // elsewhere closes; a tap or Enter on the number keeps it open.
-            const cites = [...root.querySelectorAll('.cite')];
-            const margin = 16;
-            // Worked out from the marker and the bubble's width rather than
-            // from where the bubble lands, and against the window width read
-            // while the bubble is shut: an overhanging bubble can widen the
-            // page on phones, which would skew a measurement taken after.
-            // Before it shows, the bubble is shifted for the widest it can be
-            // (its CSS max-width), so not even one layout pass overhangs.
-            const shiftFor = (mark, w, width) => {
-              const left = mark.left + mark.width / 2 - w / 2;
-              return Math.round(Math.min(Math.max(left, margin), width - margin - w) - left);
-            };
-            const open = (cite) => {
-              for (const other of cites) if (other !== cite) close(other);
-              const width = document.documentElement.clientWidth;
-              const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-              const bubble = cite.querySelector('.cite__bubble');
-              const mark = cite.querySelector('.cite__mark').getBoundingClientRect();
-              const widest = Math.min(24 * rem, width - 2 * rem);
-              cite.style.setProperty('--cite-shift', `${shiftFor(mark, widest, width)}px`);
-              cite.setAttribute('data-open', '');
-              cite.querySelector('.cite__mark').setAttribute('aria-expanded', 'true');
-              cite.style.setProperty('--cite-shift', `${shiftFor(mark, bubble.offsetWidth, width)}px`);
-              cite.toggleAttribute('data-below', mark.top - bubble.offsetHeight < margin);
-            };
-            const close = (cite) => {
-              clearTimeout(cite.timer);
-              cite.removeAttribute('data-open');
-              delete cite.dataset.pinned;
-              cite.querySelector('.cite__mark').setAttribute('aria-expanded', 'false');
-            };
-            const later = (cite) => {
-              clearTimeout(cite.timer);
-              cite.timer = setTimeout(() => {
-                if (!cite.dataset.pinned && !cite.contains(document.activeElement)) close(cite);
-              }, 200);
-            };
-            for (const cite of cites) {
-              cite.setAttribute('data-js', '');
-              const mark = cite.querySelector('.cite__mark');
-              cite.addEventListener('pointerenter', (event) => {
-                if (event.pointerType === 'touch') return;
-                clearTimeout(cite.timer);
-                if (!cite.hasAttribute('data-open')) open(cite);
-              });
-              cite.addEventListener('pointerleave', () => later(cite));
-              cite.addEventListener('focusin', () => {
-                clearTimeout(cite.timer);
-                if (!cite.hasAttribute('data-open')) open(cite);
-              });
-              cite.addEventListener('focusout', (event) => {
-                if (!cite.contains(event.relatedTarget)) close(cite);
-              });
-              mark.addEventListener('click', () => {
-                if (cite.dataset.pinned) return close(cite);
-                open(cite);
-                cite.dataset.pinned = 'true';
-              });
-            }
-            if (cites.length) {
-              document.addEventListener('pointerdown', (event) => {
-                for (const cite of cites) if (!cite.contains(event.target)) close(cite);
-              });
-              document.addEventListener('keydown', (event) => {
-                if (event.key !== 'Escape') return;
-                for (const cite of cites) {
-                  if (!cite.hasAttribute('data-open')) continue;
-                  if (cite.contains(document.activeElement)) cite.querySelector('.cite__mark').focus();
-                  close(cite);
-                }
-              });
-              addEventListener('resize', () => cites.filter((c) => c.hasAttribute('data-open')).forEach(close));
-            }
           })();
         </script>
+        <CiteBubbles />
       </div>
     )
   }
