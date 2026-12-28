@@ -903,7 +903,11 @@ built from had grey tiles and a grey panel on white. Its motion:
 
 - The two UNICEF figures (`#ED000C`, 38–80px) rise 24px into place as they
   arrive, scroll-driven, the second a little after the first. They sit
-  between 1px black rules (the preview's were grey).
+  between 1px black rules (the preview's were grey). "yet" between them is
+  bold and centred in the gap from the end of the first figure's line to
+  the start of "58%". A wrapped line's box is wider than its words, so a
+  small script fits each line's box to its words.
+  Without JavaScript "yet" sits a few pixels right of centre.
 - The map (`cyh-map-journey.svg`) beside "We can all be humanitarians." is
   an inlined animation. Its red dotted path draws in dot by dot. Unlike the
   Mission & Vision animations, it plays **once**, when it is half on screen,

@@ -363,6 +363,37 @@ const endsInActions =
               }
             }
 
+            // Two figures: a wrapped line's box is wider than its words, which
+            // would push "yet" off centre. Fit each line's box to its words,
+            // again whenever the width changes. Without this, "yet" is a few
+            // pixels right of centre.
+            for (const figures of root.querySelectorAll('.fg')) {
+              const texts = figures.querySelectorAll('.fg__text');
+              // All released first, then all measured, then all set, so no
+              // line is measured while another still holds an old width.
+              const fit = () => {
+                for (const text of texts) text.style.width = '';
+                const widths = [...texts].map((text) => {
+                  const range = document.createRange();
+                  range.selectNodeContents(text);
+                  const rects = [...range.getClientRects()];
+                  if (!rects.length) return '';
+                  const left = Math.min(...rects.map((r) => r.left));
+                  const right = Math.max(...rects.map((r) => r.right));
+                  return `${Math.ceil(right - left)}px`;
+                });
+                texts.forEach((text, i) => (text.style.width = widths[i]));
+              };
+              fit();
+              let width = figures.clientWidth;
+              new ResizeObserver(() => {
+                if (figures.clientWidth === width) return;
+                width = figures.clientWidth;
+                fit();
+              }).observe(figures);
+              document.fonts?.ready.then(fit);
+            }
+
             // The path of stages: one step shown at a time, chosen by its
             // stage or with the arrows; the arrow keys move along the stages.
             for (const jr of root.querySelectorAll('[data-jr]')) {
@@ -724,13 +755,13 @@ const endsInActions =
 
   /*
    * Two large figures set against each other, between black rules, with
-   * the connecting word ("yet") centred between them. Each figure stands
-   * beside its line on wide screens and above it on narrower ones; the two
-   * stay side by side down to phones.
+   * the connecting word ("yet") in bold, centred in the space between the
+   * end of the first figure's line and the start of the second figure.
+   * Each figure stands beside its line on wide screens and above it on
+   * narrower ones; the two stay side by side down to phones.
    */
   .fg {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    display: flex;
     align-items: center;
     gap: var(--s-4);
     padding-block: var(--s-5);
@@ -738,6 +769,7 @@ const endsInActions =
   }
 
   .fg__item {
+    flex: 0 1 auto;
     display: flex;
     align-items: center;
     gap: var(--s-4);
@@ -765,6 +797,8 @@ const endsInActions =
   }
 
   .fg__between {
+    flex: 1 0 auto;
+    font-weight: 500;
     text-align: center;
   }
 
