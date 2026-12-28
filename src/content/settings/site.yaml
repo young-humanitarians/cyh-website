@@ -170,6 +170,9 @@ ui:
   readMore: Read more
   pauseVideo: Pause video
   playVideo: Play video
+  chartTotal: total
+  chartRanges: Chart date range
+  chartExplore: Move your pointer, tap or use left and right arrow keys to explore years.
   readLess: Read less
   carouselPrevious: Previous
   carouselNext: Next

@@ -60,6 +60,14 @@ interface Props {
    * below a slim one. Photos only: with a video it is ignored.
    */
   titleOnImage?: boolean;
+  /**
+   * With the title on the image: `dark` is white text over a dark wash (for
+   * photographs), `light` black text over a white wash (for drawings with a
+   * white ground, which a dark wash would muddy).
+   */
+  overlayTone?: 'dark' | 'light';
+  /** Holds the image still instead of letting it drift as the page scrolls. */
+  still?: boolean;
 }
 
 const {
@@ -80,6 +88,8 @@ const {
   theme = 'white',
   fitTitle = false,
   titleOnImage = false,
+  overlayTone = 'dark',
+  still = false,
 } = Astro.props;
 
 const overlay = Boolean(titleOnImage && image && !video);
@@ -192,8 +202,11 @@ const overlayFallback =
 const tickerText = ticker?.text;
 const { ui } = await getSiteSettings();
 const hasBanner = Boolean(video || image);
-/* Below an overlaid title, only what the editor actually filled in. */
-const hasBody = !overlay || Boolean(lead) || actions.length > 0;
+/*
+ * With the title on the image, the lead goes on the image under it; below
+ * the image there is then only what the editor actually filled in.
+ */
+const hasBody = !overlay || actions.length > 0;
 const titleClass = ['title-xl', fitTitle && 'page-header__title--fit'];
 /* Browsers play the first source they can, so the preferred file comes first. */
 const videoSources = [video, videoFallback]
@@ -207,6 +220,8 @@ const videoSources = [video, videoFallback]
     hasBanner && 'page-header--banner',
     overlay && 'page-header--overlay',
     overlay && !hasBody && 'page-header--bare',
+    overlay && overlayTone === 'light' && 'page-header--light',
+    still && 'page-header--still',
   ]}
   data-theme={theme === 'white' ? undefined : theme}
 >
@@ -284,6 +299,7 @@ const videoSources = [video, videoFallback]
             <div class="wrap stack" style="--flow: var(--s-3)">
               {eyebrow && <p class="eyebrow">{eyebrow}</p>}
               <h1 class:list={titleClass}>{heading ?? title}</h1>
+              {lead && <p class="page-header__subtitle" set:html={inline(lead)} />}
             </div>
           </div>
         )}
@@ -299,7 +315,7 @@ const videoSources = [video, videoFallback]
       >
         {!overlay && eyebrow && <p class="eyebrow">{eyebrow}</p>}
         {!overlay && <h1 class:list={titleClass}>{heading ?? title}</h1>}
-        {lead && <p class="lead" set:html={inline(lead)} />}
+        {!overlay && lead && <p class="lead" set:html={inline(lead)} />}
         <ActionRow actions={actions} />
       </div>
     )
@@ -413,6 +429,49 @@ const videoSources = [video, videoFallback]
     background: var(--c-red);
   }
 
+  /* The subtitle under the title and its rule, at reading size. */
+  .page-header__subtitle {
+    max-width: 34rem;
+    margin: 0;
+    font-size: var(--t-body);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .page-header__overlay .page-header__subtitle {
+    margin-block-start: var(--s-4);
+  }
+
+  /*
+   * Black title on a white wash, for drawings on a white ground. The wash is
+   * kept to the corner behind the text, so the rest of the drawing stays as
+   * drawn.
+   */
+  .page-header--light .page-header__overlay {
+    color: var(--c-black);
+    background: radial-gradient(
+      ellipse at 12% 100%,
+      rgb(255 255 255 / 0.94),
+      rgb(255 255 255 / 0.75) 30%,
+      rgb(255 255 255 / 0) 60%
+    );
+  }
+
+  .page-header--light .page-header__overlay h1,
+  .page-header--light .page-header__overlay .eyebrow {
+    color: var(--c-black);
+  }
+
+  /* No drift on scroll: the image sits centred in its frame and stays put. */
+  .page-header--still .page-header__banner {
+    --hero-drift: 0px;
+  }
+
+  .page-header--still .page-header__banner :global(img) {
+    animation-name: none;
+    translate: none;
+  }
+
   /* Phones: a band in proportion to the screen, a smaller title and rule. */
   @media (max-width: 38.75rem) {
     .page-header--overlay .page-header__banner {
@@ -431,6 +490,24 @@ const videoSources = [video, videoFallback]
       width: 37px;
       height: 2px;
       margin-block-start: 8px;
+    }
+
+    /*
+     * On a phone the title and subtitle fill most of the band's height, so
+     * a corner wash cannot reach the top of the text; the light one rises
+     * from the bottom instead, still clearing before the top of the image.
+     */
+    .page-header--light .page-header__overlay {
+      background: linear-gradient(
+        to top,
+        rgb(255 255 255 / 0.92),
+        rgb(255 255 255 / 0.8) 55%,
+        rgb(255 255 255 / 0) 92%
+      );
+    }
+
+    .page-header__subtitle {
+      font-size: var(--t-base);
     }
   }
 

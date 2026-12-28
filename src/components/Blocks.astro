@@ -16,6 +16,7 @@ import PathwaysBlock from '~/components/blocks/PathwaysBlock.astro';
 import PartnerColumnsBlock from '~/components/blocks/PartnerColumnsBlock.astro';
 import PressBlock from '~/components/blocks/PressBlock.astro';
 import NarrativeBlock from '~/components/blocks/NarrativeBlock.astro';
+import ChartBlock from '~/components/blocks/ChartBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -68,6 +69,8 @@ const blocks = flattenSections(sections);
         return <PartnerColumnsBlock block={block} />;
       case 'narrative':
         return <NarrativeBlock block={block} />;
+      case 'chart':
+        return <ChartBlock block={block} />;
     }
   })
 }

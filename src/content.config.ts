@@ -300,6 +300,44 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
+     * Running copy with a compact interactive chart between its paragraphs:
+     * a stacked area chart of up to four series over the years, revealed
+     * left to right the first time it comes into view, with a readout of
+     * each year on hover, tap and arrow keys. See ChartBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('chart'),
+      value: z.object({
+        ...blockBase,
+        /** Paragraphs above the chart and below it. */
+        before: paragraphs,
+        after: paragraphs,
+        justify: z.boolean().default(false),
+        chart: z.object({
+          /** Shown above the chart. */
+          title: optionalText,
+          /** What the chart shows, for screen readers ("State-based conflicts"). */
+          label: optionalText,
+          /** Series names, bottom of the stack first. At most four. */
+          series: z.array(z.string()).max(4).default([]),
+          /**
+           * One line per year: the year, then one whole number per series,
+           * comma-separated ("2025, 0, 8, 22, 35").
+           */
+          data: z.string().default(''),
+          /** First years of the date-range buttons; each runs to the last year. */
+          ranges: z.array(z.number().int()).default([]),
+          /** The figures in words, for readers without JavaScript. */
+          summary: optionalText,
+          /** How to explore the chart. */
+          note: optionalText,
+          /** The source, under the chart. Inline markup and links allowed. */
+          source: optionalText,
+        }),
+      }),
+    }),
+
+    /**
      * Partner logos, pulled from the `partners` collection by category.
      * `variant` picks the presentation:
      *   grid     — a logo per box, for long lists such as Summit partners
@@ -662,6 +700,14 @@ const pages = defineCollection({
            * not video.
            */
           titleOnImage: z.boolean().default(false),
+          /**
+           * With the title on the image: white text on a dark wash (`dark`,
+           * for photographs) or black text on a white wash (`light`, for
+           * drawings on a white ground).
+           */
+          overlayTone: z.enum(['dark', 'light']).default('dark'),
+          /** Holds the hero image still instead of drifting on scroll. */
+          still: z.boolean().default(false),
           actions: z.array(action).default([]),
           /**
            * Optional attention strip laid across the hero image, repeating
@@ -1025,6 +1071,10 @@ const settings = defineCollection({
       /** The hero video's pause and play button. */
       pauseVideo: z.string(),
       playVideo: z.string(),
+      /** Charts: the year's total, the range buttons, and how to explore. */
+      chartTotal: z.string(),
+      chartRanges: z.string(),
+      chartExplore: z.string(),
       /** The advisory board carousel. */
       readLess: z.string(),
       carouselPrevious: z.string(),

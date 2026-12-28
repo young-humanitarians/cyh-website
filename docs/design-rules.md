@@ -631,7 +631,16 @@ plain monochrome glyphs.
   top padding then shrinks to `clamp(44px, 4.2vw, 66px)`. Photos only, not
   video. An exact focal point (`hero.focusX`, `hero.focusY`, in percent)
   sets the crop directly and overrides `hero.focus`; Who We Are uses
-  50% 28%.
+  50% 28%. The lead, if filled in, sits on the image under the title and
+  its rule; only buttons then follow below the image.
+- **A drawing can carry the title in black** (`hero.overlayTone: light`;
+  Theory of Change, `cyh-effect-upscaled-4x.webp`). A dark wash would muddy
+  a drawing on a white ground, so the title and subtitle are black over a
+  white wash kept to the corner behind them (94% to 75% to clear by 60%).
+  On phones the text fills most of the band, so the wash rises from the
+  bottom instead and clears before the top of the image.
+  `hero.still` holds the image centred and still, without the scroll drift
+  of §10.
 - **A hero can be a video instead of a photo** (`hero.video`). The home page
   uses one, `public/videos/cyh-intro-lights.webm`, in place of its photo band
   and the red ticker strip that ran across it. A video banner keeps its own
@@ -822,6 +831,17 @@ the end of the page it would otherwise have finished before anyone reached
 it. Under reduced motion the file shows the finished drawing, and without
 JavaScript it draws once on load. It never loops, so it has no pause
 button.
+
+**The conflict chart** on Theory of Change ("A world at war",
+`ChartBlock.astro`) draws itself left to right over about two seconds the
+first time it comes into view, at the owner's request, and does not replay
+when the reader scrolls back (an `IntersectionObserver`, never a scroll
+listener). Under reduced motion, or without that API, it is drawn at once.
+Its colours are the palette's only: the four series are black cross-hatch,
+black dots on white, dark red with red hatching, and red at 28% opacity.
+Each has its own pattern, so they stay distinct in greyscale and for
+colour-blind readers. These replace the greys and pink of the owner's
+reference file.
 
 **The three Mission & Vision drawings** on Who We Are (the crack, the
 sphere of influence and the red thread, `cyh-crack-animation.svg`,

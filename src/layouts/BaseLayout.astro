@@ -60,6 +60,27 @@ const fullWidth = here === pathOnly('/') || placeholderPaths.has(here);
 
     <Font cssVariable="--font-body" preload />
     <Font cssVariable="--font-heading" preload />
+
+    {/*
+      A reload opens the page at the top, at the owner's request, instead of
+      where the reader had scrolled to (the browser's default). Only for a
+      reload without a #section in the address: a link to a section still
+      lands on it. Restoration is switched back on as the page is left, so
+      Back and Forward keep returning readers to where they were.
+    */}
+    <script is:inline>
+      (() => {
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (!nav || nav.type !== 'reload' || location.hash || !('scrollRestoration' in history)) return;
+        history.scrollRestoration = 'manual';
+        const top = () => window.scrollTo(0, 0);
+        top();
+        // The browser may already have planned the restore before this runs;
+        // it applies it while loading, so return to the top once more after.
+        addEventListener('load', () => requestAnimationFrame(top), { once: true });
+        addEventListener('pagehide', () => (history.scrollRestoration = 'auto'));
+      })();
+    </script>
   </head>
 
   <body>

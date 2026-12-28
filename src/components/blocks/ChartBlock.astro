@@ -1,0 +1,607 @@
+---
+import Section from '~/components/Section.astro';
+import Placeholder from '~/components/Placeholder.astro';
+import { inline } from '~/lib/inline';
+import { getSiteSettings } from '~/lib/site';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * Running copy with a compact interactive chart between its paragraphs
+ * (Theory of Change, "A world at war"). The chart is a stacked area chart of
+ * up to four series over the years:
+ *
+ * - it draws itself left to right the first time it comes into view, and
+ *   not again when the reader scrolls back (an IntersectionObserver, never a
+ *   scroll listener; design-rules §10). Under reduced motion it is simply
+ *   there.
+ * - pointing at it, tapping it or using the arrow keys (Home and End too)
+ *   picks a year, and the readout under it gives that year's figures.
+ * - the date-range buttons redraw it from a later first year.
+ *
+ * Colours are the site palette only (design-rules §2): the four series are
+ * told apart by pattern as well as colour, so they also read in greyscale
+ * and for colour-blind readers.
+ *
+ * The figures live in the page's content as one line per year; they are
+ * checked here at build time, so a typo fails the build instead of drawing
+ * a wrong chart.
+ */
+interface Props {
+  block: Block<'chart'>;
+}
+
+const { block } = Astro.props;
+const { before, after, justify, chart, placeholder, ...section } = block;
+const { ui } = await getSiteSettings();
+
+const series = chart.series;
+const rows = chart.data
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .map((line, index) => {
+    const values = line.split(',').map((value) => Number(value.trim()));
+    if (values.length !== series.length + 1 || values.some((value) => !Number.isInteger(value))) {
+      throw new Error(
+        `Chart "${chart.title ?? section.heading ?? ''}", figures line ${index + 1} ("${line}"): ` +
+          `expected a year and ${series.length} whole numbers, separated by commas.`,
+      );
+    }
+    return values;
+  });
+
+const hasChart = rows.length > 1 && series.length > 0;
+const firstYear = rows[0]?.[0] ?? 0;
+const lastYear = rows.at(-1)?.[0] ?? 0;
+const maxTotal = Math.max(0, ...rows.map((row) => row.slice(1).reduce((a, b) => a + b, 0)));
+/* The y axis runs to the next round ten above the highest total. */
+const yMax = Math.max(10, Math.ceil(maxTotal / 10) * 10);
+const ranges = chart.ranges.filter((year) => year >= firstYear && year < lastYear);
+const uid = `${section.anchor ?? 'chart'}-chart`;
+const titleId = `${uid}-title`;
+---
+
+<Section {...section}>
+  <div class:list={['chart-text', justify && 'chart-text--justify']}>
+    {before.map((paragraph) => <p set:html={inline(paragraph)} />)}
+
+    {!hasChart && placeholder && <Placeholder text={placeholder} />}
+
+    {
+      hasChart && (
+        <figure
+          class="area-chart"
+          aria-labelledby={chart.title ? titleId : undefined}
+          data-area-chart
+          data-uid={uid}
+          data-rows={JSON.stringify(rows)}
+          data-series={JSON.stringify(series)}
+          data-ymax={yMax}
+          data-label={chart.label ?? chart.title ?? ''}
+          data-explore={ui.chartExplore}
+          data-total={ui.chartTotal}
+        >
+          {(chart.title || ranges.length > 1) && (
+            <div class="area-chart__head">
+              {chart.title && (
+                <h3 class="area-chart__title" id={titleId}>
+                  {chart.title}
+                </h3>
+              )}
+              {ranges.length > 1 && (
+                <div class="area-chart__ranges" role="group" aria-label={ui.chartRanges}>
+                  {ranges.map((year, index) => (
+                    <button
+                      type="button"
+                      class="area-chart__range"
+                      data-start={year}
+                      aria-pressed={index === 0 ? 'true' : 'false'}
+                    >
+                      {year}–{lastYear}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <svg
+            class="area-chart__svg"
+            role="img"
+            tabindex="0"
+            aria-label={`${chart.label ?? chart.title ?? ''}, ${ranges[0] ?? firstYear}–${lastYear}. ${ui.chartExplore}`}
+          />
+          {chart.summary && (
+            <noscript>
+              <p class="area-chart__summary">{chart.summary}</p>
+            </noscript>
+          )}
+          <div class="area-chart__detail" aria-live="polite" aria-atomic="true" />
+          {chart.note && <p class="area-chart__note">{chart.note}</p>}
+          {chart.source && (
+            <figcaption class="area-chart__source" set:html={inline(chart.source)} />
+          )}
+        </figure>
+      )
+    }
+
+    {after.map((paragraph) => <p set:html={inline(paragraph)} />)}
+  </div>
+</Section>
+
+<style>
+  .chart-text {
+    max-width: var(--measure);
+  }
+
+  .chart-text > * + * {
+    margin-block-start: var(--s-5);
+  }
+
+  .chart-text--justify > p {
+    text-align: justify;
+  }
+
+  /*
+   * Compact: at most 700px wide, centred in the column, with a little more
+   * room above and below than between paragraphs so it reads as a figure.
+   */
+  .chart-text > .area-chart {
+    width: min(100%, 700px);
+    margin-inline: auto;
+    margin-block: var(--s-6) var(--s-7);
+  }
+
+  .area-chart__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-3);
+    margin-block-end: var(--s-2);
+  }
+
+  .area-chart__title {
+    margin: 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-base);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .area-chart__ranges {
+    display: flex;
+    gap: 3px;
+  }
+
+  .area-chart__range {
+    padding: 5px 8px;
+    font-family: var(--f-body);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.35;
+    white-space: nowrap;
+    color: var(--c-fg);
+    background: var(--c-white);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .area-chart__range[aria-pressed='true'] {
+    color: var(--c-red);
+    border-color: var(--c-red);
+  }
+
+  .area-chart__svg {
+    display: block;
+    width: 100%;
+    height: 215px;
+    overflow: visible;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+
+  .area-chart__svg:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 4px;
+  }
+
+  .area-chart__svg :global(text) {
+    font-family: var(--f-body);
+    font-size: 12px;
+    font-weight: 400;
+    fill: currentColor;
+  }
+
+  .area-chart__svg :global(.gridline) {
+    stroke: currentColor;
+    stroke-opacity: 0.14;
+  }
+
+  .area-chart__svg :global(.baseline) {
+    stroke: currentColor;
+    stroke-opacity: 0.6;
+  }
+
+  /* The selected year's figures, one swatch per series. */
+  .area-chart__detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px 12px;
+    min-height: 48px;
+    margin-block-start: var(--s-2);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .area-chart__detail :global(.year) {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .area-chart__detail :global(.total) {
+    font-weight: 500;
+    color: var(--c-red-dark);
+    white-space: nowrap;
+  }
+
+  .area-chart__detail :global(.legend-item) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .area-chart__detail :global(.swatch) {
+    flex: none;
+    width: 13px;
+    height: 11px;
+    border: 1px solid rgb(0 0 0 / 0.35);
+  }
+
+  .area-chart__detail :global(.swatch--0) {
+    background: repeating-linear-gradient(135deg, #000000 0 3px, #ffffff 3px 4px);
+  }
+
+  .area-chart__detail :global(.swatch--1) {
+    background:
+      radial-gradient(#000000 1px, transparent 1.5px) 0 0 / 5px 5px,
+      #ffffff;
+  }
+
+  .area-chart__detail :global(.swatch--2) {
+    background: repeating-linear-gradient(45deg, #b10000 0 5px, #ed000c 5px 7px);
+  }
+
+  .area-chart__detail :global(.swatch--3) {
+    background:
+      linear-gradient(rgb(237 0 12 / 0.28), rgb(237 0 12 / 0.28)),
+      #ffffff;
+  }
+
+  .area-chart__summary,
+  .area-chart__note,
+  .area-chart__source {
+    margin: var(--s-2) 0 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .area-chart__source :global(a) {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 43.75rem) {
+    .chart-text > .area-chart {
+      width: 100%;
+      margin-block: var(--s-4) var(--s-6);
+    }
+
+    .area-chart__svg {
+      height: 218px;
+    }
+
+    .area-chart__ranges {
+      gap: 0;
+    }
+  }
+
+  @media print {
+    .area-chart__ranges {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type Attrs = Record<string, string | number>;
+
+  const create = (tag: string, attrs: Attrs = {}) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+    return node;
+  };
+
+  const label = (x: number, y: number, text: string | number, attrs: Attrs = {}) => {
+    const node = create('text', { x, y, ...attrs });
+    node.textContent = String(text);
+    return node;
+  };
+
+  /*
+   * Year labels along the bottom: the first and last year, and round years
+   * in between, as many as fit. Round years too close to either end are
+   * dropped so labels never collide.
+   */
+  function yearTicks(start: number, end: number, width: number) {
+    const most = width < 450 ? 3 : 4;
+    for (const step of [1, 2, 5, 10, 20, 25, 50]) {
+      const inner: number[] = [];
+      for (let year = Math.ceil(start / step) * step; year < end; year += step) {
+        if (year - start >= step * 0.6 && end - year >= step * 0.6) inner.push(year);
+      }
+      if (inner.length <= most) return [start, ...inner, end];
+    }
+    return [start, end];
+  }
+
+  function setup(figure: HTMLElement) {
+    const svg = figure.querySelector<SVGSVGElement>('.area-chart__svg');
+    const detail = figure.querySelector<HTMLElement>('.area-chart__detail');
+    if (!svg || !detail) return;
+
+    const uid = figure.dataset.uid ?? 'chart';
+    const rows = JSON.parse(figure.dataset.rows ?? '[]') as number[][];
+    const series = JSON.parse(figure.dataset.series ?? '[]') as string[];
+    const yMax = Number(figure.dataset.ymax);
+    const name = figure.dataset.label ?? '';
+    const explore = figure.dataset.explore ?? '';
+    const totalWord = figure.dataset.total ?? '';
+    const buttons = [...figure.querySelectorAll<HTMLButtonElement>('.area-chart__range')];
+    const first = rows[0]![0]!;
+    const last = rows.at(-1)![0]!;
+
+    let start = Number(buttons[0]?.dataset.start ?? first);
+    let selected = last;
+    let drawn = false;
+    let progress = 0;
+    let frame = 0;
+    let dims: { W: number; L: number; pw: number; x: (year: number) => number; y: (n: number) => number } | null =
+      null;
+
+    const rowOf = (year: number) => rows.find((row) => row[0] === year) ?? rows.at(-1)!;
+    const sum = (row: number[], upTo = series.length) => row.slice(1, upTo + 1).reduce((a, b) => a + b, 0);
+
+    /* Pattern fills, ids unique per chart; the fourth series is a red tint. */
+    const fills = [`url(#${uid}-cross)`, `url(#${uid}-dots)`, `url(#${uid}-hatch)`, '#ED000C'];
+    const fillOpacity = [1, 1, 1, 0.28];
+    const strokes = ['#000000', '#000000', '#B10000', '#B10000'];
+
+    function readout() {
+      const row = rowOf(selected);
+      const total = sum(row);
+      const year = document.createElement('span');
+      year.className = 'year';
+      year.textContent = String(row[0]);
+      const sumNode = document.createElement('span');
+      sumNode.className = 'total';
+      sumNode.textContent = `${total} ${totalWord}`;
+      const items = series.map((seriesName, index) => {
+        const item = document.createElement('span');
+        item.className = 'legend-item';
+        const swatch = document.createElement('i');
+        swatch.className = `swatch swatch--${index}`;
+        item.append(swatch, `${seriesName}: ${row[index + 1]}`);
+        return item;
+      });
+      detail!.replaceChildren(year, sumNode, ...items);
+
+      if (dims) {
+        const line = svg!.querySelector('[data-cursor-line]');
+        const point = svg!.querySelector('[data-cursor-point]');
+        line?.setAttribute('x1', String(dims.x(selected)));
+        line?.setAttribute('x2', String(dims.x(selected)));
+        point?.setAttribute('cx', String(dims.x(selected)));
+        point?.setAttribute('cy', String(dims.y(total)));
+      }
+    }
+
+    function paint() {
+      const W = Math.max(290, Math.round(svg!.clientWidth || 600));
+      const H = Math.max(205, Math.round(svg!.clientHeight || 225));
+      const L = 31;
+      const R = 12;
+      const T = 8;
+      const B = 29;
+      const pw = W - L - R;
+      const ph = H - T - B;
+      const x = (year: number) => L + ((year - start) / (last - start)) * pw;
+      const y = (n: number) => T + ph * (1 - n / yMax);
+      dims = { W, L, pw, x, y };
+
+      svg!.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg!.setAttribute('aria-label', `${name}, ${start}–${last}. ${explore}`);
+      svg!.replaceChildren();
+
+      const defs = create('defs');
+      const clip = create('clipPath', { id: `${uid}-clip` });
+      clip.append(
+        create('rect', { 'data-reveal': '', x: L, y: T - 2, width: pw * (drawn ? 1 : progress), height: ph + 4 }),
+      );
+      const cross = create('pattern', { id: `${uid}-cross`, patternUnits: 'userSpaceOnUse', width: 7, height: 7 });
+      cross.append(
+        create('rect', { width: 7, height: 7, fill: '#000000' }),
+        create('path', { d: 'M0 0 L7 7 M7 0 L0 7', stroke: '#FFFFFF', 'stroke-opacity': 0.45, 'stroke-width': 0.7 }),
+      );
+      const dots = create('pattern', { id: `${uid}-dots`, patternUnits: 'userSpaceOnUse', width: 6, height: 6 });
+      dots.append(
+        create('rect', { width: 6, height: 6, fill: '#FFFFFF' }),
+        create('circle', { cx: 3, cy: 3, r: 1.1, fill: '#000000' }),
+      );
+      const hatch = create('pattern', { id: `${uid}-hatch`, patternUnits: 'userSpaceOnUse', width: 8, height: 8 });
+      hatch.append(
+        create('rect', { width: 8, height: 8, fill: '#B10000' }),
+        create('path', { d: 'M-3 3 L3 -3 M0 8 L8 0 M5 11 L11 5', stroke: '#ED000C', 'stroke-width': 1.2 }),
+      );
+      defs.append(clip, cross, dots, hatch);
+      svg!.append(defs);
+
+      for (let n = 0; n <= yMax; n += 10) {
+        svg!.append(
+          create('line', { x1: L, x2: W - R, y1: y(n), y2: y(n), class: n === 0 ? 'baseline' : 'gridline' }),
+          label(L - 7, y(n) + 4, n, { 'text-anchor': 'end' }),
+        );
+      }
+      for (const year of yearTicks(start, last, W)) {
+        const anchor = year === start ? 'start' : year === last ? 'end' : 'middle';
+        svg!.append(label(x(year), H - 9, year, { 'text-anchor': anchor }));
+      }
+
+      const range = rows.filter((row) => row[0]! >= start);
+      const group = create('g', { 'clip-path': `url(#${uid}-clip)` });
+      const point = (pair: [number, number]) => pair.map((v) => v.toFixed(2)).join(',');
+      series.forEach((_, j) => {
+        const upper = range.map((row) => [x(row[0]!), y(sum(row, j + 1))] as [number, number]);
+        const lower = range.map((row) => [x(row[0]!), y(sum(row, j))] as [number, number]).reverse();
+        group.append(
+          create('path', {
+            d: `M${upper.concat(lower).map(point).join(' L')} Z`,
+            fill: fills[j] ?? '#000000',
+            'fill-opacity': fillOpacity[j] ?? 1,
+            stroke: strokes[j] ?? '#000000',
+            'stroke-width': 0.85,
+            'stroke-linejoin': 'round',
+          }),
+        );
+      });
+      group.append(
+        create('path', {
+          d: `M${range.map((row) => point([x(row[0]!), y(sum(row))])).join(' L')}`,
+          fill: 'none',
+          stroke: '#B10000',
+          'stroke-width': 1.85,
+          'stroke-linejoin': 'round',
+          'stroke-linecap': 'round',
+        }),
+      );
+      svg!.append(group);
+
+      const cursor = create('g', { 'data-cursor': '', opacity: drawn ? 1 : 0, 'pointer-events': 'none' });
+      cursor.append(
+        create('line', {
+          'data-cursor-line': '',
+          x1: x(selected),
+          x2: x(selected),
+          y1: T,
+          y2: T + ph,
+          stroke: '#000000',
+          'stroke-dasharray': '3 3',
+          'stroke-width': 1,
+        }),
+        create('circle', {
+          'data-cursor-point': '',
+          cx: x(selected),
+          cy: y(sum(rowOf(selected))),
+          r: 3.2,
+          fill: '#ED000C',
+          stroke: '#FFFFFF',
+          'stroke-width': 1.2,
+        }),
+      );
+      svg!.append(cursor);
+      readout();
+    }
+
+    function finish() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      drawn = true;
+      progress = 1;
+      if (dims) svg!.querySelector('[data-reveal]')?.setAttribute('width', String(dims.pw));
+      svg!.querySelector('[data-cursor]')?.setAttribute('opacity', '1');
+    }
+
+    /* Left to right over about two seconds, easing out; once only. */
+    function play() {
+      if (drawn || frame) return;
+      if (reduced) return finish();
+      const began = performance.now();
+      const step = (now: number) => {
+        progress = Math.min(1, (now - began) / 2100);
+        const eased = 1 - Math.pow(1 - progress, 1.55);
+        if (dims) svg!.querySelector('[data-reveal]')?.setAttribute('width', String(dims.pw * eased));
+        if (progress < 1) frame = requestAnimationFrame(step);
+        else finish();
+      };
+      frame = requestAnimationFrame(step);
+    }
+
+    function selectYear(year: number) {
+      selected = Math.max(start, Math.min(last, year));
+      finish();
+      readout();
+    }
+
+    function pointerYear(event: PointerEvent) {
+      const bounds = svg!.getBoundingClientRect();
+      const px = ((event.clientX - bounds.left) * dims!.W) / bounds.width;
+      return Math.round(start + ((px - dims!.L) / dims!.pw) * (last - start));
+    }
+
+    svg.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'mouse' && dims) selectYear(pointerYear(event));
+    });
+    svg.addEventListener('pointerup', (event) => {
+      if (dims) selectYear(pointerYear(event));
+    });
+    svg.addEventListener('keydown', (event) => {
+      const delta = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      if (delta) {
+        event.preventDefault();
+        selectYear(selected + delta);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        selectYear(start);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        selectYear(last);
+      }
+    });
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        start = Number(button.dataset.start);
+        selected = Math.max(start, selected);
+        finish();
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+        paint();
+      });
+    }
+
+    paint();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => paint()).observe(svg);
+
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      finish();
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            play();
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.19 },
+      );
+      observer.observe(svg);
+    }
+  }
+
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-area-chart]')) setup(figure);
+</script>

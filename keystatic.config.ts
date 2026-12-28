@@ -195,6 +195,7 @@ const sectionsField = fields.array(
         { label: 'Cards', value: 'cards' },
         { label: 'Numbers', value: 'stats' },
         { label: 'Evidence with sources', value: 'evidence' },
+        { label: 'Text with a chart', value: 'chart' },
         { label: 'Partner logos', value: 'logos' },
         { label: 'Videos', value: 'videos' },
         { label: 'Photo gallery', value: 'gallery' },
@@ -344,6 +345,50 @@ const sectionsField = fields.array(
             href: fields.text({ label: 'Source link' }),
           }),
           { label: 'Claims', itemLabel: (props) => props.fields.source.value || 'Claim' },
+        ),
+      }),
+
+      chart: fields.object({
+        ...sectionBase,
+        before: paragraphArray('Paragraphs above the chart'),
+        after: paragraphArray('Paragraphs below the chart'),
+        justify: fields.checkbox({ label: 'Justify the paragraphs' }),
+        chart: fields.object(
+          {
+            title: fields.text({ label: 'Chart title' }),
+            label: fields.text({
+              label: 'What it shows, for screen readers',
+              description: 'A short name, e.g. "State-based conflicts". The years are added automatically.',
+            }),
+            series: fields.array(fields.text({ label: 'Name' }), {
+              label: 'Series (bottom of the stack first, at most four)',
+              itemLabel: (props) => props.value || 'Series',
+              validation: { length: { max: 4 } },
+            }),
+            data: fields.text({
+              label: 'Figures',
+              description:
+                'One line per year: the year, then one whole number per series, separated by commas. E.g. "2025, 0, 8, 22, 35".',
+              multiline: true,
+            }),
+            ranges: fields.array(fields.integer({ label: 'First year' }), {
+              label: 'Date-range buttons',
+              description: 'Each button runs from its first year to the last year in the figures.',
+              itemLabel: (props) => String(props.value ?? 'Year'),
+            }),
+            summary: fields.text({
+              label: 'The figures in words',
+              description: 'Shown to readers whose browser cannot run the chart.',
+              multiline: true,
+            }),
+            note: fields.text({ label: 'How to explore it' }),
+            source: fields.text({
+              label: 'Source',
+              description: 'Shown under the chart. *Italic* and [links](https://…) allowed.',
+              multiline: true,
+            }),
+          },
+          { label: 'Chart' },
         ),
       }),
 
@@ -942,6 +987,20 @@ export default config({
               description:
                 'Shows the page title in white over the bottom of a taller photo band. Photos only, not video. Off: a slim photo band with the title below it.',
             }),
+            overlayTone: fields.select({
+              label: 'Title colours on the image',
+              description:
+                'Only with "Title on the photo". Light suits drawings on a white background, which a dark wash would muddy.',
+              options: [
+                { label: 'White title on a dark wash (photos)', value: 'dark' },
+                { label: 'Black title on a light wash (drawings)', value: 'light' },
+              ],
+              defaultValue: 'dark',
+            }),
+            still: fields.checkbox({
+              label: 'Keep the image still',
+              description: 'Off: the image drifts slightly as the page scrolls.',
+            }),
             actions: actionArray(),
             ticker: fields.object(
               {
@@ -1529,6 +1588,9 @@ export default config({
             mapCountries: fields.text({ label: 'Map: countries label' }),
             readMore: fields.text({ label: 'Read more' }),
             pauseVideo: fields.text({ label: 'Hero video: pause button' }),
+            chartTotal: fields.text({ label: 'Chart: after the year\'s total, e.g. "65 total"' }),
+            chartRanges: fields.text({ label: 'Chart: name of the date-range buttons' }),
+            chartExplore: fields.text({ label: 'Chart: how to explore it, for screen readers' }),
             playVideo: fields.text({ label: 'Hero video: play button' }),
             readLess: fields.text({ label: 'Read less' }),
             carouselPrevious: fields.text({ label: 'Carousel: previous' }),
