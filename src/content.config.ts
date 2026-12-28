@@ -872,18 +872,9 @@ const settings = defineCollection({
       z.object({
         label: z.string(),
         href: optionalText,
-        /**
-         * Sub-menu entries; each can list its own sections (anchor links),
-         * shown indented in an accordion. `open` shows an entry's sections
-         * whenever its menu opens; only the first entry so marked opens.
-         */
+        /** Sub-menu entries; each can list its own sections (anchor links), shown indented. */
         children: z
-          .array(
-            link.extend({
-              children: z.array(link).default([]),
-              open: z.boolean().default(false),
-            }),
-          )
+          .array(link.extend({ children: z.array(link).default([]) }))
           .default([]),
       }),
     ),
@@ -918,8 +909,6 @@ const settings = defineCollection({
       footerNavigation: z.string(),
       /** Label of the floating list of a page's sections (SectionNav). */
       sectionNavigation: z.string(),
-      /** The chevron beside a menu entry with sections; "{label}" is the entry. */
-      navSections: z.string(),
       socialNavigation: z.string(),
       upcomingEvents: z.string(),
       pastEvents: z.string(),

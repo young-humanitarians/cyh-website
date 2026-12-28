@@ -424,45 +424,44 @@ it looks exactly as the table above says.
   what the animation changes; the logo's width and its edge-alignment margin
   (§5) both derive from it.
 
-Navigation structure (mirrors `src/content/settings/site.yaml`):
+Navigation structure (mirrors `src/content/settings/site.yaml`), as the
+project owner set it in December 2026:
 
 ```
-Home · About ▾ · Initiatives ▾ · Summit ▾ · Impact · Get Involved · Support Us
+Home · Who We Are ▾ · What We Do ▾ · Summit · Impact · Get Involved ▾
+
+Who We Are     → Mission & Vision, Our Story, Meet the CYH, Partnerships
+What We Do     → Theory of Change
+                 Initiatives → Events, CYH Lab, HSG Master's Course,
+                               Humanitarian Wayfinder, Podcast
+Get Involved   → As a partner, As a volunteer, As a donor
 ```
 
-Top-level items with children are folders — the parent is not itself a
-link. It is still a button, so it takes keyboard focus: on wide screens the
-dropdown opens on focus as on hover, and that is how keyboard users get into
-it. Escape shuts an open dropdown and returns focus to its heading; it stays
-shut until the pointer or focus leaves it (WCAG 1.4.13, §11).
+A top-level item with a sub-menu is either a **page** (Who We Are, Get
+Involved), whose label links to the page while the sub-menu opens beside
+it, or a **folder** (What We Do), which is not a page but is still a
+button, so it takes keyboard focus. On wide screens a sub-menu opens on
+hover and on keyboard focus, so keyboard users get into it by tabbing to
+its heading; Escape shuts it and returns focus to the heading, and it stays
+shut until the pointer or focus leaves it (WCAG 1.4.13, §11). The last
+item's sub-menu opens leftwards, so it stays inside the window, and each
+sub-menu is as wide as its longest entry, so no entry wraps.
 
-A sub-menu entry can list its page's sections as anchor links (About → Who
-We Are → Mission & Vision, Our Story, …). They sit in the same dropdown
-panel, indented under their page and set off by a thin red rule, never in a
-second flyout, and they fold away as an **accordion**, asked for by the
-project owner in December 2026 to keep the menu short:
+A sub-menu entry can list its page's sections as anchor links (What We Do
+→ Initiatives → Events, CYH Lab, …). They are always shown when the
+sub-menu is open, indented under their page and set off by a thin red rule:
+no accordions and no second flyout. On small screens the whole hierarchy
+shows in the open menu, the same nesting as on wide screens, and choosing
+an anchor link closes the menu.
 
-- The entry's name is a link to its page; a chevron beside it, a separate
-  44px button, folds its sections open and shut. Theory of Change has no
-  sections and stays a plain link.
-- Opening one group shuts the others in the same dropdown. Each time the
-  dropdown opens (hover, keyboard focus, or the small-screen menu) it starts
-  from its defaults: an entry marked `open` in the settings shows its
-  sections and the rest are shut. In About, Who We Are starts open and What
-  We Do shut, as the owner asked.
-- The sections fold by their height over 200ms while the chevron turns
-  over; under reduced motion both change at once. Shut sections are hidden,
-  so they also leave the tab order.
-- Without JavaScript the chevrons are not shown and every group stays open.
-- The same applies in the small-screen menu, where choosing an anchor link
-  also closes the menu.
-- The panel is as wide as its longest entry, so no entry wraps beside its
-  chevron.
-
-About lists Who We Are and What We Do (`/what-we-do`, which is replacing the
-Initiatives pages). The Initiatives menu, its pages and the "Old About pages
-(for comparison)" group stay while the owner moves their content over; they
-are to be retired only once the owner has reviewed the new pages.
+The old pages are out of the menu but keep their routes while the new ones
+are written: the old About pages (`/about-us`, `/team`, `/advisory-board`,
+`/partnerships`, `/theory-of-change`), the old Initiatives pages
+(`/initiatives` and its five subpages), `/support` (now "As a donor") and
+the Summit years (`/summit-2023` to `/summit-2027`). The new Initiatives
+page is `/initiatives-new` and the new Theory of Change `/theory-of-change-new`,
+until the old ones are retired. Retire nothing until the owner has
+reviewed the new pages.
 
 **Section sidebar.** A long page made of distinct sections (Who We Are) can
 list them under a small semibold "On this page" heading (`SectionNav.astro`,

@@ -8,87 +8,53 @@ navigation:
   - label: Home
     href: /
     children: []
-  - label: About
+  - label: Who We Are
+    href: /who-we-are
     children:
-      - label: Who We Are
-        href: /who-we-are
-        open: true
-        children:
-          - label: Mission & Vision
-            href: /who-we-are#mission
-          - label: Our Story
-            href: /who-we-are#our-story
-          - label: Meet the CYH
-            href: /who-we-are#meettheCYH
-          - label: Partnerships
-            href: /who-we-are#partners
+      - label: Mission & Vision
+        href: /who-we-are#mission
+      - label: Our Story
+        href: /who-we-are#our-story
+      - label: Meet the CYH
+        href: /who-we-are#meettheCYH
+      - label: Partnerships
+        href: /who-we-are#partners
+  # A folder, not a page. The old Initiatives, About and Summit menus are
+  # out of the menu, but every one of their pages keeps its route while the
+  # new pages are written (December 2026).
+  - label: What We Do
+    children:
       - label: Theory of Change
         href: /theory-of-change-new
-      - label: What We Do
-        href: /what-we-do
+      - label: Initiatives
+        href: /initiatives-new
         children:
           - label: Events
-            href: /what-we-do#events
+            href: /initiatives-new#events
           - label: CYH Lab
-            href: /what-we-do#cyh-lab
+            href: /initiatives-new#cyh-lab
           - label: HSG Master's Course
-            href: /what-we-do#hsg-master-course
+            href: /initiatives-new#hsg-master-course
           - label: Humanitarian Wayfinder
-            href: /what-we-do#humanitarian-wayfinder
+            href: /initiatives-new#humanitarian-wayfinder
           - label: Podcast
-            href: /what-we-do#podcast
-      # Temporary, while the redesigned pages are reviewed; the old pages
-      # stay live. The Initiatives menu below is kept for the same reason.
-      - label: Old About pages (for comparison)
-        href: /about-us
-        children:
-          - label: Who we are (old)
-            href: /about-us
-          - label: Theory of Change (old)
-            href: /theory-of-change
-          - label: Team (old)
-            href: /team
-          - label: Advisory Board (old)
-            href: /advisory-board
-          - label: Partnerships (old)
-            href: /partnerships
-  - label: Initiatives
-    children:
-      - label: All initiatives
-        href: /initiatives
-      - label: Events
-        href: /events
-      - label: CYH Lab
-        href: /cyh-lab
-      - label: HSG Master Course
-        href: /hsg-master-course
-      - label: Humanitarian Wayfinder
-        href: /humanitarian-wayfinder
-      - label: Podcast
-        href: /podcast
+            href: /initiatives-new#podcast
   - label: Summit
-    children:
-      - label: About the Summit
-        href: /summit
-      - label: Summit 2027
-        href: /summit-2027
-      - label: Summit 2026
-        href: /summit-2026
-      - label: Summit 2025
-        href: /summit-2025
-      - label: Summit 2024
-        href: /summit-2024
-      - label: Summit 2023
-        href: /summit-2023
+    href: /summit
+    children: []
   - label: Impact
     href: /impact
     children: []
   - label: Get Involved
     href: /get-involved
-    children: []
-  - label: Support the CYH
-    href: /support
-    children: []
+    children:
+      - label: As a partner
+        href: /get-involved#partner
+      - label: As a volunteer
+        href: /get-involved#join
+      # Get Involved has no donor section; the donation page is Support.
+      - label: As a donor
+        href: /support
 
 social:
   - platform: instagram
@@ -134,7 +100,6 @@ ui:
   mainNavigation: Main navigation
   footerNavigation: Footer navigation
   sectionNavigation: On this page
-  navSections: "{label} sections"
   socialNavigation: Social media
   upcomingEvents: Upcoming Events
   pastEvents: Past Events

@@ -36,7 +36,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
     <nav id="site-nav" class="site-nav" aria-label={ui.mainNavigation} data-nav>
       <ul class="site-nav__list">
         {
-          navigation.map((item, itemIndex) => {
+          navigation.map((item) => {
             const hasChildren = item.children.length > 0;
             const active =
               (item.href && isCurrent(path, item.href)) ||
@@ -45,17 +45,22 @@ const { navigation, ui, siteName, logoAlt } = settings;
             return (
               <li class:list={['site-nav__item', hasChildren && 'site-nav__item--group']}>
                 {item.href ? (
+                  /*
+                   * A page that also has a sub-menu (Who We Are, Get
+                   * Involved): the label goes to the page, and the sub-menu
+                   * opens on hover or focus as a folder's does.
+                   */
                   <a
                     class="site-nav__link"
                     href={href(item.href)}
-                    aria-current={active && !hasChildren ? 'page' : undefined}
+                    aria-current={isCurrent(path, item.href) ? 'page' : undefined}
                     data-active={active ? '' : undefined}
                   >
                     {item.label}
                   </a>
                 ) : (
                   /*
-                   * A folder (About, Initiatives, …) is not a page, but it
+                   * A folder (What We Do) is not a page, but it
                    * must take keyboard focus: on wide screens its menu opens
                    * on focus as on hover, so this is how keyboard users get
                    * into it.
@@ -72,10 +77,8 @@ const { navigation, ui, siteName, logoAlt } = settings;
 
                 {hasChildren && (
                   <ul class="site-nav__sub">
-                    {item.children.map((child, childIndex) => {
-                      const sectionsId = `site-nav-${itemIndex}-${childIndex}`;
-                      const hasSections = child.children.length > 0;
-                      const link = (
+                    {item.children.map((child) => (
+                      <li>
                         <a
                           class="site-nav__sublink"
                           href={href(child.href)}
@@ -83,51 +86,22 @@ const { navigation, ui, siteName, logoAlt } = settings;
                         >
                           {child.label}
                         </a>
-                      );
-                      return (
-                        <li
-                          data-nav-group={hasSections ? '' : undefined}
-                          data-nav-open={hasSections && child.open ? '' : undefined}
-                        >
-                          {hasSections ? (
-                            <div class="site-nav__group-head">
-                              {link}
-                              <button
-                                type="button"
-                                class="site-nav__chevron"
-                                aria-expanded="true"
-                                aria-controls={sectionsId}
-                                aria-label={ui.navSections.replace('{label}', child.label)}
-                                data-nav-chevron
-                                hidden
-                              >
-                                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                  <path d="M3.5 6l4.5 4.5L12.5 6" />
-                                </svg>
-                              </button>
-                            </div>
-                          ) : (
-                            link
-                          )}
-                          {hasSections && (
-                            <div class="site-nav__drawer" id={sectionsId}>
-                              <ul class="site-nav__sections">
-                                {child.children.map((section) => (
-                                  <li>
-                                    <a
-                                      class="site-nav__sublink site-nav__sublink--section"
-                                      href={href(section.href)}
-                                    >
-                                      {section.label}
-                                    </a>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </li>
-                      );
-                    })}
+                        {child.children.length > 0 && (
+                          <ul class="site-nav__sections">
+                            {child.children.map((section) => (
+                              <li>
+                                <a
+                                  class="site-nav__sublink site-nav__sublink--section"
+                                  href={href(section.href)}
+                                >
+                                  {section.label}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
                   </ul>
                 )}
               </li>
@@ -317,92 +291,6 @@ const { navigation, ui, siteName, logoAlt } = settings;
     border-inline-start: 1px solid var(--c-red);
   }
 
-  /*
-   * An entry with sections is an accordion group: its heading is a link to
-   * the page, and the chevron beside it folds the sections open and shut.
-   * The groups start shut and only one is open at a time (the script). The
-   * chevron is a 44px touch target on every screen size.
-   */
-  .site-nav__group-head {
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-  }
-
-  .site-nav__group-head > .site-nav__sublink {
-    flex: 1;
-  }
-
-  .site-nav__chevron {
-    flex: none;
-    display: inline-grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius);
-    background: none;
-    color: var(--c-black);
-    cursor: pointer;
-  }
-
-  .site-nav__chevron[hidden] {
-    display: none;
-  }
-
-  .site-nav__chevron:hover {
-    color: var(--c-red);
-  }
-
-  .site-nav__chevron svg {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: rotate 200ms ease;
-  }
-
-  .site-nav__chevron[aria-expanded='true'] svg {
-    rotate: 180deg;
-  }
-
-  /*
-   * The sections fold by their height: a one-row grid from 1fr to 0fr.
-   * Hidden once shut, so they also leave the tab order. The delayed hide is
-   * set on the shut state only: on the open state it would also delay the
-   * visibility the drawer inherits from its menu, leaving its links
-   * focusable for a moment after Escape or the pointer has shut the menu.
-   */
-  .site-nav__drawer {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 200ms ease;
-  }
-
-  .site-nav__drawer > .site-nav__sections {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  [data-nav-group][data-collapsed] > .site-nav__drawer {
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    transition:
-      grid-template-rows 200ms ease,
-      visibility 200ms;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .site-nav__chevron svg,
-    .site-nav__drawer {
-      transition: none;
-    }
-  }
-
   .site-nav__link[data-active],
   .site-nav__sublink[aria-current='page'] {
     color: var(--c-red);
@@ -462,7 +350,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
       inset-block-start: 100%;
       inset-inline-start: calc(var(--s-4) * -1);
       z-index: 20;
-      /* As wide as its longest entry, so none wraps beside its chevron. */
+      /* As wide as its longest entry, so none wraps. */
       width: max-content;
       min-width: 15rem;
       max-width: min(26rem, 90vw);
@@ -481,6 +369,13 @@ const { navigation, ui, siteName, logoAlt } = settings;
     .site-nav__item--group:focus-within > .site-nav__sub {
       visibility: visible;
       opacity: 1;
+    }
+
+    /* The last item's sub-menu (Get Involved) opens leftwards from its
+       right edge, so it stays inside the window. */
+    .site-nav__item--group:last-child > .site-nav__sub {
+      inset-inline-start: auto;
+      inset-inline-end: calc(var(--s-4) * -1);
     }
 
     /* Dismissed with Escape: shut until the pointer or focus leaves it. */
@@ -509,7 +404,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
 <script>
   // The small-screen menu toggle.
   // Sub-menus open on hover and on keyboard focus via CSS, so they work
-  // without JavaScript; so do their accordion groups, left open.
+  // without JavaScript.
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   const label = document.querySelector<HTMLElement>('[data-nav-toggle-label]');
@@ -522,54 +417,6 @@ const { navigation, ui, siteName, logoAlt } = settings;
       nav.removeAttribute('data-open');
       toggle?.setAttribute('aria-expanded', 'false');
       if (label) label.textContent = toggle?.dataset.labelOpen ?? '';
-    });
-  });
-
-  // The accordion groups (About → Who We Are, What We Do, …). Without the
-  // script their sections simply stay open and the chevrons stay hidden.
-  // Opening one shuts the others in the same menu. Each time a menu opens
-  // it starts from its defaults: the entry marked `open` in the settings
-  // (Who We Are) open, the rest shut.
-  const setGroup = (group: HTMLElement, open: boolean) => {
-    group.toggleAttribute('data-collapsed', !open);
-    group.querySelector('[data-nav-chevron]')?.setAttribute('aria-expanded', String(open));
-  };
-
-  const resetGroups = (menu: Element) => {
-    const groups = [...menu.querySelectorAll<HTMLElement>(':scope > [data-nav-group]')];
-    const first = groups.find((group) => group.hasAttribute('data-nav-open'));
-    groups.forEach((group) => setGroup(group, group === first));
-  };
-
-  const menus = nav ? [...nav.querySelectorAll<HTMLElement>('.site-nav__sub')] : [];
-  const resetAll = () => menus.forEach(resetGroups);
-
-  // A wide-screen dropdown opens on hover or on focus from outside it. Not
-  // on small screens, where a tap fires the same events: there the menu
-  // resets when the Menu button opens it.
-  const wide = window.matchMedia('(min-width: 62rem)');
-  menus.forEach((menu) => {
-    const item = menu.parentElement;
-    item?.addEventListener('mouseenter', () => {
-      if (wide.matches) resetGroups(menu);
-    });
-    item?.addEventListener('focusin', (event) => {
-      if (wide.matches && !item.contains(event.relatedTarget as Node | null)) resetGroups(menu);
-    });
-  });
-
-  nav?.querySelectorAll<HTMLElement>('[data-nav-group]').forEach((group) => {
-    const chevron = group.querySelector<HTMLButtonElement>('[data-nav-chevron]');
-    if (!chevron) return;
-    chevron.hidden = false;
-    chevron.addEventListener('click', () => {
-      const open = group.hasAttribute('data-collapsed');
-      if (open) {
-        group.parentElement
-          ?.querySelectorAll<HTMLElement>(':scope > [data-nav-group]')
-          .forEach((other) => other !== group && setGroup(other, false));
-      }
-      setGroup(group, open);
     });
   });
 
@@ -588,14 +435,11 @@ const { navigation, ui, siteName, logoAlt } = settings;
     });
   });
 
-  resetAll();
-
   toggle?.addEventListener('click', () => {
     const open = nav?.hasAttribute('data-open') ?? false;
     if (open) {
       nav?.removeAttribute('data-open');
     } else {
-      resetAll();
       nav?.setAttribute('data-open', '');
     }
     toggle.setAttribute('aria-expanded', String(!open));
