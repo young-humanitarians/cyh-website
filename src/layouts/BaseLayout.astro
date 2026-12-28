@@ -17,6 +17,22 @@ const settings = await getSiteSettings();
 const path = Astro.url.pathname;
 const pageTitle = title === settings.siteName ? title : `${title} — ${settings.siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+/*
+ * Page width (design-rules §4). Every page gets the centred 62.5rem reading
+ * column except the home page and the old pages kept for comparison under
+ * the temporary "Placeholders" menu folder, which keep the full width. Read
+ * from that folder, so a page goes narrow on its own once it leaves it.
+ */
+const pathOnly = (target: string) => href(target.split('#')[0] ?? '').replace(/\/+$/, '');
+const placeholderPaths = new Set(
+  settings.navigation
+    .filter((item) => item.label === 'Placeholders')
+    .flatMap((item) => item.children.flatMap((child) => [child, ...child.children]))
+    .map((link) => pathOnly(link.href)),
+);
+const here = path.replace(/\/+$/, '');
+const fullWidth = here === pathOnly('/') || placeholderPaths.has(here);
 ---
 
 {/*
@@ -51,7 +67,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
     <Header settings={settings} path={path} />
 
-    <main id="main">
+    <main id="main" data-width={fullWidth ? undefined : 'reading'}>
       <slot />
     </main>
 

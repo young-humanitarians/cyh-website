@@ -6,19 +6,12 @@ import { getSiteSettings } from '~/lib/site';
  * Wraps the page's blocks, which render into the slot; their bands keep
  * their full-width backgrounds.
  *
- * Two forms, never both:
- *
- *   sidebar  — from 68.75rem (1100px): the list sits in the left margin and
- *              stays in view while the sections scroll. To make room, the
- *              sections' content column narrows on both sides, so it stays
- *              centred; only where that would leave less than 50rem of text
- *              does the right margin shrink back towards the gutter. On wide
- *              screens the window's own margin is used first, so the column
- *              is no narrower than it has to be.
- *   button   — narrower screens: a small "On this page" button floating at
- *              the bottom right while the sections scroll, opening the list
- *              upwards. It is sticky inside this wrapper, so it appears with
- *              the first section and never sits over the footer.
+ * At every width it is a small black "On this page" button floating at the
+ * bottom right while the sections scroll, opening the list upwards. It is
+ * sticky inside this wrapper, so it appears with the first section and
+ * never sits over the footer. (A sidebar in the left, then the right,
+ * margin was tried on wide screens and dropped by the project owner in
+ * December 2026: it looked wrong on either side.)
  *
  * The highlight comes from an IntersectionObserver watching the sections,
  * not from a scroll listener (design-rules §10). Without JavaScript both
@@ -33,28 +26,9 @@ const { ui } = await getSiteSettings();
 ---
 
 <div class="with-sidenav" data-sidenav>
-  <div class="sidenav-layer">
-    <div class="wrap sidenav-layer__wrap">
-    <nav class="sidenav" aria-labelledby="sidenav-heading">
-      <p id="sidenav-heading" class="sidenav__heading">{ui.sectionNavigation}</p>
-      <ul class="sidenav__list" role="list">
-        {
-          items.map((item) => (
-            <li>
-              <a class="sidenav__link" href={`#${item.anchor}`} data-sidenav-link={item.anchor}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-    </div>
-  </div>
-
   <slot />
 
-  <div class="sidenav-fab">
+  <nav class="sidenav-fab" aria-label={ui.sectionNavigation}>
     <details class="sidenav-fab__menu" data-sidenav-compact>
       <summary class="button button--secondary sidenav-fab__button">{ui.sectionNavigation}</summary>
       <ul class="sidenav__list sidenav-fab__list" role="list">
@@ -69,13 +43,11 @@ const { ui } = await getSiteSettings();
         }
       </ul>
     </details>
-  </div>
+  </nav>
 </div>
 
 <style>
   .with-sidenav {
-    --sidenav-width: 11rem;
-    --sidenav-gap: var(--s-6);
     position: relative;
   }
 
@@ -114,7 +86,7 @@ const { ui } = await getSiteSettings();
     border-inline-start-color: var(--c-red);
   }
 
-  /* -- button: floating at the bottom right, below 68.75rem -- */
+  /* -- the button, floating at the bottom right -- */
 
   /* Zero height, at the end of the sections, stuck to the bottom of the
      screen: the button hangs upwards from it. */
@@ -131,10 +103,23 @@ const { ui } = await getSiteSettings();
     inset-inline-end: var(--gutter);
   }
 
+  /*
+   * Black so it stands out over the page (the owner's choice, December
+   * 2026), with a thin white edge so it still shows over a black band.
+   */
   .sidenav-fab__button {
-    background: var(--c-white);
+    background: var(--c-black);
+    color: var(--c-white);
+    border-color: var(--c-white);
     cursor: pointer;
     list-style: none;
+  }
+
+  .sidenav-fab__button:hover,
+  .sidenav-fab__menu[open] .sidenav-fab__button {
+    background: var(--c-red);
+    color: var(--c-white);
+    border-color: var(--c-white);
   }
 
   .sidenav-fab__button::-webkit-details-marker {
@@ -162,72 +147,6 @@ const { ui } = await getSiteSettings();
     padding-inline-end: var(--s-4);
     background: var(--c-white);
     outline: 1px solid var(--c-black);
-  }
-
-  /* -- sidebar: in the left margin, from 68.75rem -- */
-
-  .sidenav-layer {
-    display: none;
-  }
-
-  @media (min-width: 68.75rem) {
-    .sidenav-fab {
-      display: none;
-    }
-
-    /* Room the list needs left of the text: gutter, list, gap. Part of it
-       can come from the window's own margin beside the 100rem column. */
-    .with-sidenav {
-      --sidenav-room: calc(var(--gutter) + var(--sidenav-width) + var(--sidenav-gap));
-      --sidenav-outer: max(0px, (100vw - var(--wrap)) / 2);
-      --sidenav-pad: max(var(--gutter), var(--sidenav-room) - var(--sidenav-outer));
-      /*
-       * The right side: the normal gutter plus 5% of the window. The
-       * project owner first chose the normal gutter alone (December 2026),
-       * then asked for everything to come in by 5% on the right only, having
-       * judged the first at 80% zoom. Mirroring the left padding instead, to
-       * keep the text centred, left about a sixth of a laptop screen empty.
-       */
-      --sidenav-pad-end: calc(var(--gutter) + 5vw);
-    }
-
-    .with-sidenav :global(.section > .wrap),
-    .sidenav-layer__wrap {
-      padding-inline: var(--sidenav-pad) var(--sidenav-pad-end);
-    }
-
-    /* A layer over the bands, as tall as all of them, so the list can stick
-       from the first section to the last. */
-    .sidenav-layer {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .sidenav-layer__wrap {
-      height: 100%;
-    }
-
-    .sidenav {
-      position: sticky;
-      /* Clear of the floating header. */
-      inset-block-start: 7rem;
-      width: var(--sidenav-width);
-      /* Out into the margin, the gap short of the text. */
-      margin-inline-start: calc(-1 * (var(--sidenav-width) + var(--sidenav-gap)));
-      padding-block: var(--s-9);
-      pointer-events: auto;
-    }
-  }
-
-  /* Small and semibold, starting where the entries' text starts. */
-  .sidenav__heading {
-    margin: 0 0 var(--s-3);
-    padding-inline-start: calc(3px + var(--s-3));
-    font-size: var(--t-sm);
-    font-weight: 600;
   }
 </style>
 

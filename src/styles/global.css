@@ -248,6 +248,20 @@ hr {
 
 /* ---------------------------------------------------------------- layout */
 
+/*
+ * The reading width (design-rules §4): on every page but the home page and
+ * the placeholder pages (BaseLayout.astro sets data-width), the content
+ * column is 62.5rem (1000px), centred, about 100 characters of body text a
+ * line. Chosen by the project owner in December 2026, after 100rem lines
+ * (about 140 characters) proved too long to read. Redeclared here because
+ * custom properties resolve where they are declared, not where used.
+ */
+main[data-width='reading'] {
+  --content: 62.5rem;
+  --wrap: calc(var(--content) + 2 * var(--gutter));
+  --measure: var(--content);
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);
@@ -565,6 +579,11 @@ hr {
  */
 .prose {
   max-width: none;
+}
+
+/* Except where it is the page's own column, which keeps the column's cap. */
+.wrap.prose {
+  max-width: var(--wrap);
 }
 
 .prose > * + * {

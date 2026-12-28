@@ -281,23 +281,33 @@ text stay on the flat 16px `--t-base`.
 | Content grid | 24 columns desktop / 8 columns mobile, `11px` gutter |
 | Mobile breakpoint | `767px` / `768px` |
 
-**Rule: one column, one left edge.** Every `.wrap` holds the same 1600px
-content column, centred in the window with the gutters either side. The
-logo, nav, page title, section headings, text blocks, grids and footer all
-start at the same x, from top to bottom of every page. Section backgrounds
+**Rule: one column per page, one left edge.** Every `.wrap` on a page
+holds the same content column, centred in the window with the gutters
+either side. The page title, section headings, text blocks and grids all
+start at the same x, from top to bottom of the page. Section backgrounds
 and the hero photo still run edge to edge; only the content inside them is
 held to the column.
 
-This is a deliberate departure from the live site's 1800px page. The rebuild
-first used 1800px with text blocks in a narrower column (1200px) centred
-inside it, which put body copy visibly indented from the page title on any
-window wider than about 1310px. 1200px for the whole page was then tried
-and was too narrow; 1700px looked no different from 1600px on most screens.
+**Two widths.** Most pages use the **reading width**: a 1000px (62.5rem)
+column, about 100 characters of body text a line. The home page, and the
+old pages kept for comparison under the temporary "Placeholders" menu
+folder, keep the **full width**, 1600px (100rem). `BaseLayout.astro` picks
+the width from the page's address (`data-width="reading"` on `<main>`,
+which redeclares `--content`, `--wrap` and `--measure`); a page leaves the
+full width on its own once it is taken out of the Placeholders folder. The
+site header and footer stay at the full width on every page, so on
+reading-width pages the logo sits left of the column.
+
+The project owner chose the reading width in December 2026, after lines
+of about 140 characters across the full column proved too long to read.
+Before that, the rebuild had tried the live site's 1800px page with text in
+a narrower centred column (body copy visibly indented from the page title),
+a 1200px page, 1700px, and an "On this page" sidebar beside the text.
 
 - **Running copy fills the column.** `--measure` equals the content width,
-  so paragraphs end at the same right edge as grids and the nav. If a
-  narrower reading column is ever reintroduced, keep it flush left; never
-  centre it, or the two left edges come back.
+  so paragraphs end at the same right edge as grids. Don't centre a
+  narrower text column inside the page's column: that brings two left
+  edges back.
 - **One centred section: the Skill Activation diagram** on the home page
   (`PathwaysBlock.astro`), at the project owner's request in December 2026.
   It is a diagram that flows down the middle of the page, so its heading,
@@ -493,27 +503,20 @@ page is `/initiatives-new` and the new Theory of Change `/theory-of-change-new`,
 until the old ones are retired. Retire nothing until the owner has
 reviewed the new pages.
 
-**Section sidebar.** A long page made of distinct sections (Who We Are) can
-list them under a small semibold "On this page" heading (`SectionNav.astro`,
-the page's `sideNav` field): a thin black line with the entries beside it,
-the section being read marked in red with a red bar, and entries turning red
-on hover. Both use the bright `#ED000C`, as in the main menu, at the project
-owner's request in December 2026, although it falls below AA contrast
-beside a `#F7F7F7` section (§2). The highlight is driven by an
-IntersectionObserver, not a scroll listener.
+**Section menu.** A long page made of distinct sections (Who We Are, the
+new Initiatives page) can list them (`SectionNav.astro`, the page's
+`sideNav` field) in a small black "On this page" button floating at the
+bottom right while the sections scroll, at every screen width. It opens
+the list upwards on white: a thin black line with the entries beside it,
+the section being read marked in red with a red bar, entries turning red on
+hover. The button has a thin white edge so it shows over a black band, and
+turns red on hover and while open. It never covers the footer. The
+highlight is driven by an IntersectionObserver, not a scroll listener.
 
-From 68.75rem (1100px) the list floats in the left margin and stays in view
-as the sections scroll. The sections' text column narrows on the left to
-make room, and keeps the normal gutter on the right, so the text and
-content run to the same right edge as on every other page; on wide screens
-the window's own margin is used first. The column used to narrow on both
-sides to stay centred, but on a laptop that left about a sixth of the
-screen empty on the right, so the project owner chose the wider, slightly
-off-centre column in December 2026. Don't mirror the padding again. Band backgrounds still run full width.
-Narrower screens get a small "On this page" button floating at the bottom
-right while the sections scroll, opening the list upwards; it never covers
-the footer. Not a full-width bar, and not a sidebar that waits for a 2000px
-screen: both were tried and rejected.
+A sidebar beside the text on wide screens was tried in the left margin and
+then the right, and dropped by the project owner in December 2026: it
+looked wrong on either side. A full-width bar was rejected earlier. Pages
+with the menu use the reading width, like other pages (§4).
 
 ---
 
