@@ -96,7 +96,8 @@ const statsArray = fields.array(
 const paragraphArray = (label = 'Paragraphs') =>
   fields.array(fields.text({ label: 'Paragraph', multiline: true }), {
     label,
-    description: 'One entry per paragraph. **bold**, *italic* and [links](/path) work.',
+    description:
+      'One entry per paragraph. **bold**, *italic*, ==red== and [links](/path) work.',
     itemLabel: (props) => props.value?.slice(0, 60) || 'Paragraph',
   });
 
@@ -220,6 +221,28 @@ const sectionsField = fields.array(
           label: 'Justify the text',
           description: 'Lines the paragraphs up with both edges. The opening line stays as it is.',
         }),
+        columnSplit: fields.integer({
+          label: 'Paragraphs in the left column',
+          description:
+            'Two-column style only. The rest go in the right column. Leave at 0 to split them automatically.',
+          defaultValue: 0,
+          validation: { min: 0 },
+        }),
+        figure: fields.object(
+          {
+            image: fields.image({
+              label: 'Picture',
+              description: 'Shown small and centred under the last paragraph, e.g. the CYH logo.',
+              directory: 'src/assets/pages',
+              publicPath: '../../assets/pages/',
+            }),
+            alt: fields.text({
+              label: 'Picture description',
+              description: 'What the picture shows, for screen readers.',
+            }),
+          },
+          { label: 'Picture under the text' },
+        ),
         items: fields.array(fields.text({ label: 'Item', multiline: true }), {
           label: 'Bullet list',
           itemLabel: (props) => props.value?.slice(0, 60) || 'Item',

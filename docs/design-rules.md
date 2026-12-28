@@ -101,6 +101,12 @@ the section's `#F7F7F7`. The project owner chose it in December 2026 after
 being told it fails WCAG 1.4.3 there. Don't extend it to other text, and
 don't revert it without asking the owner.
 
+**Red emphasis in running text** is written `==like this==` in a content
+field (`inline.ts` renders it as `.text-accent`, `#ED000C`). It is used once,
+for "So we built one." in Our Story on Who We Are, on a white section, where
+it passes AA at 4.56:1. Use it on white sections only: on `#F7F7F7` it is
+the failing pair above.
+
 ---
 
 ## 3. Section colour themes

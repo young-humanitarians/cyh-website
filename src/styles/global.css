@@ -293,6 +293,16 @@ hr {
   padding-block-start: 0;
 }
 
+/*
+ * Red emphasis inside running text, written ==like this== in a content field
+ * (see inline.ts). The bright red, at the owner's request: 4.56:1 on white,
+ * which passes AA. On a #F7F7F7 section it would fail (§2), so use it on
+ * white sections only.
+ */
+.text-accent {
+  color: var(--c-accent);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

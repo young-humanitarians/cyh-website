@@ -3,7 +3,7 @@ import { GLOSSARY } from '~/lib/glossary';
 
 /**
  * Renders the restricted inline markdown that structured content fields use:
- * `**bold**`, `*italic*`, `[text](/path)` and `[text](term:slug)`.
+ * `**bold**`, `*italic*`, `==red==`, `[text](/path)` and `[text](term:slug)`.
  *
  * Block-level markdown (headings, lists, tables) belongs in an MDX body, not
  * in a field — so this deliberately understands nothing else. Everything is
@@ -97,6 +97,8 @@ export function inline(text: string, terms = true): string {
 
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  // Red emphasis ("So we built one."): colour only, so it combines with bold.
+  out = out.replace(/==([^=\n]+)==/g, '<span class="text-accent">$1</span>');
 
   return out;
 }

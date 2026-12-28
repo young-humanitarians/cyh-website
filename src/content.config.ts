@@ -150,6 +150,22 @@ const block = ({ image }: SchemaContext) =>
         body: paragraphs,
         /** Justify the body paragraphs (not the opening line). */
         justify: z.boolean().default(false),
+        /**
+         * Two-column style only: how many paragraphs go in the left column,
+         * the rest going in the right. 0 lets the browser balance them.
+         */
+        columnSplit: z.number().int().min(0).default(0),
+        /**
+         * A small picture under the last paragraph, centred in its column
+         * (the CYH logo under Our Story). Kept modest in size: it balances
+         * the text, it does not illustrate it.
+         */
+        figure: z
+          .object({
+            image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            alt: optionalText,
+          })
+          .optional(),
         items: z.array(z.string()).default([]),
         actions: z.array(action).default([]),
         /**

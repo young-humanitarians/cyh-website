@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Section from '~/components/Section.astro';
 import ActionRow from '~/components/ActionRow.astro';
 import Placeholder from '~/components/Placeholder.astro';
@@ -11,7 +12,28 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { variant, opening, body, justify, items, actions, video, placeholder, ...section } = block;
+const {
+  variant,
+  opening,
+  body,
+  justify,
+  columnSplit,
+  figure,
+  items,
+  actions,
+  video,
+  placeholder,
+  ...section
+} = block;
+
+/*
+ * Two columns with a fixed split: the editor says how many paragraphs open
+ * the left column, so a story's two halves stay where they were written
+ * rather than wherever the browser balances them.
+ */
+const split = variant === 'columns' && columnSplit > 0 && columnSplit < body.length;
+const columns = split ? [body.slice(0, columnSplit), body.slice(columnSplit)] : [body];
+const figureImage = figure?.image;
 
 /*
  * The opening line is the section's heading when it has no other, so screen
@@ -24,9 +46,39 @@ const embedUrl = video?.embedUrl;
 
 <Section {...section}>
   <div class:list={[embedUrl && 'text-media']}>
-  <div class:list={['text', `text--${variant}`, justify && 'text--justify']}>
+  <div class:list={['text', `text--${variant}`, justify && 'text--justify', split && 'text--split']}>
     {opening && <OpeningTag class="text__opening" set:html={inline(opening)} />}
-    {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+    {
+      split ? (
+        columns.map((paragraphs, index) => (
+          <div class="text__col">
+            {paragraphs.map((paragraph) => <p set:html={inline(paragraph)} />)}
+            {index === columns.length - 1 && figureImage && (
+              <Image
+                class="text__figure"
+                src={figureImage}
+                alt={figure?.alt ?? ''}
+                widths={[112, 224]}
+                sizes="7rem"
+              />
+            )}
+          </div>
+        ))
+      ) : (
+        <>
+          {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+          {figureImage && (
+            <Image
+              class="text__figure"
+              src={figureImage}
+              alt={figure?.alt ?? ''}
+              widths={[112, 224]}
+              sizes="7rem"
+            />
+          )}
+        </>
+      )
+    }
     {body.length === 0 && placeholder && <Placeholder text={placeholder} />}
     {
       items.length > 0 && (
@@ -147,7 +199,8 @@ const embedUrl = video?.embedUrl;
 
   /* Justified at the owner's request, like the text on Who We Are; the
      opening line keeps its own alignment. */
-  .text--justify > p:not(.text__opening) {
+  .text--justify > p:not(.text__opening),
+  .text--justify > .text__col > p {
     text-align: justify;
   }
 
@@ -167,6 +220,76 @@ const embedUrl = video?.embedUrl;
     .text--columns p {
       max-width: none;
       break-inside: avoid;
+    }
+  }
+
+  /*
+   * The fixed split (Our Story): two equal columns on wide screens with the
+   * same gutter as text beside a video, stacked in reading order on narrow
+   * ones. A grid, not CSS columns, so the split stays where it was set.
+   */
+  .text__col > * + * {
+    margin-block-start: var(--s-5);
+  }
+
+  @media (min-width: 60rem) {
+    .text--split {
+      columns: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--s-8);
+      align-items: stretch;
+    }
+
+    .text--split > .text__col {
+      margin-block-start: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Pushed to the foot of its column, so the two columns end level. */
+    .text--split .text__figure {
+      margin-block-start: auto;
+      padding-block-start: var(--s-5);
+    }
+  }
+
+  /*
+   * 2px above body copy, the same size as the ICRC and MSF partner
+   * paragraphs on the same page, at the owner's request (Our Story).
+   */
+  .text--columns {
+    --text-size: calc(var(--t-body) + 2px);
+  }
+
+  .text--columns p:not(.text__opening) {
+    font-size: var(--text-size);
+  }
+
+  /*
+   * Bold at the site's emphasis weight, 500 (Poppins is loaded up to 500).
+   * Without it <strong> takes the browser's "bolder" over the 300 body
+   * weight, which is only 400 and barely reads as bold. Two-column blocks
+   * only for now (Our Story), so other pages' text is unchanged.
+   */
+  .text--columns :global(strong) {
+    font-weight: 500;
+  }
+
+  /*
+   * A modest picture under the text, centred in its column: 112px, 96px on
+   * phones. The logo balances the columns; it is not an illustration.
+   */
+  .text__figure {
+    display: block;
+    width: 7rem;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 36rem) {
+    .text__figure {
+      width: 6rem;
     }
   }
 
