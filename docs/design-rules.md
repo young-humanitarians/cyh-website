@@ -891,6 +891,8 @@ of "culture", and blooms from its centre out (`scale` 0 → 1 on the x axis)
 over 200px of scrolling as the phrase comes into view, at the owner's
 request. Like the Partnerships bar, it is a line drawing itself, not
 something flying in or zooming. Under reduced motion it is simply there. The
+common-ground question that closes the section is centred, and follows the
+motif with no extra space: the drawing's own white margin is the gap. The
 illustrations, like the animations, use `mix-blend-mode: multiply`.
 
 **Two further standing exceptions**, which predate the above and are about

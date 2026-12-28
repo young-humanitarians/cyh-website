@@ -73,7 +73,12 @@ const endsInActions =
         {parts.map((part) => {
           switch (part.discriminant) {
             case 'paragraph':
-              return <p class="nv__p" set:html={render(part.value.text)} />;
+              return (
+                <p
+                  class:list={['nv__p', part.value.centred && 'nv__p--centred']}
+                  set:html={render(part.value.text)}
+                />
+              );
             case 'statement':
               return <p class="nv__statement" set:html={render(part.value.text)} />;
             case 'animation': {
@@ -218,6 +223,10 @@ const endsInActions =
    */
   .nv:not(.nv--body) :is(.nv__p, .nv__cols--justify .nv__col p, .nv__closing) {
     text-align: justify;
+  }
+
+  .nv .nv__p--centred {
+    text-align: center;
   }
 
   /*
@@ -394,9 +403,20 @@ const endsInActions =
    * the rule can always run from about the r of "our" to the l of
    * "culture": 80% of the phrase's width, centred.
    */
-  /* Less below: the illustration's own white margin adds to the gap. */
   .nv > .nv__focus {
     margin-block: var(--s-7) var(--s-5);
+  }
+
+  /*
+   * A centred paragraph straight after the focus follows it closely: the
+   * illustration's own white margin is gap enough.
+   */
+  .nv > .nv__focus:has(+ .nv__p--centred) {
+    margin-block-end: 0;
+  }
+
+  .nv > .nv__focus + .nv__p--centred {
+    margin-block-start: 0;
   }
 
   .nv__focus {

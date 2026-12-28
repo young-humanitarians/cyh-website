@@ -785,6 +785,10 @@ const sectionsField = fields.array(
                   description:
                     '**bold**, *italic*, ==red== and [links](/path) work. Cite a source with [1](cite:id), using the id of one of the citations below.',
                 }),
+                centred: fields.checkbox({
+                  label: 'Centre it',
+                  description: 'e.g. a closing question under a centred focus. Placed straight after one, it also sits closer to it.',
+                }),
               }),
               statement: fields.object({
                 text: fields.text({

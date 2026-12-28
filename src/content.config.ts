@@ -155,7 +155,11 @@ const cloudLogo = ({ image }: SchemaContext) =>
  * { discriminant, value }, the shape Keystatic's conditional field writes.
  */
 const narrativePart = (image: SchemaContext['image']) => z.discriminatedUnion('discriminant', [
-  z.object({ discriminant: z.literal('paragraph'), value: z.object({ text: z.string() }) }),
+  z.object({
+    discriminant: z.literal('paragraph'),
+    /** `centred`: e.g. the question that closes a centred focus. */
+    value: z.object({ text: z.string(), centred: z.boolean().default(false) }),
+  }),
   /** Larger and red; `**Our mission**` sets the opening words bolder. */
   z.object({ discriminant: z.literal('statement'), value: z.object({ text: z.string() }) }),
   /** An animated SVG from src/assets/animations/, by file name. */
