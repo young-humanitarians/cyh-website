@@ -197,8 +197,9 @@ const embedUrl = video?.embedUrl;
     font-size: var(--text-size);
   }
 
-  /* Justified at the owner's request, like the text on Who We Are; the
-     opening line keeps its own alignment. */
+  /* Justified at the owner's request, like the text on Who We Are, at
+     every screen size (left-aligned on phones was tried and looked worse);
+     the opening line keeps its own alignment. */
   .text--justify > p:not(.text__opening),
   .text--justify > .text__col > p {
     text-align: justify;

@@ -171,6 +171,17 @@ body {
   line-height: var(--lh-body);
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
+  /*
+   * No automatic hyphenation anywhere on the site (owner's rule, December
+   * 2026): lines wrap at word boundaries, and only hyphens in the text
+   * itself appear. "manual" is the browser default; it is set here so no
+   * component can switch hyphenation on by accident. A string too long for
+   * its line (a URL, an email address) may still break mid-word as a last
+   * resort, rather than run out of its box. Inherited, so this covers
+   * every element.
+   */
+  hyphens: manual;
+  overflow-wrap: break-word;
 }
 
 h1,

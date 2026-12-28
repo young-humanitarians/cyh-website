@@ -247,6 +247,17 @@ text stay on the flat 16px `--t-base`.
 
 ---
 
+**Line breaking (owner's rule, December 2026).**
+- No automatic hyphenation, anywhere: `hyphens: manual` on `body`. Lines
+  wrap at word boundaries and only hyphens written in the text appear.
+  Don't set `hyphens: auto` on any element.
+- Emergency breaks are allowed: `overflow-wrap: break-word` on `body`, so
+  an unusually long string such as a URL can break mid-word rather than
+  overflow its box.
+- Justified text is justified at every screen size, phones included. Left
+  alignment on phones was tried and the owner rejected it as looking
+  worse; don't reintroduce it.
+
 ## 5. Layout
 
 | Token | Value |
