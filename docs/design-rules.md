@@ -770,15 +770,20 @@ ease made "5" stop halfway while "72'000" was still counting). It is
 time-based because a count tied to the scroll position, tried first as a
 CSS odometer, did not work; a timed count cannot be started from CSS alone.
 It is the one place the site's motion uses JavaScript: an
-`IntersectionObserver` in `StatsBlock.astro`, never a scroll listener. The
+`IntersectionObserver` (`src/lib/countup-client.ts`), never a scroll
+listener. The
 final values are in the HTML, so without JavaScript, or under
 `prefers-reduced-motion`, the numbers simply show. Screen readers get the
 real value as visually hidden text; the counting number is `aria-hidden`. An
 invisible copy of the final value holds the width, so nothing beside the
 number shifts while it counts. Text around the number ("+", "million") and
 its thousands separator stay as typed; a value without a whole number in it
-does not count. Don't extend this to other numbers or text without asking the
-project owner.
+does not count. Since December 2026, at the owner's request, the two UNICEF
+figures on Theory of Change count up the same way, through the same code:
+only the first number in each ("6" of "6 in 10", "58" of "58%"), the "10"
+staying as it is. Digits there are of equal width (`tabular-nums`), as in
+the stats, so "58%" does not shift while it counts. Don't extend this to
+other numbers or text without asking the project owner.
 
 **The hero video** is a further exception, asked for by the project owner in
 December 2026: ambient motion that is not scroll-linked. It is allowed on
@@ -888,8 +893,8 @@ with the window on phones rather than wrapping), on white, with the small
 cracked-ground motif beneath it (at most 315px wide). The 3px red rule under
 the phrase is 80% of the phrase's width, from about the r of "our" to the l
 of "culture", and blooms from its centre out (`scale` 0 → 1 on the x axis)
-over 200px of scrolling as the phrase comes into view, at the owner's
-request. Like the Partnerships bar, it is a line drawing itself, not
+over 260px of scrolling as the phrase comes into view, at the owner's
+request (200px at first, then 30% slower). Like the Partnerships bar, it is a line drawing itself, not
 something flying in or zooming. Under reduced motion it is simply there. The
 common-ground question that closes the section is centred, and follows the
 motif with no extra space: the drawing's own white margin is the gap. The
@@ -902,16 +907,23 @@ the panel that explains a step. That keeps to §2, where the preview it was
 built from had grey tiles and a grey panel on white. Its motion:
 
 - The two UNICEF figures (`#ED000C`, 38–80px) rise 24px into place as they
-  arrive, scroll-driven, the second a little after the first. They sit
+  arrive, scroll-driven, the second a little after the first, and their
+  first numbers count up as the home page's stats do (see the stat
+  count-up above). They sit
   between 1px black rules (the preview's were grey). "yet" between them is
   bold and centred in the gap from the end of the first figure's line to
   the start of "58%". A wrapped line's box is wider than its words, so a
   small script fits each line's box to its words.
   Without JavaScript "yet" sits a few pixels right of centre.
 - The map (`cyh-map-journey.svg`) beside "We can all be humanitarians." is
-  an inlined animation. Its red dotted path draws in dot by dot. Unlike the
-  Mission & Vision animations, it plays **once**, when it is half on screen,
-  and then stays drawn, at the owner's request (`data-once`). Its `<title>`
+  an inlined animation. Its red dotted path draws in dot by dot. Like the
+  Mission & Vision animations, it plays when it is half on screen and
+  replays each time it comes back, as the figures recount. It first played
+  only once; the owner asked for both to repeat. Each time it also waits for
+  the UNICEF figures above it to finish counting, so the two don't run at
+  once (`data-after-count`, owner, December 2026). It waits only for figures
+  far enough on screen to count (60%): a reader who has scrolled past them,
+  or jumped to the map, sees it draw at once. Its `<title>`
   and `<desc>` ids and its keyframes are prefixed `cyh-map-` so they can't
   collide with anything else on the page.
 - "From helplessness to systemic change" changes only on a click, tap or

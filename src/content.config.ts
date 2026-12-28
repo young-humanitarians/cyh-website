@@ -242,8 +242,10 @@ const narrativePart = (image: SchemaContext['image']) => z.discriminatedUnion('d
   }),
   /**
    * A heading and a paragraph beside an animated SVG from
-   * src/assets/animations/, by file name. The animation plays once, when it
-   * scrolls into view (We can all be humanitarians, Our Theory of Change).
+   * src/assets/animations/, by file name. The animation plays when it
+   * scrolls into view, and again each time it comes back, after any
+   * counting figures above it have landed (We can all be humanitarians, Our
+   * Theory of Change).
    */
   z.object({
     discriminant: z.literal('premise'),

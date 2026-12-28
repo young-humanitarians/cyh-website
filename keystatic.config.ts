@@ -911,7 +911,7 @@ const sectionsField = fields.array(
                 file: fields.text({
                   label: 'Animation',
                   description:
-                    'The file name of an animated SVG in src/assets/animations/, e.g. cyh-map-journey.svg. Shown beside the text, it plays once, when it scrolls into view.',
+                    'The file name of an animated SVG in src/assets/animations/, e.g. cyh-map-journey.svg. Shown beside the text, it plays when it scrolls into view, and again each time it comes back; if the section has counting figures, it waits for them to finish first.',
                 }),
               }),
               journey: fields.object({
