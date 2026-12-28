@@ -55,6 +55,57 @@ navigation:
       # Get Involved has no donor section; the donation page is Support.
       - label: As a donor
         href: /support
+  # Temporary: every old page, for comparison while the new pages are
+  # written (December 2026). The owner reads them for content, so they must
+  # stay reachable from the menu. Remove this entry, and only then the
+  # pages, once the owner retires them.
+  - label: Placeholders
+    children:
+      - label: Old About pages
+        href: /about-us
+        children:
+          - label: Who we are (old)
+            href: /about-us
+          - label: Theory of Change (old)
+            href: /theory-of-change
+          - label: Team (old)
+            href: /team
+          - label: Advisory Board (old)
+            href: /advisory-board
+          - label: Partnerships (old)
+            href: /partnerships
+      - label: Old Initiatives pages
+        href: /initiatives
+        children:
+          - label: All initiatives (old)
+            href: /initiatives
+          - label: Events (old)
+            href: /events
+          - label: Humanitarian Enrichment (old)
+            href: /humanitarian-enrichment
+          - label: Humanitarian Challenge (old)
+            href: /humanitarian-challenge
+          - label: CYH Lab (old)
+            href: /cyh-lab
+          - label: HSG Master Course (old)
+            href: /hsg-master-course
+          - label: Humanitarian Wayfinder (old)
+            href: /humanitarian-wayfinder
+          - label: Podcast (old)
+            href: /podcast
+      - label: Summit by year
+        href: /summit-2027
+        children:
+          - label: Summit 2027
+            href: /summit-2027
+          - label: Summit 2026
+            href: /summit-2026
+          - label: Summit 2025
+            href: /summit-2025
+          - label: Summit 2024
+            href: /summit-2024
+          - label: Summit 2023
+            href: /summit-2023
 
 social:
   - platform: instagram

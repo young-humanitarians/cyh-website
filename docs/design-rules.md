@@ -493,6 +493,15 @@ screen: both were tried and rejected.
 
 ---
 
+**Placeholders (temporary).** The last item in the bar is a folder named
+Placeholders that links every old page still served: the old About pages,
+the old Initiatives pages and the Summit year pages, in three groups. The
+owner reads them for content, so they must stay reachable from the menu
+until the owner retires them; it was lost once in a menu rework, so don't
+drop it again. A dropdown with three or more groups lays them out side by
+side (`.site-nav__sub--columns` in `Header.astro`): stacked, this one ran
+taller than a laptop window.
+
 ## 8. Footer and newsletter
 
 Every page ends with the same black footer (Footer.astro), redesigned at the
