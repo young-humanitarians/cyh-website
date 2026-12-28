@@ -1322,6 +1322,11 @@ export default config({
               fields.object({
                 ...linkFields,
                 children: linkObject('Sections (anchor links, shown indented)'),
+                open: fields.checkbox({
+                  label: 'Show its sections when the menu opens',
+                  description:
+                    'Only one entry in a menu can be open at a time; if several are ticked, the first one opens.',
+                }),
               }),
               { label: 'Sub-menu', itemLabel: (props) => props.fields.label.value || 'Link' },
             ),
@@ -1381,6 +1386,10 @@ export default config({
             sectionNavigation: fields.text({
               label: 'Section sidebar heading',
               description: 'Shown above a page’s list of sections, e.g. “On this page”.',
+            }),
+            navSections: fields.text({
+              label: 'Menu: chevron beside an entry with sections (read out, not shown)',
+              description: '{label} is replaced by the entry, e.g. “Who We Are sections”.',
             }),
             socialNavigation: fields.text({ label: 'Social navigation' }),
             upcomingEvents: fields.text({ label: 'Upcoming events' }),

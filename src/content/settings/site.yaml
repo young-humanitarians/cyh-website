@@ -12,17 +12,33 @@ navigation:
     children:
       - label: Who We Are
         href: /who-we-are
+        open: true
         children:
-          - label: Mission
+          - label: Mission & Vision
             href: /who-we-are#mission
-          - label: Approach
-            href: /who-we-are#approach
+          - label: Our Story
+            href: /who-we-are#our-story
           - label: Meet the CYH
             href: /who-we-are#meettheCYH
           - label: Partnerships
             href: /who-we-are#partners
       - label: Theory of Change
         href: /theory-of-change-new
+      - label: What We Do
+        href: /what-we-do
+        children:
+          - label: Events
+            href: /what-we-do#events
+          - label: CYH Lab
+            href: /what-we-do#cyh-lab
+          - label: HSG Master's Course
+            href: /what-we-do#hsg-master-course
+          - label: Humanitarian Wayfinder
+            href: /what-we-do#humanitarian-wayfinder
+          - label: Podcast
+            href: /what-we-do#podcast
+      # Temporary, while the redesigned pages are reviewed; the old pages
+      # stay live. The Initiatives menu below is kept for the same reason.
       - label: Old About pages (for comparison)
         href: /about-us
         children:
@@ -118,6 +134,7 @@ ui:
   mainNavigation: Main navigation
   footerNavigation: Footer navigation
   sectionNavigation: On this page
+  navSections: "{label} sections"
   socialNavigation: Social media
   upcomingEvents: Upcoming Events
   pastEvents: Past Events

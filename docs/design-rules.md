@@ -430,13 +430,39 @@ Navigation structure (mirrors `src/content/settings/site.yaml`):
 Home · About ▾ · Initiatives ▾ · Summit ▾ · Impact · Get Involved · Support Us
 ```
 
-Top-level items with children are folders — the parent is not itself a link.
+Top-level items with children are folders — the parent is not itself a
+link. It is still a button, so it takes keyboard focus: on wide screens the
+dropdown opens on focus as on hover, and that is how keyboard users get into
+it. Escape shuts an open dropdown and returns focus to its heading; it stays
+shut until the pointer or focus leaves it (WCAG 1.4.13, §11).
 
 A sub-menu entry can list its page's sections as anchor links (About → Who
-We Are → Mission, Approach, …). They sit in the same dropdown panel, indented
-under their page and set off by a thin red rule, never in a second flyout; on
-small screens the same nesting shows in the open menu, and choosing an
-anchor link closes it.
+We Are → Mission & Vision, Our Story, …). They sit in the same dropdown
+panel, indented under their page and set off by a thin red rule, never in a
+second flyout, and they fold away as an **accordion**, asked for by the
+project owner in December 2026 to keep the menu short:
+
+- The entry's name is a link to its page; a chevron beside it, a separate
+  44px button, folds its sections open and shut. Theory of Change has no
+  sections and stays a plain link.
+- Opening one group shuts the others in the same dropdown. Each time the
+  dropdown opens (hover, keyboard focus, or the small-screen menu) it starts
+  from its defaults: an entry marked `open` in the settings shows its
+  sections and the rest are shut. In About, Who We Are starts open and What
+  We Do shut, as the owner asked.
+- The sections fold by their height over 200ms while the chevron turns
+  over; under reduced motion both change at once. Shut sections are hidden,
+  so they also leave the tab order.
+- Without JavaScript the chevrons are not shown and every group stays open.
+- The same applies in the small-screen menu, where choosing an anchor link
+  also closes the menu.
+- The panel is as wide as its longest entry, so no entry wraps beside its
+  chevron.
+
+About lists Who We Are and What We Do (`/what-we-do`, which is replacing the
+Initiatives pages). The Initiatives menu, its pages and the "Old About pages
+(for comparison)" group stay while the owner moves their content over; they
+are to be retired only once the owner has reviewed the new pages.
 
 **Section sidebar.** A long page made of distinct sections (Who We Are) can
 list them under a small semibold "On this page" heading (`SectionNav.astro`,
