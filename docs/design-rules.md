@@ -849,7 +849,7 @@ it. Under reduced motion the file shows the finished drawing, and without
 JavaScript it draws once on load. It never loops, so it has no pause
 button.
 
-**The conflict chart** on Theory of Change ("A world at war",
+**The conflict chart** on Theory of Change ("A world in crisis",
 `ChartBlock.astro`) draws itself left to right over about two seconds the
 first time it comes into view, at the owner's request, and does not replay
 when the reader scrolls back (an `IntersectionObserver`, never a scroll
