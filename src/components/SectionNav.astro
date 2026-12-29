@@ -90,16 +90,22 @@ const { ui } = await getSiteSettings();
 
   /* Zero height, at the end of the sections, stuck to the bottom of the
      screen: the button hangs upwards from it. */
+  /*
+   * The gap below the button sits on the button, not on the sticky line: the
+   * line sticks to the window's bottom edge and comes to rest on the footer,
+   * so the button keeps the same distance from both (it used to land flush
+   * against the footer).
+   */
   .sidenav-fab {
     position: sticky;
-    inset-block-end: var(--s-4);
+    inset-block-end: 0;
     z-index: 30;
     height: 0;
   }
 
   .sidenav-fab__menu {
     position: absolute;
-    inset-block-end: 0;
+    inset-block-end: var(--s-4);
     inset-inline-end: var(--gutter);
   }
 
