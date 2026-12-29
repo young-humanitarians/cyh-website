@@ -25,7 +25,8 @@ const TIER_CLASS = {
     <p class:list={['button-row', align === 'center' && 'button-row--center']}>
       {actions.map((action) => {
         const tier = ('tier' in action ? action.tier : 'primary') as keyof typeof TIER_CLASS;
-        const external = isExternal(action.href);
+        // mailto: and tel: hand off to another app; a new tab would be left empty.
+        const external = isExternal(action.href) && !/^(mailto|tel):/i.test(action.href);
         return (
           <a
             class:list={['button', TIER_CLASS[tier]]}
