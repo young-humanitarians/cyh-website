@@ -538,6 +538,55 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
+     * One initiative on the Initiatives page: a lead line, paragraphs, an
+     * optional note, buttons, and a picture beside the text, with optional
+     * people (round portraits) and a list of outside links below. See
+     * InitiativeBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('initiative'),
+      value: z.object({
+        ...blockBase,
+        /** A large first line under the heading. */
+        lead: optionalText,
+        body: paragraphs,
+        /** A short marked line under the text, e.g. "More to come in 2027." */
+        note: optionalText,
+        actions: z.array(action).default([]),
+        /** A small line under the buttons, e.g. a file's edition and size. */
+        actionNote: optionalText,
+        media: z
+          .object({
+            image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            alt: optionalText,
+            /** Inline markdown; a line break is kept. */
+            caption: optionalText,
+            /** start: the picture left of the text; end: right of it. */
+            position: z.enum(['start', 'end']).default('end'),
+            /** photo: fills its column; illustration: up to 455px, drawn on the background; cover: a square up to 290px. */
+            size: z.enum(['photo', 'illustration', 'cover']).default('photo'),
+          })
+          .optional(),
+        people: z
+          .object({
+            heading: optionalText,
+            items: z
+              .array(z.object({ name: z.string(), role: optionalText, photo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()) }))
+              .default([]),
+          })
+          .optional(),
+        links: z
+          .object({
+            heading: optionalText,
+            items: z
+              .array(z.object({ title: z.string(), description: optionalText, href: z.string() }))
+              .default([]),
+          })
+          .optional(),
+      }),
+    }),
+
+    /**
      * Partner logos, pulled from the `partners` collection by category.
      * `variant` picks the presentation:
      *   grid     — a logo per box, for long lists such as Summit partners

@@ -1,0 +1,385 @@
+---
+import { Image } from 'astro:assets';
+import Section from '~/components/Section.astro';
+import Placeholder from '~/components/Placeholder.astro';
+import { inline } from '~/lib/inline';
+import { href, isExternal } from '~/lib/urls';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * One initiative on the Initiatives page (Pass 1 of the owner's reference,
+ * December 2026): a large lead line, paragraphs, an optional note marked in
+ * red, buttons, and a picture beside the text. Below them, optionally, a row
+ * of people with round portraits and a two-column list of outside links.
+ *
+ * The picture comes in three kinds: `photo` fills its column with a caption
+ * underneath; `illustration` sits on the section background (multiply, so a
+ * drawing's white paper takes the band's colour), up to 455px; `cover` is a
+ * square up to 290px. A photo aligns to the top of the text, the other two
+ * to its middle, as in the reference.
+ *
+ * Two columns from 48rem, stacked below with the text first, except an
+ * illustration placed left of the text, which stays first.
+ *
+ * A button to a .pdf gets the `download` attribute, so it saves the file
+ * rather than opening it.
+ */
+interface Props {
+  block: Block<'initiative'>;
+}
+
+const {
+  block: { theme, anchor, heading, intro, placeholder, lead, body, note, actions, actionNote, media, people, links },
+} = Astro.props;
+
+const TIER_CLASS = { primary: '', secondary: 'button--secondary', tertiary: 'button--tertiary' } as const;
+
+/** Responsive widths up to the image's own, which is always included. */
+const widthsFor = (image: { width: number }, candidates: number[]) => [
+  ...candidates.filter((w) => w < image.width),
+  image.width,
+];
+
+const lines = (text: string) => text.split('\n').map((line) => inline(line)).join('<br>');
+
+const hasMedia = Boolean(media?.image);
+const kind = media?.size ?? 'photo';
+const peopleItems = people?.items ?? [];
+const linkItems = links?.items ?? [];
+---
+
+<Section theme={theme} anchor={anchor} heading={heading} intro={intro}>
+  <div
+    class:list={[
+      'initiative',
+      hasMedia && 'initiative--with-media',
+      hasMedia && `initiative--${kind}`,
+      hasMedia && media?.position === 'start' && 'initiative--media-start',
+    ]}
+  >
+    <div class="initiative__text">
+      {lead && <p class="initiative__lead" set:html={inline(lead)} />}
+      {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+      {note && <p class="initiative__note" set:html={inline(note)} />}
+      {
+        actions.length > 0 && (
+          <div class="initiative__actions">
+            <p class="button-row">
+              {actions.map((action) => {
+                const external = isExternal(action.href);
+                const pdf = /\.pdf$/i.test(action.href);
+                return (
+                  <a
+                    class:list={['button', TIER_CLASS[action.tier]]}
+                    href={href(action.href)}
+                    {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+                    {...(pdf && !external ? { download: '' } : {})}
+                  >
+                    {action.label}
+                  </a>
+                );
+              })}
+            </p>
+            {actionNote && <p class="initiative__action-note" set:html={inline(actionNote)} />}
+          </div>
+        )
+      }
+      {body.length === 0 && !lead && placeholder && <Placeholder text={placeholder} />}
+    </div>
+
+    {
+      media?.image && (
+        <figure class="initiative__media">
+          <Image
+            src={media.image}
+            alt={media.alt ?? ''}
+            widths={widthsFor(media.image, kind === 'cover' ? [290, 580] : [480, 720, 960, 1440])}
+            sizes={
+              kind === 'cover'
+                ? '(min-width: 48rem) 290px, 240px'
+                : kind === 'illustration'
+                  ? '(min-width: 48rem) 455px, min(360px, 88vw)'
+                  : '(min-width: 62.5rem) 470px, (min-width: 48rem) 45vw, 88vw'
+            }
+            loading="lazy"
+          />
+          {media.caption && <figcaption set:html={lines(media.caption)} />}
+        </figure>
+      )
+    }
+  </div>
+
+  {
+    peopleItems.length > 0 && (
+      <div class="initiative__people">
+        {people?.heading && <h3 class="title-sm">{people.heading}</h3>}
+        <ul class="initiative__people-list" role="list">
+          {peopleItems.map((person) => (
+            <li class="initiative__person">
+              {person.photo && (
+                <Image src={person.photo} alt="" widths={widthsFor(person.photo, [74])} sizes="74px" loading="lazy" />
+              )}
+              <span>
+                <strong>{person.name}</strong>
+                {person.role && <span class="initiative__role">{person.role}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    linkItems.length > 0 && (
+      <div class="initiative__links">
+        {links?.heading && <h3 class="title-sm">{links.heading}</h3>}
+        <ul class="initiative__link-list" role="list">
+          {linkItems.map((item) => {
+            const external = isExternal(item.href);
+            return (
+              <li>
+                <a
+                  class="initiative__link"
+                  href={href(item.href)}
+                  {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+                >
+                  <span>
+                    <strong>{item.title}</strong>
+                    {item.description && <span class="initiative__link-description">{item.description}</span>}
+                  </span>
+                  {external && (
+                    <span class="initiative__link-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    )
+  }
+</Section>
+
+<style>
+  .initiative {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .initiative__text > * + * {
+    margin-top: var(--s-4);
+  }
+
+  .initiative__lead {
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 400;
+    line-height: var(--lh-heading);
+  }
+
+  .initiative__note {
+    padding-inline-start: var(--s-3);
+    border-inline-start: 3px solid var(--c-red);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  .initiative__text > .initiative__note {
+    margin-top: var(--s-5);
+  }
+
+  .initiative__text > .initiative__actions {
+    margin-top: var(--s-5);
+  }
+
+  .initiative__actions .button-row {
+    margin: 0;
+  }
+
+  .initiative__action-note {
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
+  }
+
+  .initiative__media {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .initiative__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .initiative__media figcaption {
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
+    line-height: 1.55;
+  }
+
+  .initiative--illustration .initiative__media img {
+    width: min(100%, 360px);
+    mix-blend-mode: multiply;
+  }
+
+  .initiative--cover .initiative__media img {
+    width: min(100%, 240px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    margin-inline: auto;
+  }
+
+  /* An illustration placed first stays first when the columns stack. */
+  .initiative--illustration.initiative--media-start .initiative__media {
+    order: -1;
+  }
+
+  @media (min-width: 48rem) {
+    .initiative--with-media {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.75rem, 6vw, 5.5rem);
+      align-items: start;
+    }
+
+    .initiative--illustration,
+    .initiative--cover {
+      align-items: center;
+    }
+
+    .initiative--media-start {
+      grid-template-columns: 1.05fr 1fr;
+    }
+
+    .initiative--media-start .initiative__media {
+      order: -1;
+    }
+
+    .initiative--illustration .initiative__media {
+      display: flex;
+      justify-content: center;
+    }
+
+    .initiative--illustration .initiative__media img {
+      width: min(100%, 455px);
+    }
+
+    .initiative--cover .initiative__media img {
+      width: min(100%, 290px);
+    }
+  }
+
+  /* People: round portraits, three across, stacked on phones. */
+  .initiative__people,
+  .initiative__links {
+    margin-top: var(--s-7);
+  }
+
+  .initiative__people-list,
+  .initiative__link-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--s-4) 0 0;
+  }
+
+  .initiative__people-list {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .initiative__person {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    font-size: var(--t-sm);
+    line-height: 1.45;
+  }
+
+  .initiative__person img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .initiative__person strong {
+    display: block;
+    font-weight: 500;
+  }
+
+  .initiative__role {
+    display: block;
+  }
+
+  @media (min-width: 48rem) {
+    .initiative__people-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+
+    .initiative__person img {
+      width: 74px;
+      height: 74px;
+    }
+  }
+
+  /* Links: a ruled list, two columns from 48rem. */
+  .initiative__links {
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--c-rule);
+  }
+
+  .initiative__link-list {
+    display: grid;
+    column-gap: var(--s-6);
+  }
+
+  .initiative__link-list li {
+    border-bottom: 1px solid var(--c-rule);
+  }
+
+  .initiative__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 80px;
+    padding-block: var(--s-3);
+    color: var(--c-fg);
+    text-decoration: none;
+    font-size: var(--t-body);
+    line-height: 1.45;
+  }
+
+  .initiative__link:hover,
+  .initiative__link:focus-visible {
+    color: var(--c-link-hover);
+  }
+
+  .initiative__link strong {
+    display: block;
+    font-weight: 500;
+  }
+
+  .initiative__link-description {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--t-sm);
+  }
+
+  .initiative__link-arrow {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    color: var(--c-red);
+  }
+
+  @media (min-width: 48rem) {
+    .initiative__link-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

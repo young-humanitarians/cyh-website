@@ -215,6 +215,7 @@ const sectionsField = fields.array(
         { label: 'Text with a chart', value: 'chart' },
         { label: 'The CYH Effect (formula and animated illustration)', value: 'effect' },
         { label: 'Closing row of illustrations', value: 'contexts' },
+        { label: 'Initiative (text beside a picture)', value: 'initiative' },
         { label: 'Partner logos', value: 'logos' },
         { label: 'Videos', value: 'videos' },
         { label: 'Photo gallery', value: 'gallery' },
@@ -481,6 +482,77 @@ const sectionsField = fields.array(
           { label: 'Drawings', itemLabel: (props) => props.fields.label.value.replace(/\s+/g, ' ') || 'Drawing' },
         ),
         actions: actionArray(),
+      }),
+
+      initiative: fields.object({
+        ...sectionBase,
+        lead: fields.text({ label: 'Lead line', description: 'A large first line under the heading.', multiline: true }),
+        body: paragraphArray(),
+        note: fields.text({ label: 'Note', description: 'A short line marked in red, e.g. "Further information and updates to come in 2027."' }),
+        actions: actionArray(),
+        actionNote: fields.text({ label: 'Line under the buttons', description: 'e.g. 2025 edition · PDF · 5.2 MB. A button to a .pdf downloads the file.' }),
+        media: fields.object(
+          {
+            image: fields.image({
+              label: 'Picture',
+              directory: 'src/assets/pages',
+              publicPath: '../../assets/pages/',
+            }),
+            alt: fields.text({ label: 'Alt text', multiline: true }),
+            caption: fields.text({ label: 'Caption', description: '**bold** works; a line break is kept.', multiline: true }),
+            position: fields.select({
+              label: 'Side',
+              options: [
+                { label: 'Right of the text', value: 'end' },
+                { label: 'Left of the text', value: 'start' },
+              ],
+              defaultValue: 'end',
+            }),
+            size: fields.select({
+              label: 'Kind',
+              options: [
+                { label: 'Photo (fills its column)', value: 'photo' },
+                { label: 'Illustration on the background (up to 455px)', value: 'illustration' },
+                { label: 'Square cover (up to 290px)', value: 'cover' },
+              ],
+              defaultValue: 'photo',
+            }),
+          },
+          { label: 'Picture beside the text' },
+        ),
+        people: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. The team behind the course' }),
+            items: fields.array(
+              fields.object({
+                name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+                role: fields.text({ label: 'Role' }),
+                photo: fields.image({
+                  label: 'Portrait',
+                  description: 'Shown round, 74px.',
+                  directory: 'src/assets/pages',
+                  publicPath: '../../assets/pages/',
+                }),
+              }),
+              { label: 'People', itemLabel: (props) => props.fields.name.value || 'Person' },
+            ),
+          },
+          { label: 'People (round portraits)' },
+        ),
+        links: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. CYH in conversation' }),
+            items: fields.array(
+              fields.object({
+                title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Line under the title' }),
+                href: fields.text({ label: 'Link', validation: { isRequired: true } }),
+              }),
+              { label: 'Links', itemLabel: (props) => props.fields.title.value || 'Link' },
+            ),
+          },
+          { label: 'List of links' },
+        ),
       }),
 
       logos: fields.object({

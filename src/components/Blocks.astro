@@ -19,6 +19,7 @@ import NarrativeBlock from '~/components/blocks/NarrativeBlock.astro';
 import ChartBlock from '~/components/blocks/ChartBlock.astro';
 import EffectBlock from '~/components/blocks/EffectBlock.astro';
 import ContextsBlock from '~/components/blocks/ContextsBlock.astro';
+import InitiativeBlock from '~/components/blocks/InitiativeBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -77,6 +78,8 @@ const blocks = flattenSections(sections);
         return <EffectBlock block={block} />;
       case 'contexts':
         return <ContextsBlock block={block} />;
+      case 'initiative':
+        return <InitiativeBlock block={block} />;
     }
   })
 }
