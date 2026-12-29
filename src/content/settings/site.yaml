@@ -12,7 +12,7 @@ navigation:
     href: /who-we-are
     children:
       - label: Mission & Vision
-        href: /who-we-are#mission
+        href: /who-we-are
       - label: Our Story
         href: /who-we-are#our-story
       - label: Meet the CYH
@@ -23,6 +23,7 @@ navigation:
   # out of the menu, but every one of their pages keeps its route while the
   # new pages are written (December 2026).
   - label: What We Do
+    href: /theory-of-change-new
     children:
       - label: Theory of Change
         href: /theory-of-change-new
