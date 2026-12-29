@@ -16,7 +16,20 @@ const { navigation, ui, siteName, logoAlt } = settings;
 <header class="site-header">
   <div class="wrap site-header__inner">
     <a class="site-header__brand" href={href('/')}>
-      <Image src={logo} alt={logoAlt} width={112} height={112} loading="eager" />
+      {/*
+        The logo is drawn at 70px, or 117px from 62rem (see the styles below).
+        Several widths up to 4x that size let each screen, and browser zoom,
+        pick a copy at least as large as it needs, so the logo stays sharp.
+      */}
+      <Image
+        src={logo}
+        alt={logoAlt}
+        width={117}
+        height={117}
+        widths={[70, 117, 140, 234, 351, 468]}
+        sizes="(min-width: 62rem) 117px, 70px"
+        loading="eager"
+      />
       <span class="visually-hidden">{siteName}</span>
     </a>
 
