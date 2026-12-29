@@ -16,7 +16,13 @@ const { title, dateLabel, details, note, registration } = event.data;
 
 <article class="event card">
   <p class="card__meta">
-    <time datetime={event.data.date.toISOString().slice(0, 10)}>{dateLabel}</time>
+    {
+      event.data.date ? (
+        <time datetime={event.data.date.toISOString().slice(0, 10)}>{dateLabel}</time>
+      ) : (
+        dateLabel
+      )
+    }
   </p>
 
   <Heading class="title-md">{title}</Heading>

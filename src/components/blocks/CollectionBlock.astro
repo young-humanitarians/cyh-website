@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
 import ActionRow from '~/components/ActionRow.astro';
@@ -12,7 +11,7 @@ import ImpactStoryCard from '~/components/ImpactStoryCard.astro';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
 import { getSiteSettings } from '~/lib/site';
-import { upcomingEvents } from '~/lib/events';
+import { pastEvents as listPastEvents, upcomingEvents } from '~/lib/events';
 import {
   getAdvisoryBoard,
   getImpactStories,
@@ -43,15 +42,7 @@ const upcoming = source === 'events-upcoming' ? cap(await upcomingEvents()) : []
 
 const pastEvents =
   source === 'events-past' || source === 'events-category'
-    ? cap(
-        (
-          await getCollection('events', ({ data }) =>
-            source === 'events-category'
-              ? data.category === category
-              : data.category !== 'upcoming',
-          )
-        ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()),
-      )
+    ? cap(await listPastEvents(source === 'events-category' ? category : undefined))
     : [];
 
 const team = source === 'team' ? await getTeam() : [];

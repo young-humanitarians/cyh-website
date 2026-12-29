@@ -131,16 +131,61 @@ sections:
           - title: Career Services Center HSG
             description: November 2021 · Service to humanity
             href: https://open.spotify.com/episode/49pSfqFx7muRDuWlWwgl42
-  - discriminant: text
+  - discriminant: events
     value:
       theme: white
       anchor: events
       heading: Events
-      placeholder: The Events section is still to be written.
-  - discriminant: text
+      intro: Through workshops, discussions and community gatherings, we bring people together to explore humanitarian issues, exchange perspectives and discover how their own skills can make a difference.
+      upcomingHeading: Upcoming events
+      upcomingNote: New dates and registration details will be added as they are confirmed.
+      pastLinkLabel: View all past events
+      archiveAnchor: past-events
+      featureLabel: Our flagship event
+      featureAction: Explore the Summit
+      formatsHeading: Additional event formats
+      formats:
+        - anchor: challenge
+          title: Humanitarian Challenge
+          text: Hands-on experiences that explore real humanitarian questions and bring people together across disciplines.
+          image: ../../assets/pages/initiatives-new/events-format-challenge.jpg
+          alt: Solve For Health Challenge, 2024
+          filter: challenge
+          linkLabel: View past events
+        - anchor: enrichment
+          title: Humanitarian Enrichment
+          text: Conversations that deepen our understanding of humanitarian assistance and international humanitarian law.
+          image: ../../assets/pages/initiatives-new/events-format-enrichment.jpg
+          alt: Recommitting to the Rules of War, 2024
+          filter: enrichment
+          linkLabel: View past events
+        - anchor: cyh-days
+          title: CYH Days
+          text: Moments for our community to come together, welcome new Circlers, strengthen team bonds and shape our shared direction.
+          placeholder: CYH Days photograph to source.
+          filter: ''
+  - discriminant: eventArchive
     value:
       theme: light
       anchor: past-events
       heading: Past Events
-      placeholder: The Past Events section is still to be written.
+      filtersLabel: Filter past events
+      listLabel: Past event cards
+      filters:
+        - category: all
+          label: All events
+        - category: summit
+          label: Summit
+        - category: challenge
+          label: Challenge
+        - category: enrichment
+          label: Enrichment
+        - category: other
+          label: Other events
+      countOne: '{count} past event'
+      countMany: '{count} past events'
+      emptyText: No archived events in this category yet.
+      editionLabel: View Summit {year}
+      galleryLabel: View event gallery on the live site
+      closeLabel: Close event details
 ---

@@ -1,0 +1,623 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Section from '~/components/Section.astro';
+import { inline } from '~/lib/inline';
+import { getSiteSettings } from '~/lib/site';
+import { archiveEvents } from '~/lib/events';
+import type { Block } from '~/lib/blocks';
+import logo from '~/assets/brand/cyh-logo.png';
+
+/**
+ * The Initiatives page's Past Events archive (Pass 2 of the owner's
+ * reference, December 2026): every past event in the events collection as
+ * a card in one row that scrolls sideways, in the archive's order (Pass 3:
+ * `order`, then newest first; `inArchive: false` leaves one out).
+ *
+ * - Filters (all, summit, challenge, enrichment, other) hide the other
+ *   cards. A link to this section's anchor selects the category in its
+ *   data-event-filter, or All: the format links in the Events section pick
+ *   one, the "On this page" menu and the header's Past Events link reset it.
+ * - Arrows move one card; the row wraps round at either end.
+ * - It advances on its own every 6.5 seconds, but only while the row is on
+ *   screen, the pointer and keyboard focus are elsewhere, no details are
+ *   open, and nobody has used a control in the last 6.5 seconds. Pause stops
+ *   it; with reduced motion it starts paused and moves without smoothing.
+ * - A card's "Read more" opens the full text in a dialog, with the card's
+ *   photo and the event's further photos (`gallery`) when it has any, and a
+ *   link to the rest of the photos on the old site. A past Summit's card
+ *   links straight to its edition page instead.
+ * - A card without a photo shows the CYH logo on #F7F7F7 rather than an
+ *   unrelated picture.
+ *
+ * Without JavaScript the row still scrolls by hand and every card shows;
+ * the filters, arrows and pause need the script and stay hidden.
+ */
+interface Props {
+  block: Block<'eventArchive'>;
+}
+
+const {
+  block: {
+    theme,
+    anchor,
+    heading,
+    intro,
+    filtersLabel,
+    listLabel,
+    filters,
+    countOne,
+    countMany,
+    emptyText,
+    editionLabel,
+    galleryLabel,
+    closeLabel,
+  },
+} = Astro.props;
+
+const { ui } = await getSiteSettings();
+
+const events = await archiveEvents();
+/** The full description is the entry's body; the card shows the summary. */
+const bodies = new Map(
+  await Promise.all(events.map(async (event) => [event.id, (await render(event)).Content] as const)),
+);
+/** "challenge" → "Challenge", as on the cards. */
+const categoryName = (category: string) => category.charAt(0).toUpperCase() + category.slice(1);
+
+const idBase = anchor ?? 'past-events';
+const yearOf = (title: string) => title.match(/(\d{4})\s*$/)?.[1] ?? '';
+---
+
+<Section theme={theme} anchor={anchor} heading={heading} intro={intro}>
+  <div
+    class="ea"
+    data-event-archive
+    data-anchor={idBase}
+    data-count-one={countOne}
+    data-count-many={countMany}
+    data-pause={ui.carouselPause}
+    data-play={ui.carouselPlay}
+  >
+    <div class="ea__bar" data-ea-tools hidden>
+      {
+        filters.length > 0 && (
+          <div class="ea__filters" role="group" aria-label={filtersLabel}>
+            {filters.map((filter) => (
+              <button
+                type="button"
+                class="ea__filter"
+                data-ea-filter={filter.category}
+                aria-pressed={filter.category === 'all' ? 'true' : 'false'}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        )
+      }
+      <div class="ea__controls">
+        <button type="button" class="ea__control ea__control--play" data-ea-play aria-pressed="false">
+          {ui.carouselPause}
+        </button>
+        <button type="button" class="ea__control" data-ea-prev aria-label={ui.carouselPrevious}>
+          <span aria-hidden="true">←</span>
+        </button>
+        <button type="button" class="ea__control" data-ea-next aria-label={ui.carouselNext}>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" data-ea-status></p>
+
+    <ul class="ea__list" role="list" tabindex="0" aria-label={listLabel} data-ea-list>
+      {
+        events.map(({ id, data: event }) => (
+          <li class="ea__card" data-ea-card data-category={event.category}>
+            <div class:list={['ea__photo', !event.image && 'ea__photo--none']}>
+              {event.image ? (
+                <Image
+                  src={event.image}
+                  alt=""
+                  widths={[360, 720].filter((w) => w <= event.image!.width)}
+                  sizes="(min-width: 62.5rem) 320px, (min-width: 48rem) 45vw, 83vw"
+                  loading="lazy"
+                />
+              ) : (
+                <Image src={logo} alt="" width={112} loading="lazy" />
+              )}
+            </div>
+            <div class="ea__body">
+              <p class="ea__meta">
+                {event.dateLabel} · {categoryName(event.category)}
+              </p>
+              <h3 class="ea__title">{event.title}</h3>
+              {event.summary && <p class="ea__summary" set:html={inline(event.summary)} />}
+              {event.editionUrl ? (
+                <a class="ea__more" href={event.editionUrl} target="_blank" rel="noopener">
+                  {editionLabel.replace('{year}', yearOf(event.title))}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  class="ea__more"
+                  data-ea-open={`${idBase}-${id}`}
+                  aria-haspopup="dialog"
+                >
+                  {ui.readMore}
+                  <span class="visually-hidden">: {event.title}</span>
+                </button>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    {emptyText && <p class="ea__empty" data-ea-empty hidden>{emptyText}</p>}
+
+    {
+      events
+        .filter(({ data }) => !data.editionUrl)
+        .map(({ id, data: event }) => (
+          <dialog class="ea__dialog" id={`${idBase}-${id}`} aria-labelledby={`${idBase}-${id}-title`}>
+            <button type="button" class="ea__close" data-ea-close aria-label={closeLabel}>
+              <span aria-hidden="true">×</span>
+            </button>
+            <div class="ea__dialog-body">
+              <p class="ea__meta">
+                {event.dateLabel} · {categoryName(event.category)}
+              </p>
+              <h3 class="title-md" id={`${idBase}-${id}-title`}>
+                {event.title}
+              </h3>
+              {(() => {
+                const Body = bodies.get(id);
+                return Body ? (
+                  <div class="ea__description">
+                    <Body />
+                  </div>
+                ) : (
+                  event.summary && <p set:html={inline(event.summary)} />
+                );
+              })()}
+              {event.image && (
+                <div class="ea__gallery">
+                  {[event.image, ...event.gallery].map((photo) => (
+                    <Image
+                      src={photo}
+                      alt=""
+                      widths={[360, 720].filter((w) => w <= photo.width)}
+                      sizes="(min-width: 45rem) 340px, 88vw"
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              )}
+              {event.sourceUrl && galleryLabel && (
+                <p class="button-row">
+                  <a class="button button--secondary" href={event.sourceUrl} target="_blank" rel="noopener">
+                    {galleryLabel}
+                  </a>
+                </p>
+              )}
+            </div>
+          </dialog>
+        ))
+    }
+  </div>
+</Section>
+
+<script>
+  const SPEED = 6500;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-event-archive]')) {
+    const list = root.querySelector<HTMLElement>('[data-ea-list]')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-ea-card]')];
+    const filterButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-ea-filter]')];
+    const status = root.querySelector<HTMLElement>('[data-ea-status]')!;
+    const empty = root.querySelector<HTMLElement>('[data-ea-empty]');
+    const play = root.querySelector<HTMLButtonElement>('[data-ea-play]')!;
+    const anchor = root.dataset.anchor!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    root.querySelector<HTMLElement>('[data-ea-tools]')!.hidden = false;
+
+    const behavior = (): ScrollBehavior => (reduced.matches ? 'instant' : 'smooth');
+
+    function select(category: string) {
+      let count = 0;
+      for (const card of cards) {
+        card.hidden = category !== 'all' && card.dataset.category !== category;
+        if (!card.hidden) count += 1;
+      }
+      for (const button of filterButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.eaFilter === category));
+      }
+      if (empty) empty.hidden = count > 0;
+      status.textContent = (count === 1 ? root.dataset.countOne! : root.dataset.countMany!).replace(
+        '{count}',
+        String(count),
+      );
+      list.scrollTo({ left: 0, behavior: 'instant' });
+    }
+
+    let lastUse = 0;
+    const used = () => {
+      lastUse = Date.now();
+    };
+
+    for (const button of filterButtons) {
+      button.addEventListener('click', () => {
+        used();
+        select(button.dataset.eaFilter!);
+      });
+    }
+
+    // Any link to this section: the Events formats choose a category,
+    // the side menu and the header reset to All.
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+      if (!link || new URL(link.href, location.href).hash !== `#${anchor}`) return;
+      if (new URL(link.href, location.href).pathname !== location.pathname) return;
+      used();
+      select(link.dataset.eventFilter ?? 'all');
+    });
+
+    function step(direction: 1 | -1) {
+      const max = list.scrollWidth - list.clientWidth;
+      if (max <= 1) return;
+      const card = cards.find((c) => !c.hidden);
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+      const by = card ? card.getBoundingClientRect().width + gap : list.clientWidth * 0.9;
+      let left: number;
+      if (direction > 0) left = list.scrollLeft >= max - 4 ? 0 : Math.min(max, list.scrollLeft + by);
+      else left = list.scrollLeft <= 4 ? max : Math.max(0, list.scrollLeft - by);
+      list.scrollTo({ left, behavior: behavior() });
+    }
+
+    root.querySelector('[data-ea-prev]')!.addEventListener('click', () => {
+      used();
+      step(-1);
+    });
+    root.querySelector('[data-ea-next]')!.addEventListener('click', () => {
+      used();
+      step(1);
+    });
+
+    let paused = reduced.matches;
+    const showPlay = () => {
+      play.textContent = paused ? root.dataset.play! : root.dataset.pause!;
+      play.setAttribute('aria-pressed', String(paused));
+    };
+    play.addEventListener('click', () => {
+      paused = !paused;
+      used();
+      showPlay();
+    });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) {
+        paused = true;
+        showPlay();
+      }
+    });
+    showPlay();
+
+    let inView = false;
+    let hovered = false;
+    let focused = false;
+    new IntersectionObserver((entries) => {
+      inView = entries[0]!.isIntersecting;
+    }, { threshold: 0.2 }).observe(list);
+    list.addEventListener('pointerenter', () => (hovered = true));
+    list.addEventListener('pointerleave', () => (hovered = false));
+    list.addEventListener('focusin', () => (focused = true));
+    list.addEventListener('focusout', (event) => {
+      if (!list.contains(event.relatedTarget as Node | null)) focused = false;
+    });
+    list.addEventListener('touchstart', used, { passive: true });
+    list.addEventListener('keydown', used);
+
+    const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog')];
+    window.setInterval(() => {
+      const busy = hovered || focused || dialogs.some((d) => d.open);
+      if (!paused && inView && !busy && document.visibilityState === 'visible' && Date.now() - lastUse > SPEED) {
+        step(1);
+      }
+    }, SPEED);
+
+    // Details: open from "Read more"; close by button, Escape or a click
+    // outside. The browser returns focus to the button that opened it.
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-ea-open]')) {
+      button.addEventListener('click', () => {
+        document.querySelector<HTMLDialogElement>(`#${CSS.escape(button.dataset.eaOpen!)}`)?.showModal();
+      });
+    }
+    for (const dialog of dialogs) {
+      dialog.querySelector('[data-ea-close]')!.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+
+    select('all');
+  }
+</script>
+
+<style>
+  .ea__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+  }
+
+  .ea__bar[hidden] {
+    display: none;
+  }
+
+  .ea__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .ea__filter {
+    min-height: 2.75rem;
+    padding: 0.4em 1em;
+    border: 1px solid var(--c-black);
+    border-radius: var(--radius);
+    background: var(--c-white);
+    color: var(--c-black);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+
+  .ea__filter:hover {
+    border-color: var(--c-red);
+    color: var(--c-red-dark);
+  }
+
+  .ea__filter[aria-pressed='true'] {
+    border-color: var(--c-black);
+    background: var(--c-black);
+    color: var(--c-white);
+  }
+
+  .ea__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    margin-inline-start: auto;
+  }
+
+  .ea__control {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 var(--s-2);
+    border: 0;
+    background: none;
+    color: var(--c-fg);
+    font: inherit;
+    font-size: var(--t-lg);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ea__control--play {
+    font-size: var(--t-sm);
+  }
+
+  .ea__control:hover {
+    color: var(--c-link-hover);
+  }
+
+  /* -- the row of cards -- */
+
+  .ea__list {
+    --ea-gap: var(--s-5);
+    display: flex;
+    gap: var(--ea-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--s-4);
+    scrollbar-color: var(--c-black) transparent;
+    scrollbar-width: thin;
+  }
+
+  /*
+   * position: relative keeps each card's screen-reader text (absolutely
+   * positioned) inside the row; without it, cards scrolled off to the right
+   * widened the whole page.
+   */
+  .ea__card {
+    position: relative;
+    flex: 0 0 calc((100% - 2 * var(--ea-gap)) / 3);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--c-white);
+    scroll-snap-align: start;
+  }
+
+  .ea__card[hidden] {
+    display: none;
+  }
+
+  .ea__photo {
+    height: 11rem;
+  }
+
+  .ea__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ea__photo--none {
+    display: grid;
+    place-items: center;
+    background: hsl(0 0% 96.86%);
+  }
+
+  .ea__photo--none img {
+    width: 4.5rem;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .ea__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--s-3);
+    padding: var(--s-5);
+  }
+
+  .ea__meta {
+    font-size: var(--t-sm);
+  }
+
+  .ea__title {
+    font-size: var(--t-lg);
+    line-height: 1.3;
+  }
+
+  .ea__summary {
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .ea__more {
+    margin-top: auto;
+    padding: var(--s-2) 0 0;
+    border: 0;
+    background: none;
+    color: var(--c-link);
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .ea__more:hover {
+    color: var(--c-link-hover);
+  }
+
+  .ea__empty {
+    margin-top: var(--s-4);
+  }
+
+  @media (max-width: 47.99rem) {
+    .ea__card {
+      flex-basis: calc((100% - var(--ea-gap)) / 2);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .ea__list {
+      --ea-gap: var(--s-4);
+    }
+
+    .ea__card {
+      flex-basis: 83%;
+    }
+  }
+
+  /* -- an event's details -- */
+
+  .ea__dialog {
+    width: min(45rem, calc(100% - 1.75rem));
+    max-height: 88vh;
+    padding: 0;
+    border: 0;
+    background: var(--c-white);
+    color: var(--c-black);
+  }
+
+  .ea__dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .ea__close {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    margin-inline-start: auto;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: var(--c-white);
+    color: var(--c-black);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ea__close:hover {
+    color: var(--c-red);
+  }
+
+  .ea__dialog-body {
+    padding: 0 var(--s-6) var(--s-6);
+  }
+
+  .ea__dialog-body > * + * {
+    margin-top: var(--s-4);
+  }
+
+  .ea__description > :global(* + *) {
+    margin-top: var(--s-4);
+  }
+
+  .ea__gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-2);
+  }
+
+  .ea__gallery img {
+    display: block;
+    width: 100%;
+    height: 12rem;
+    object-fit: cover;
+  }
+
+  .ea__gallery:has(img:only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  .ea__gallery img:only-child {
+    height: auto;
+  }
+
+  @media (max-width: 30rem) {
+    .ea__gallery {
+      grid-template-columns: 1fr;
+    }
+
+    .ea__gallery img {
+      height: auto;
+    }
+
+    .ea__dialog-body {
+      padding: 0 var(--s-5) var(--s-5);
+    }
+  }
+</style>

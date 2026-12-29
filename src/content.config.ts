@@ -587,6 +587,84 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
+     * The Initiatives page's Events section: the intro, the upcoming events
+     * from the events collection, each
+     * as a large feature, then a short section per event format. A format
+     * with a `filter` links to the Past Events archive with that category
+     * selected. See EventsBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('events'),
+      value: z.object({
+        ...blockBase,
+        upcomingHeading: optionalText,
+        /** A line under "Upcoming events". */
+        upcomingNote: optionalText,
+        /** The link from "Upcoming events" to the whole archive. */
+        pastLinkLabel: optionalText,
+        /** The anchor of the Past Events section the links jump to. */
+        archiveAnchor: z.string().default('past-events'),
+        /** Small line above an upcoming event's title, e.g. "Our flagship event". */
+        featureLabel: optionalText,
+        /** The button to an upcoming event's own page. */
+        featureAction: optionalText,
+        formatsHeading: optionalText,
+        formats: z
+          .array(
+            z.object({
+              anchor: optionalText,
+              title: z.string(),
+              text: optionalText,
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              alt: optionalText,
+              /** Shown, marked as missing, while there is no photo. */
+              placeholder: optionalText,
+              /** The archive category the link selects; none, no link. */
+              filter: z.enum(['', 'summit', 'challenge', 'enrichment', 'other']).default(''),
+              linkLabel: optionalText,
+            }),
+          )
+          .default([]),
+      }),
+    }),
+
+    /**
+     * The Initiatives page's Past Events archive: every past event in the
+     * events collection as a card in a row that scrolls
+     * sideways, with category filters, arrows, and automatic advancing that
+     * pauses on hover, focus and request. A card opens the event's full text
+     * and photos; a past Summit links to its edition page instead. See
+     * EventArchiveBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('eventArchive'),
+      value: z.object({
+        ...blockBase,
+        /** For screen readers: the filter buttons, and the row of cards. */
+        filtersLabel: optionalText,
+        listLabel: optionalText,
+        /** "All" and one per category, in the order shown. */
+        filters: z
+          .array(
+            z.object({
+              category: z.enum(['all', 'summit', 'challenge', 'enrichment', 'other']),
+              label: z.string(),
+            }),
+          )
+          .default([]),
+        /** Read out after filtering. Keep {count}. */
+        countOne: z.string().default('{count} past event'),
+        countMany: z.string().default('{count} past events'),
+        emptyText: optionalText,
+        /** A past Summit's link. Keep {year}. */
+        editionLabel: z.string().default('View Summit {year}'),
+        /** In an event's details: the link to its photos on the old site. */
+        galleryLabel: optionalText,
+        closeLabel: z.string().default('Close event details'),
+      }),
+    }),
+
+    /**
      * Partner logos, pulled from the `partners` collection by category.
      * `variant` picks the presentation:
      *   grid     — a logo per box, for long lists such as Summit partners
@@ -999,22 +1077,66 @@ const news = defineCollection({
   }),
 });
 
-/** Upcoming events and the archive of past ones. */
+/**
+ * Every CYH event, upcoming and past: the one source for the Initiatives
+ * page (its upcoming features and the Past Events archive) and for the old
+ * events pages. One MDX file each; the body is the full description.
+ * Seeded in Pass 3 of the Initiatives page (December 2026) from the owner's
+ * events.json, merged with the entries that were already here.
+ *
+ * - `status` says upcoming or past; `category` the format. Retiring an
+ *   event means setting status to past (see CLAUDE.md).
+ * - `date` is only for sorting and may be unknown: an unknown date stays
+ *   empty rather than guessed. `order` sets the archive's order, 1 first;
+ *   entries without one follow, newest date first.
+ * - `summary` is the card's text; the full description is the body.
+ * - A past Summit's card links to `editionUrl` instead of opening details.
+ * - `inArchive: false` keeps an entry out of the Initiatives archive (the
+ *   2024 panel discussion, which belongs with talks on the Impact page).
+ */
 const events = defineCollection({
   loader: glob({ base: './src/content/events', pattern: '**/*.mdx' }),
-  schema: z.object({
-    title: z.string(),
-    category: z.enum(['upcoming', 'enrichment', 'challenge', 'other']),
-    /** Free text as printed, e.g. "5 September 2026". */
-    dateLabel: z.string(),
-    date: z.coerce.date(),
-    location: optionalText,
-    details: z
-      .array(z.object({ label: z.string(), value: z.string() }))
-      .default([]),
-    note: optionalText,
-    registration: link.optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      category: z.enum(['summit', 'challenge', 'enrichment', 'other']),
+      status: z.enum(['upcoming', 'past']).default('upcoming'),
+      /** Free text as printed, e.g. "5 September 2026". */
+      dateLabel: z.string(),
+      date: z.preprocess((value) => (value === '' || value === null ? undefined : value), z.coerce.date().optional()),
+      order: z.preprocess((value) => (value === null ? undefined : value), z.number().optional()),
+      summary: optionalText,
+      image: z.preprocess((value) => (value === '' || value === null ? undefined : value), image().optional()),
+      /** Shown with the photo, e.g. "2026 photograph". */
+      imageNote: optionalText,
+      /** Further photos, shown after the card's photo in the event's details. */
+      gallery: z.array(image()).default([]),
+      /** The event's page on the old site, where the rest of its photos are. */
+      sourceUrl: optionalText,
+      /** A past Summit's edition page. */
+      editionUrl: optionalText,
+      /** An upcoming event's own page. */
+      detailsUrl: optionalText,
+      location: optionalText,
+      details: z
+        .array(z.object({ label: z.string(), value: z.string() }))
+        .default([]),
+      note: optionalText,
+      /**
+       * Keystatic stores this behind a "Has a registration link" checkbox,
+       * as { discriminant, value }; a plain { label, href } works too.
+       */
+      registration: z.preprocess(
+        (value) =>
+          value && typeof value === 'object' && 'discriminant' in value
+            ? (value as { discriminant: boolean; value?: unknown }).discriminant
+              ? (value as { value?: unknown }).value
+              : undefined
+            : value,
+        link.optional(),
+      ),
+      inArchive: z.boolean().default(true),
+    }),
 });
 
 /** Volunteers. `level` and `team` drive the organigram; `country` the map. */

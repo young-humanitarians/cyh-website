@@ -1,0 +1,295 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Section from '~/components/Section.astro';
+import Placeholder from '~/components/Placeholder.astro';
+import { inline } from '~/lib/inline';
+import { href, isExternal } from '~/lib/urls';
+import { upcomingEvents } from '~/lib/events';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * The Initiatives page's Events section (Pass 2 of the owner's reference,
+ * December 2026): the intro, the upcoming events from the events collection,
+ * each a large feature with its photo, then one short section per event
+ * format, photo and text alternating sides.
+ *
+ * A format with a `filter` links to the Past Events archive; the archive's
+ * script (EventArchiveBlock.astro) reads the link's data-event-filter and
+ * selects that category. Without JavaScript the link simply jumps there.
+ */
+interface Props {
+  block: Block<'events'>;
+}
+
+const {
+  block: {
+    theme,
+    anchor,
+    heading,
+    intro,
+    upcomingHeading,
+    upcomingNote,
+    pastLinkLabel,
+    archiveAnchor,
+    featureLabel,
+    featureAction,
+    formatsHeading,
+    formats,
+  },
+} = Astro.props;
+
+const upcoming = await upcomingEvents();
+/** Each upcoming event's description is its entry's body. */
+const bodies = new Map(
+  await Promise.all(upcoming.map(async (event) => [event.id, (await render(event)).Content] as const)),
+);
+
+const externalAttrs = (url: string) => (isExternal(url) ? { target: '_blank', rel: 'noopener' } : {});
+---
+
+<Section theme={theme} anchor={anchor} heading={heading} intro={intro}>
+  <div class="ev">
+    {
+      (upcomingHeading || upcoming.length > 0) && (
+        <div class="ev__upcoming">
+          <div class="ev__upcoming-head">
+            {upcomingHeading && <h3 class="title-md">{upcomingHeading}</h3>}
+            {pastLinkLabel && (
+              <a class="ev__textlink" href={`#${archiveAnchor}`} data-event-filter="all">
+                {pastLinkLabel}
+              </a>
+            )}
+          </div>
+          {upcomingNote && <p class="ev__note" set:html={inline(upcomingNote)} />}
+
+          {upcoming.map(({ id, data: event }) => (
+            <article class="ev__feature">
+              {event.image && (
+                <figure class="ev__feature-photo">
+                  <Image
+                    src={event.image}
+                    alt={event.imageNote ? `${event.title}, ${event.imageNote}` : event.title}
+                    widths={[480, 720, event.image.width].filter((w) => w <= event.image!.width)}
+                    sizes="(min-width: 48rem) 520px, 88vw"
+                    loading="lazy"
+                  />
+                  {event.imageNote && <figcaption>{event.imageNote}</figcaption>}
+                </figure>
+              )}
+              <div class="ev__feature-text">
+                {featureLabel && <p class="ev__kicker">{featureLabel}</p>}
+                <h4 class="ev__feature-title">{event.title}</h4>
+                <p class="ev__date">{event.dateLabel}</p>
+                {(() => {
+                  const Body = bodies.get(id);
+                  return Body && (
+                    <div class="ev__description">
+                      <Body />
+                    </div>
+                  );
+                })()}
+                {(event.detailsUrl || event.registration) && (
+                  <p class="button-row">
+                    {event.registration && (
+                      <a class="button" href={href(event.registration.href)} {...externalAttrs(event.registration.href)}>
+                        {event.registration.label}
+                      </a>
+                    )}
+                    {event.detailsUrl && featureAction && (
+                      <a
+                        class:list={['button', event.registration && 'button--secondary']}
+                        href={href(event.detailsUrl)}
+                        {...externalAttrs(event.detailsUrl)}
+                      >
+                        {featureAction}
+                      </a>
+                    )}
+                  </p>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      formats.length > 0 && (
+        <div class="ev__formats">
+          {formatsHeading && <h3 class="title-md">{formatsHeading}</h3>}
+          {formats.map((format, index) => (
+            <div class:list={['ev__format', index % 2 === 1 && 'ev__format--reverse']} id={format.anchor}>
+              <div class="ev__format-photo">
+                {format.image ? (
+                  <Image
+                    src={format.image}
+                    alt={format.alt ?? ''}
+                    widths={[480, 720, format.image.width].filter((w) => w <= format.image!.width)}
+                    sizes="(min-width: 48rem) 470px, 88vw"
+                    loading="lazy"
+                  />
+                ) : (
+                  format.placeholder && <Placeholder text={format.placeholder} />
+                )}
+              </div>
+              <div class="ev__format-copy">
+                <h4 class="ev__format-title">{format.title}</h4>
+                {format.text && <p set:html={inline(format.text)} />}
+                {format.filter && format.linkLabel && (
+                  <a class="ev__textlink" href={`#${archiveAnchor}`} data-event-filter={format.filter}>
+                    {format.linkLabel}
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</Section>
+
+<style>
+  .ev__upcoming-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+  }
+
+  .ev__note {
+    margin-top: var(--s-3);
+  }
+
+  /* A link to the archive below, in the site's link red. */
+  .ev__textlink {
+    color: var(--c-link);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .ev__textlink:hover {
+    color: var(--c-link-hover);
+  }
+
+  /* -- an upcoming event: photo and text on a #F7F7F7 panel -- */
+
+  .ev__feature {
+    display: grid;
+    margin-top: var(--s-6);
+    background: hsl(0 0% 96.86%);
+  }
+
+  .ev__feature-photo {
+    margin: 0;
+    min-width: 0;
+    position: relative;
+  }
+
+  .ev__feature-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 15rem;
+    object-fit: cover;
+  }
+
+  .ev__feature-photo figcaption {
+    position: absolute;
+    inset-inline-start: var(--s-3);
+    inset-block-end: var(--s-3);
+    padding: 0.15em 0.6em;
+    background: var(--c-white);
+    color: var(--c-black);
+    font-size: var(--t-sm);
+  }
+
+  .ev__feature-text {
+    padding: var(--s-6) clamp(var(--s-5), 4vw, var(--s-7));
+    align-self: center;
+  }
+
+  .ev__feature-text > * + * {
+    margin-top: var(--s-4);
+  }
+
+  .ev__description > :global(* + *) {
+    margin-top: var(--s-4);
+  }
+
+  .ev__kicker {
+    color: var(--c-red-dark);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  .ev__feature-text > .ev__feature-title {
+    margin-top: var(--s-2);
+    font-size: var(--t-h3);
+  }
+
+  .ev__feature-text > .ev__date {
+    margin-top: var(--s-2);
+    font-weight: 500;
+  }
+
+  .ev__feature .button-row {
+    margin-bottom: 0;
+  }
+
+  /* -- formats: photo and text, alternating sides -- */
+
+  .ev__formats {
+    margin-top: var(--s-8);
+  }
+
+  .ev__format {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--c-rule);
+  }
+
+  .ev__format:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .ev__format-photo {
+    min-width: 0;
+  }
+
+  .ev__format-photo img {
+    display: block;
+    width: 100%;
+    height: clamp(14rem, 27vw, 21.5rem);
+    object-fit: cover;
+  }
+
+  .ev__format-copy > * + * {
+    margin-top: var(--s-4);
+  }
+
+  .ev__format-title {
+    font-size: var(--t-h4);
+  }
+
+  @media (min-width: 48rem) {
+    .ev__feature {
+      grid-template-columns: 1.04fr 1fr;
+    }
+
+    .ev__format {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.75rem, 6vw, 5.25rem);
+      align-items: center;
+    }
+
+    .ev__format--reverse .ev__format-photo {
+      order: 2;
+    }
+  }
+</style>

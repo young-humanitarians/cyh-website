@@ -20,6 +20,8 @@ import ChartBlock from '~/components/blocks/ChartBlock.astro';
 import EffectBlock from '~/components/blocks/EffectBlock.astro';
 import ContextsBlock from '~/components/blocks/ContextsBlock.astro';
 import InitiativeBlock from '~/components/blocks/InitiativeBlock.astro';
+import EventsBlock from '~/components/blocks/EventsBlock.astro';
+import EventArchiveBlock from '~/components/blocks/EventArchiveBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -80,6 +82,10 @@ const blocks = flattenSections(sections);
         return <ContextsBlock block={block} />;
       case 'initiative':
         return <InitiativeBlock block={block} />;
+      case 'events':
+        return <EventsBlock block={block} />;
+      case 'eventArchive':
+        return <EventArchiveBlock block={block} />;
     }
   })
 }

@@ -216,6 +216,8 @@ const sectionsField = fields.array(
         { label: 'The CYH Effect (formula and animated illustration)', value: 'effect' },
         { label: 'Closing row of illustrations', value: 'contexts' },
         { label: 'Initiative (text beside a picture)', value: 'initiative' },
+        { label: 'Events: upcoming and formats', value: 'events' },
+        { label: 'Past events archive', value: 'eventArchive' },
         { label: 'Partner logos', value: 'logos' },
         { label: 'Videos', value: 'videos' },
         { label: 'Photo gallery', value: 'gallery' },
@@ -553,6 +555,78 @@ const sectionsField = fields.array(
           },
           { label: 'List of links' },
         ),
+      }),
+
+      events: fields.object({
+        ...sectionBase,
+        upcomingHeading: fields.text({ label: 'Upcoming: heading', description: 'e.g. Upcoming events' }),
+        upcomingNote: fields.text({ label: 'Upcoming: line under the heading', multiline: true }),
+        pastLinkLabel: fields.text({ label: 'Upcoming: link to all past events' }),
+        archiveAnchor: fields.text({
+          label: 'Anchor of the Past Events section',
+          description: 'Where the "past events" links jump to.',
+          defaultValue: 'past-events',
+        }),
+        featureLabel: fields.text({ label: 'Upcoming: small line above each title', description: 'e.g. Our flagship event' }),
+        featureAction: fields.text({ label: "Upcoming: button to the event's page", description: 'e.g. Explore the Summit' }),
+        formatsHeading: fields.text({ label: 'Formats: heading', description: 'e.g. Additional event formats' }),
+        formats: fields.array(
+          fields.object({
+            anchor: fields.text({ label: 'Anchor' }),
+            title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+            text: fields.text({ label: 'Text', multiline: true }),
+            image: fields.image({
+              label: 'Photo',
+              directory: 'src/assets/pages',
+              publicPath: '../../assets/pages/',
+            }),
+            alt: fields.text({ label: 'Alt text', multiline: true }),
+            placeholder: fields.text({ label: 'Note while there is no photo', description: 'Shown, marked as missing, until a photo is added.' }),
+            filter: fields.select({
+              label: 'Past events link',
+              description: 'Links to the archive with this category selected.',
+              options: [
+                { label: 'No link', value: '' },
+                { label: 'Summit', value: 'summit' },
+                { label: 'Challenge', value: 'challenge' },
+                { label: 'Enrichment', value: 'enrichment' },
+                { label: 'Other', value: 'other' },
+              ],
+              defaultValue: '',
+            }),
+            linkLabel: fields.text({ label: 'Link text', description: 'e.g. View past events' }),
+          }),
+          { label: 'Event formats', itemLabel: (props) => props.fields.title.value || 'Format' },
+        ),
+      }),
+
+      eventArchive: fields.object({
+        ...sectionBase,
+        filtersLabel: fields.text({ label: 'The filter buttons, for screen readers' }),
+        listLabel: fields.text({ label: 'The row of cards, for screen readers' }),
+        filters: fields.array(
+          fields.object({
+            category: fields.select({
+              label: 'Category',
+              options: [
+                { label: 'All', value: 'all' },
+                { label: 'Summit', value: 'summit' },
+                { label: 'Challenge', value: 'challenge' },
+                { label: 'Enrichment', value: 'enrichment' },
+                { label: 'Other', value: 'other' },
+              ],
+              defaultValue: 'all',
+            }),
+            label: fields.text({ label: 'Button text', validation: { isRequired: true } }),
+          }),
+          { label: 'Filter buttons', itemLabel: (props) => props.fields.label.value || 'Filter' },
+        ),
+        countOne: fields.text({ label: 'Count after filtering, one', description: 'Keep {count}.', defaultValue: '{count} past event' }),
+        countMany: fields.text({ label: 'Count after filtering, several', description: 'Keep {count}.', defaultValue: '{count} past events' }),
+        emptyText: fields.text({ label: 'When a filter finds nothing' }),
+        editionLabel: fields.text({ label: "A past Summit's link", description: 'Keep {year}.', defaultValue: 'View Summit {year}' }),
+        galleryLabel: fields.text({ label: "Event details: link to the event's photos" }),
+        closeLabel: fields.text({ label: 'Event details: close button, for screen readers', defaultValue: 'Close event details' }),
       }),
 
       logos: fields.object({
@@ -1392,6 +1466,11 @@ export default config({
       },
     }),
 
+    /*
+     * Every CYH event, upcoming and past: the Initiatives page's upcoming
+     * features and Past Events archive, and the old events pages, all read
+     * this one collection. Mirrors `events` in src/content.config.ts.
+     */
     events: collection({
       label: 'Events',
       slugField: 'title',
@@ -1401,22 +1480,61 @@ export default config({
       columns: ['title', 'dateLabel'],
       schema: {
         title: fields.slug({ name: { label: 'Title', validation: { isRequired: true } } }),
-        category: fields.select({
-          label: 'Category',
+        status: fields.select({
+          label: 'Status',
+          description: 'Set to Past once the event has taken place.',
           options: [
             { label: 'Upcoming', value: 'upcoming' },
-            { label: 'Humanitarian Enrichment', value: 'enrichment' },
-            { label: 'Humanitarian Challenge', value: 'challenge' },
-            { label: 'Other', value: 'other' },
+            { label: 'Past', value: 'past' },
           ],
           defaultValue: 'upcoming',
         }),
+        category: fields.select({
+          label: 'Format',
+          options: [
+            { label: 'Young Humanitarian Summit', value: 'summit' },
+            { label: 'Humanitarian Challenge', value: 'challenge' },
+            { label: 'Humanitarian Enrichment', value: 'enrichment' },
+            { label: 'Other', value: 'other' },
+          ],
+          defaultValue: 'other',
+        }),
         dateLabel: fields.text({
           label: 'Date as printed',
-          description: 'Free text, e.g. "26 September 2026".',
+          description: 'Free text, e.g. "26 September 2026" or "2027 · Date to be confirmed".',
           validation: { isRequired: true },
         }),
-        date: fields.date({ label: 'Date for sorting', validation: { isRequired: true } }),
+        date: fields.date({
+          label: 'Date for sorting',
+          description: 'Leave empty while the date is not known.',
+        }),
+        order: fields.integer({
+          label: 'Position in the Past Events archive',
+          description: '1 comes first. Leave empty to sort by date, after the numbered ones.',
+        }),
+        summary: fields.text({
+          label: 'Card text',
+          description: 'A short version for the archive card. The full text goes in the description below.',
+          multiline: true,
+        }),
+        image: fields.image({
+          label: 'Photo',
+          directory: 'src/assets/pages/initiatives-new/events',
+          publicPath: '../../assets/pages/initiatives-new/events/',
+        }),
+        imageNote: fields.text({ label: 'Note on the photo', description: 'e.g. "2026 photograph" on an upcoming event pictured with an older photo.' }),
+        gallery: fields.array(
+          fields.image({
+            label: 'Photo',
+            directory: 'src/assets/pages/initiatives-new/events',
+            publicPath: '../../assets/pages/initiatives-new/events/',
+            validation: { isRequired: true },
+          }),
+          { label: 'More photos', description: 'Shown in the event details after the main photo.', itemLabel: (props) => props.value?.filename ?? 'Photo' },
+        ),
+        sourceUrl: fields.text({ label: 'Link to more photos', description: "The event's page with its full gallery." }),
+        editionUrl: fields.text({ label: 'Summit edition page', description: 'For a past Summit: its card links here instead of opening details.' }),
+        detailsUrl: fields.text({ label: "Upcoming: the event's own page", description: 'The button on the Initiatives page.' }),
         location: fields.text({ label: 'Location' }),
         details: fields.array(
           fields.object({
@@ -1426,7 +1544,15 @@ export default config({
           { label: 'Details', itemLabel: (props) => props.fields.label.value || 'Detail' },
         ),
         note: fields.text({ label: 'Note', multiline: true }),
-        registration: fields.object(linkFields, { label: 'Registration link' }),
+        registration: fields.conditional(
+          fields.checkbox({ label: 'Has a registration link', defaultValue: false }),
+          { true: fields.object(linkFields, { label: 'Registration link' }), false: fields.empty() },
+        ),
+        inArchive: fields.checkbox({
+          label: 'Show in the Past Events archive',
+          description: 'Untick for an event that belongs elsewhere, such as a talk listed on the Impact page.',
+          defaultValue: true,
+        }),
         content: fields.mdx({ label: 'Description' }),
       },
     }),
