@@ -552,6 +552,20 @@ const block = ({ image }: SchemaContext) =>
         body: paragraphs,
         /** A short marked line under the text, e.g. "More to come in 2027." */
         note: optionalText,
+        /**
+         * Rows that open one by one under the text (CYH Lab): a title, then
+         * paragraphs, a bulleted list and a small note, each optional.
+         */
+        disclosures: z
+          .array(
+            z.object({
+              title: z.string(),
+              body: paragraphs,
+              items: z.array(z.string()).default([]),
+              note: optionalText,
+            }),
+          )
+          .default([]),
         actions: z.array(action).default([]),
         /** A small line under the buttons, e.g. a file's edition and size. */
         actionNote: optionalText,
@@ -561,6 +575,9 @@ const block = ({ image }: SchemaContext) =>
             alt: optionalText,
             /** Inline markdown; a line break is kept. */
             caption: optionalText,
+            /** A bold line above the caption, with a date beside it. */
+            captionTitle: optionalText,
+            captionDate: optionalText,
             /** start: the picture left of the text; end: right of it. */
             position: z.enum(['start', 'end']).default('end'),
             /** photo: fills its column; illustration: up to 455px, drawn on the background; cover: a square up to 290px. */

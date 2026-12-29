@@ -491,6 +491,19 @@ const sectionsField = fields.array(
         lead: fields.text({ label: 'Lead line', description: 'A large first line under the heading.', multiline: true }),
         body: paragraphArray(),
         note: fields.text({ label: 'Note', description: 'A short line marked in red, e.g. "Further information and updates to come in 2027."' }),
+        disclosures: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Row title', validation: { isRequired: true } }),
+            body: paragraphArray(),
+            items: fields.array(fields.text({ label: 'Point', multiline: true }), {
+              label: 'Bullet points',
+              description: '**bold** works.',
+              itemLabel: (props) => props.value?.slice(0, 60) || 'Point',
+            }),
+            note: fields.text({ label: 'Small note under the points', multiline: true }),
+          }),
+          { label: 'Rows that open', itemLabel: (props) => props.fields.title.value || 'Row' },
+        ),
         actions: actionArray(),
         actionNote: fields.text({ label: 'Line under the buttons', description: 'e.g. 2025 edition · PDF · 5.2 MB. A button to a .pdf downloads the file.' }),
         media: fields.object(
@@ -502,6 +515,8 @@ const sectionsField = fields.array(
             }),
             alt: fields.text({ label: 'Alt text', multiline: true }),
             caption: fields.text({ label: 'Caption', description: '**bold** works; a line break is kept.', multiline: true }),
+            captionTitle: fields.text({ label: 'Caption title', description: 'A bold line above the caption.' }),
+            captionDate: fields.text({ label: 'Date beside the caption title' }),
             position: fields.select({
               label: 'Side',
               options: [

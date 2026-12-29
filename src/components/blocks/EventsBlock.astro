@@ -246,15 +246,20 @@ const externalAttrs = (url: string) => (isExternal(url) ? { target: '_blank', re
     margin-top: var(--s-8);
   }
 
+  /* One rule separates Upcoming Events from the formats; none between formats. */
+  .ev__upcoming + .ev__formats {
+    margin-top: var(--s-7);
+    padding-top: var(--s-7);
+    border-top: 1px solid var(--c-rule);
+  }
+
   .ev__format {
     display: grid;
     gap: var(--s-5);
     padding-block: var(--s-6);
-    border-bottom: 1px solid var(--c-rule);
   }
 
   .ev__format:last-child {
-    border-bottom: 0;
     padding-bottom: 0;
   }
 

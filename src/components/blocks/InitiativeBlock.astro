@@ -22,14 +22,20 @@ import type { Block } from '~/lib/blocks';
  * illustration placed left of the text, which stays first.
  *
  * A button to a .pdf gets the `download` attribute, so it saves the file
- * rather than opening it.
+ * rather than opening it. A mailto: or tel: button opens the mail or phone
+ * app in place, not in a new tab.
+ *
+ * `disclosures` are rows under the text that open one by one (CYH Lab,
+ * December 2026): native <details>, all closed at first, so they work with
+ * keyboard and without JavaScript. A photo's caption can carry a bold
+ * title with a date beside it.
  */
 interface Props {
   block: Block<'initiative'>;
 }
 
 const {
-  block: { theme, anchor, heading, intro, placeholder, lead, body, note, actions, actionNote, media, people, links },
+  block: { theme, anchor, heading, intro, placeholder, lead, body, note, disclosures, actions, actionNote, media, people, links },
 } = Astro.props;
 
 const TIER_CLASS = { primary: '', secondary: 'button--secondary', tertiary: 'button--tertiary' } as const;
@@ -62,11 +68,32 @@ const linkItems = links?.items ?? [];
       {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
       {note && <p class="initiative__note" set:html={inline(note)} />}
       {
+        disclosures.length > 0 && (
+          <div class="initiative__rows">
+            {disclosures.map((row) => (
+              <details class="initiative__row">
+                <summary>{row.title}</summary>
+                <div class="initiative__row-body">
+                  {row.body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+                  {row.items.length > 0 && (
+                    <ul>
+                      {row.items.map((item) => <li set:html={inline(item)} />)}
+                    </ul>
+                  )}
+                  {row.note && <p class="initiative__row-note" set:html={inline(row.note)} />}
+                </div>
+              </details>
+            ))}
+          </div>
+        )
+      }
+      {
         actions.length > 0 && (
           <div class="initiative__actions">
             <p class="button-row">
               {actions.map((action) => {
-                const external = isExternal(action.href);
+                const app = /^(mailto|tel):/i.test(action.href);
+                const external = isExternal(action.href) && !app;
                 const pdf = /\.pdf$/i.test(action.href);
                 return (
                   <a
@@ -103,7 +130,17 @@ const linkItems = links?.items ?? [];
             }
             loading="lazy"
           />
-          {media.caption && <figcaption set:html={lines(media.caption)} />}
+          {(media.caption || media.captionTitle) && (
+            <figcaption>
+              {media.captionTitle && (
+                <span class="initiative__caption-title">
+                  <strong>{media.captionTitle}</strong>
+                  {media.captionDate && <span>{media.captionDate}</span>}
+                </span>
+              )}
+              {media.caption && <Fragment set:html={lines(media.caption)} />}
+            </figcaption>
+          )}
         </figure>
       )
     }
@@ -219,6 +256,102 @@ const linkItems = links?.items ?? [];
     margin-top: var(--s-3);
     font-size: var(--t-sm);
     line-height: 1.55;
+  }
+
+  .initiative__caption-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-3);
+    margin-bottom: var(--s-1);
+  }
+
+  .initiative__caption-title strong {
+    font-family: var(--f-heading);
+    font-size: var(--t-body);
+    font-weight: 500;
+  }
+
+  /* -- rows that open one by one -- */
+
+  .initiative__text > .initiative__rows {
+    margin-top: var(--s-5);
+  }
+
+  .initiative__rows {
+    border-top: 1px solid var(--c-rule);
+  }
+
+  .initiative__row {
+    border-bottom: 1px solid var(--c-rule);
+  }
+
+  .initiative__row summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: 2.75rem;
+    padding-block: var(--s-2);
+    list-style: none;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .initiative__row summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .initiative__row summary::after {
+    content: '+';
+    content: '+' / '';
+    flex: none;
+    color: var(--c-red);
+    font-family: var(--f-heading);
+    font-size: 1.45rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .initiative__row[open] summary::after {
+    rotate: 45deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .initiative__row summary::after {
+      transition: rotate 0.15s ease;
+    }
+  }
+
+  .initiative__row summary:hover {
+    color: var(--c-link-hover);
+  }
+
+  .initiative__row-body {
+    padding: 0 var(--s-5) var(--s-4) 0;
+    font-size: var(--t-sm);
+    line-height: 1.6;
+  }
+
+  .initiative__row-body > * + * {
+    margin-top: var(--s-3);
+  }
+
+  .initiative__row-body ul {
+    display: grid;
+    gap: var(--s-2);
+    margin-bottom: 0;
+    padding-inline-start: 1.1em;
+  }
+
+  .initiative__row-body ul:first-child {
+    margin-top: 0;
+  }
+
+  .initiative__row-note {
+    font-size: 0.8rem;
   }
 
   .initiative--illustration .initiative__media img {
