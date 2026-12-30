@@ -262,11 +262,18 @@ function domain(url: string): string {
     font-size: calc(var(--t-body) + 2px);
   }
 
-  /* Justified at the owner's request, at every screen size. */
   .pc__text,
   .pc__bridge-text {
     margin: 0;
-    text-align: justify;
+  }
+
+  /* Justified from 48rem up; phones keep text left-aligned, which the owner
+     found less awkward than justified lines that narrow (December 2026). */
+  @media (min-width: 48rem) {
+    .pc__text,
+    .pc__bridge-text {
+      text-align: justify;
+    }
   }
 
   /* The partner logo carousel under the text. */

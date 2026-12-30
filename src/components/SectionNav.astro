@@ -154,6 +154,19 @@ const { ui } = await getSiteSettings();
     background: var(--c-white);
     outline: 1px solid var(--c-black);
   }
+  /*
+   * Below 62rem the page's content reaches the right edge, so the resting
+   * button would sit on the last section's final line or button (the
+   * "Learn about CYH Labs" button on Who We Are did). Room at the foot of
+   * the last section — the button's height (about 42px) plus 16px on each
+   * side — lets it come to rest below the content, as far from the content
+   * above as from the footer below (the owner's request).
+   */
+  @media (max-width: 61.99rem) {
+    .with-sidenav > :global(section:last-of-type) {
+      padding-bottom: calc(2.625rem + 2 * var(--s-4));
+    }
+  }
 </style>
 
 <script>

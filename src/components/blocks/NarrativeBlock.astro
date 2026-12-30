@@ -557,8 +557,12 @@ const endsInActions =
    * Justified, like the rest of Who We Are. The statements stay ragged, as
    * do columns set not to justify.
    */
-  .nv:not(.nv--body) :is(.nv__p, .nv__cols--justify .nv__col p, .nv__closing) {
-    text-align: justify;
+  /* Justified from 48rem up; phones keep text left-aligned, which the owner
+     found less awkward than justified lines that narrow (December 2026). */
+  @media (min-width: 48rem) {
+    .nv:not(.nv--body) :is(.nv__p, .nv__cols--justify .nv__col p, .nv__closing) {
+      text-align: justify;
+    }
   }
 
   .nv .nv__p--centred {

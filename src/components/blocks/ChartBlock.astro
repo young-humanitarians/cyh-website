@@ -149,8 +149,12 @@ const titleId = `${uid}-title`;
     margin-block-start: var(--s-5);
   }
 
-  .chart-text--justify > p {
-    text-align: justify;
+  /* Justified from 48rem up; phones keep text left-aligned, which the owner
+     found less awkward than justified lines that narrow (December 2026). */
+  @media (min-width: 48rem) {
+    .chart-text--justify > p {
+      text-align: justify;
+    }
   }
 
   /*

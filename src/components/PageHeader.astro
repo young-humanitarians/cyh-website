@@ -691,6 +691,32 @@ const videoSources = [video, videoFallback]
   }
 
   /*
+   * When a phone blocks autoplay (iOS Low Power Mode, data saver), the
+   * browser draws its own large play button over the video. The small
+   * toggle below already covers that case, so hide the browser's one.
+   */
+  /* One rule each, so a pseudo-element one browser doesn't know can't void the rest. */
+  .page-header__video::-webkit-media-controls {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+
+  .page-header__video::-webkit-media-controls-panel {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+
+  .page-header__video::-webkit-media-controls-overlay-play-button {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+
+  .page-header__video::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+
+  /*
    * Pause and play. Required, not decoration: motion that starts by itself
    * and runs longer than five seconds must be stoppable (WCAG 2.2.2). Kept
    * deliberately plain at the owner's request: a bare white glyph, no box or

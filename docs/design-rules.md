@@ -267,9 +267,10 @@ text stay on the flat 16px `--t-base`.
 - Emergency breaks are allowed: `overflow-wrap: break-word` on `body`, so
   an unusually long string such as a URL can break mid-word rather than
   overflow its box.
-- Justified text is justified at every screen size, phones included. Left
-  alignment on phones was tried and the owner rejected it as looking
-  worse; don't reintroduce it.
+- Justified text is justified from 48rem (768px) up. Below that, on phones,
+  it is left-aligned: lines that narrow justify awkwardly. (The owner first
+  rejected left alignment on phones, then chose it in December 2026; this
+  is the current decision.)
 
 ## 5. Layout
 
