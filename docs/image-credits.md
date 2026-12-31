@@ -47,8 +47,7 @@ Portraits of the YHS 2026 speakers and moderators (Previous Editions page,
 2026, Speakers & Moderators), supplied by the owner with their backgrounds
 replaced by flat #E5E5E5. Where they came from and under what terms is not
 recorded, except where noted. Pascal Hufschmid's photographer is credited on
-the page as well, at the owner's request. Yasmin Ullah's portrait is not on
-the site yet: the rights to its source need confirming first.
+the page as well, at the owner's request.
 
 | Photo | Used for | Photographer | Licence | Source | Added |
 | --- | --- | --- | --- | --- | --- |
@@ -68,3 +67,4 @@ the site yet: the rights to its source need confirming first.
 | `src/assets/pages/previous-editions/speakers/lai-ling-lee-rodriguez.webp` | Lai Ling Lee Rodríguez, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/vanina-farber.webp` | Vanina Farber, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/brent-lemon.webp` | Brent Lemon, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/yasmin-ullah.webp` | Yasmin Ullah, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
