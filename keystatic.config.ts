@@ -2340,6 +2340,8 @@ export default config({
             editionSpeakers: fields.text({ label: 'Summit edition: speakers subsection' }),
             editionProgramme: fields.text({ label: 'Summit edition: programme subsection' }),
             editionEvents: fields.text({ label: 'Summit edition: evening events heading' }),
+            editionExpandAll: fields.text({ label: 'Summit edition: open every section' }),
+            editionCollapseAll: fields.text({ label: 'Summit edition: back to one section at a time' }),
             editionVideo: fields.text({ label: 'Summit edition: video subsection' }),
             editionGallery: fields.text({ label: 'Summit edition: photo subsection' }),
             editionPartners: fields.text({ label: 'Summit edition: partners subsection' }),

@@ -1702,6 +1702,9 @@ const settings = defineCollection({
       editionProgramme: z.string(),
       /** Heading over an edition's evening events, inside Programme & Workshops. */
       editionEvents: z.string(),
+      /** Previous Editions: open every section at once, and back to one at a time. */
+      editionExpandAll: z.string(),
+      editionCollapseAll: z.string(),
       editionVideo: z.string(),
       editionGallery: z.string(),
       editionPartners: z.string(),

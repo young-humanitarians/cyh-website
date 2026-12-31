@@ -231,6 +231,8 @@ ui:
   editionSpeakers: Speakers & Moderators
   editionProgramme: Programme & Workshops
   editionEvents: Evening Events
+  editionExpandAll: Expand all sections
+  editionCollapseAll: Collapse all sections
   editionVideo: Recap Video
   editionGallery: Photo Gallery
   editionPartners: Partners & Supporters

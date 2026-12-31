@@ -119,9 +119,70 @@ const subsections = [
           ))
         }
       </div>
+      {/* Shown by the script below; without it every section opens on its own anyway. */}
+      <button
+        type="button"
+        class="edition__expand"
+        data-edition-expand
+        data-expand={ui.editionExpandAll}
+        data-collapse={ui.editionCollapseAll}
+        aria-pressed="false"
+        hidden
+      >
+        {ui.editionExpandAll}
+      </button>
     </div>
   </div>
 </section>
+
+<script>
+  /*
+   * One section open at a time across the whole page, whichever edition it
+   * belongs to: opening one closes the others. The page keeps the section
+   * just opened where it was on screen, so closing a long section above it
+   * doesn't scroll it away.
+   *
+   * "Expand all sections" (after each edition) opens every section on the
+   * page for reading straight through, and lets them open and close
+   * independently; it then reads "Collapse all sections", which closes them
+   * all and returns to one at a time. Every such button on the page shows
+   * the same state.
+   */
+  const rows = [...document.querySelectorAll<HTMLDetailsElement>('.edition__row')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-edition-expand]')];
+  let all = false;
+
+  const setAll = (value: boolean) => {
+    all = value;
+    for (const button of buttons) {
+      button.textContent = (value ? button.dataset.collapse : button.dataset.expand) ?? '';
+      button.setAttribute('aria-pressed', String(value));
+    }
+  };
+
+  for (const row of rows) {
+    row.addEventListener('toggle', () => {
+      if (all || !row.open) return;
+      const summary = row.querySelector('summary')!;
+      const before = summary.getBoundingClientRect().top;
+      for (const other of rows) if (other !== row && other.open) other.open = false;
+      const shift = summary.getBoundingClientRect().top - before;
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+    });
+  }
+
+  for (const button of buttons) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const top = button.getBoundingClientRect().top;
+      const open = !all;
+      setAll(open);
+      for (const row of rows) row.open = open;
+      // Keep the button the reader pressed where it was on screen.
+      window.scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
+    });
+  }
+</script>
 
 <style>
   /* One rule between editions, inside the reading column, and no doubled
@@ -275,6 +336,35 @@ const subsections = [
 
   .edition__row-body {
     padding-block-end: var(--s-5);
+  }
+
+  /* Bright red text button, 500 (the heaviest weight the site loads). */
+  .edition__expand {
+    display: block;
+    margin-block-start: var(--s-4);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-link);
+    font: inherit;
+    font-size: var(--t-base);
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .edition__expand[hidden] {
+    display: none;
+  }
+
+  .edition__expand:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .edition__expand:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 3px;
   }
 
   .edition__empty {
