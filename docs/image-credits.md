@@ -119,3 +119,16 @@ Christina Chi Zhang use their 2026 portraits (listed above).
 | `src/assets/pages/previous-editions/speakers/christine-maier.webp` | Christine Maier, YHS 2025 speaker | Not recorded | Not recorded | Lucerne Dialogue speaker page (credited "ZVG") | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/maphrida-wehrli.webp` | Maphrida Wehrli, YHS 2025 speaker | Not recorded | Not recorded | maphrida.com | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/julia-steinberger.webp` | Julia Steinberger, YHS 2025 speaker | Not recorded | Not recorded | Building Bridges speaker page | 2026-12-31 |
+
+### YHS 2024 speakers
+
+Portraits of the YHS 2024 speakers and moderators (Previous Editions page,
+2024, Speakers & Moderators), supplied by the owner on 31 December 2026.
+Each is the photograph from the old site's 2024 page
+(circleofyounghumanitarians.ch/summit-2024), with its background separated
+and replaced by flat #E5E5E5 and cropped to 600 × 600; nothing was
+generated or retouched. Some (the `6D6A…` files) come from the 2024 summit's
+own photography; the others (`…Final.jpg`) appear to have been supplied by
+the speakers. Photographers are not recorded. Jessica Eberhart uses her
+2025 portrait. Dominik Stillhart and Susanne Biedenkopf have separate 2024
+files (`-2024`), because their 2026 portraits are different photographs.
