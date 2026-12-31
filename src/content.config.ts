@@ -891,6 +891,8 @@ const block = ({ image }: SchemaContext) =>
               name: z.string(),
               role: optionalText,
               photo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              /** Photographer credit, shown under the role. */
+              credit: optionalText,
             }),
           )
           .default([]),

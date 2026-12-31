@@ -40,3 +40,31 @@ workshops would know.
 | `src/assets/pages/previous-editions/workshops/fighting-the-emerging-no-truth-era.webp` | Fighting The Emerging No-Truth Era | Not recorded (illustration) | Not recorded | Old site | 2026-12-31 |
 | `src/assets/pages/previous-editions/workshops/who-cares-for-the-carers.webp` | Who Cares for the Carers? | Not recorded (looks like stock) | Not recorded | Old site | 2026-12-31 |
 | `src/assets/pages/previous-editions/workshops/building-bridges-through-cultural-activities.webp` | Building Bridges Through Cultural Activities | Not recorded | Not recorded | Old site | 2026-12-31 |
+
+### YHS 2026 speakers
+
+Portraits of the YHS 2026 speakers and moderators (Previous Editions page,
+2026, Speakers & Moderators), supplied by the owner with their backgrounds
+replaced by flat #E5E5E5. Where they came from and under what terms is not
+recorded, except where noted. Pascal Hufschmid's photographer is credited on
+the page as well, at the owner's request. Yasmin Ullah's portrait is not on
+the site yet: the rights to its source need confirming first.
+
+| Photo | Used for | Photographer | Licence | Source | Added |
+| --- | --- | --- | --- | --- | --- |
+| `src/assets/pages/previous-editions/speakers/eva-svoboda.webp` | Eva Svoboda, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/filippo-grandi.webp` | Filippo Grandi, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/samantha-power.webp` | Samantha Power, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/itonde-kakoma.webp` | Itonde Kakoma, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/dominik-stillhart.webp` | Dominik Stillhart, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/anastasija-fusuljevic.webp` | Anastasija Fusuljevic, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/pascal-hufschmid.webp` | Pascal Hufschmid, YHS 2026 speaker | © Zoé Aubry | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/zoya-miari.webp` | Zoya Miari, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/elisabeth-decrey-warner.webp` | Elisabeth Decrey Warner, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/susanne-brunner.webp` | Susanne Brunner, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/margaret-johnston-clarke.webp` | Margaret Johnston-Clarke, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/susanne-biedenkopf.webp` | Susanne Biedenkopf, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/christina-zhang.webp` | Christina Chi Zhang, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/lai-ling-lee-rodriguez.webp` | Lai Ling Lee Rodríguez, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/vanina-farber.webp` | Vanina Farber, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/brent-lemon.webp` | Brent Lemon, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |

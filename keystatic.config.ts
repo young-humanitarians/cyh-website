@@ -867,6 +867,10 @@ const sectionsField = fields.array(
               directory: 'src/assets/pages/previous-editions/speakers',
               publicPath: '../../assets/pages/previous-editions/speakers/',
             }),
+            credit: fields.text({
+              label: 'Photo credit',
+              description: 'Only where the photographer must be named, e.g. Photo: © Zoé Aubry. Shown small under the role.',
+            }),
           }),
           {
             label: 'Speakers & Moderators',

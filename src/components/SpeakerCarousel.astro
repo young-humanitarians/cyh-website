@@ -11,7 +11,8 @@ import { getSiteSettings } from '~/lib/site';
  * the portrait, the name and the title and affiliation.
  *
  * Portraits are black and white until hovered, tapped or reached by keyboard;
- * the files themselves stay in colour. Names that wrap onto two lines don't
+ * the files themselves stay in colour. Small files are never enlarged past
+ * their own width. A speaker's `credit` (photographer) shows under the role. Names that wrap onto two lines don't
  * push their role out of line: the cards share one grid (subgrid), so every
  * role starts at the same height.
  *
@@ -24,7 +25,13 @@ import { getSiteSettings } from '~/lib/site';
  * there is no scroll listener.
  */
 interface Props {
-  speakers: { name: string; role?: string | undefined; photo?: ImageMetadata | undefined }[];
+  speakers: {
+    name: string;
+    role?: string | undefined;
+    photo?: ImageMetadata | undefined;
+    /** Photographer credit shown under the role, e.g. "Photo: © Zoé Aubry". */
+    credit?: string | undefined;
+  }[];
   /** Names the row for screen readers, e.g. "Speakers & Moderators". */
   label?: string | undefined;
 }
@@ -41,7 +48,13 @@ const { ui } = await getSiteSettings();
         <li class="sc__person" data-sc-person>
           <div class="sc__portrait">
             {speaker.photo ? (
-              <Image src={speaker.photo} alt="" width={480} loading="lazy" />
+              <Image
+                src={speaker.photo}
+                alt=""
+                widths={[...new Set([240, 480].map((w) => Math.min(w, speaker.photo!.width)))]}
+                sizes="(max-width: 36rem) 55vw, 220px"
+                loading="lazy"
+              />
             ) : (
               <span class="sc__monogram" aria-hidden="true">
                 {speaker.name.slice(0, 1)}
@@ -49,7 +62,14 @@ const { ui } = await getSiteSettings();
             )}
           </div>
           <h3 class="sc__name">{speaker.name}</h3>
-          {speaker.role ? <p class="sc__role">{speaker.role}</p> : <span />}
+          {speaker.role || speaker.credit ? (
+            <p class="sc__role">
+              {speaker.role}
+              {speaker.credit && <span class="sc__credit">{speaker.credit}</span>}
+            </p>
+          ) : (
+            <span />
+          )}
         </li>
       ))
     }
@@ -192,6 +212,14 @@ const { ui } = await getSiteSettings();
     font-size: var(--t-body);
     font-weight: 500;
     line-height: var(--lh-heading);
+  }
+
+  /* Smallest text, on its own line under the role. */
+  .sc__credit {
+    display: block;
+    margin-block-start: var(--s-2);
+    font-size: 0.8rem;
+    font-weight: 300;
   }
 
   .sc__role {
