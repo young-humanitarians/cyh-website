@@ -60,6 +60,14 @@ workshops would know.
 | `src/assets/pages/previous-editions/workshops/durable-solutions-for-children.webp` | Durable Solutions for Children Caught in Protracted Crises (YHS 2024 workshop) | Not recorded | Not recorded | Old site (summit-2024), supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/events/charity-concert-2024.webp` | Charity Concert (YHS 2024 event) | Not recorded | Not recorded | Old site (summit-2024), supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/events/charity-outdoor-boot-camp-2024.webp` | Charity Outdoor Boot Camp (YHS 2024 event, collage) | Not recorded | Not recorded | Old site (summit-2024), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/warfare-of-tomorrow.webp` | Warfare of Tomorrow – War in Cities (YHS 2023 workshop) | Reuters (per the original file name) | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/old-myths-and-new-challenges.webp` | Old myths and new challenges (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/you-me-and-our-values.webp` | You, me, and our values (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/neutrality-fact-or-fiction.webp` | Neutrality: Fact or Fiction? (YHS 2023 workshop) | Unsplash (per the original file name) | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/addressing-urban-challenges.webp` | Addressing urban challenges (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/informationsfreiheit.webp` | Kann Informationsfreiheit Kriege beeinflussen? (YHS 2023 workshop) | ANP (per the original file name) | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/humanitarian-action-volatile-world.webp` | Humanitarian action in a volatile world (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/building-local-economies.webp` | Building local economies in sustained conflict (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
 
 ### YHS 2026 speakers
 
