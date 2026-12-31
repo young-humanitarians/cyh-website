@@ -202,7 +202,7 @@ const showPlaceholder =
             <p class="list__links">
               {report.data.file && (
                 <a href={withBase(report.data.file)}>
-                  PDF&nbsp;<ArrowDown />
+                  <ArrowDown text="PDF" />
                 </a>
               )}
               {report.data.webHref && (
@@ -212,8 +212,7 @@ const showPlaceholder =
                     ? { target: '_blank', rel: 'noopener' }
                     : {})}
                 >
-                  {settings.ui.readMore}
-                  &nbsp;<ArrowRight />
+                  <ArrowRight text={settings.ui.readMore} />
                 </a>
               )}
             </p>
@@ -237,8 +236,7 @@ const showPlaceholder =
                 <span class="flip__face flip__face--back">
                   <span set:html={inline(initiative.data.summary)} />
                   <span class="flip__more">
-                    {settings.ui.readMore}
-                    &nbsp;<ArrowRight />
+                    <ArrowRight text={settings.ui.readMore} />
                   </span>
                 </span>
               </span>

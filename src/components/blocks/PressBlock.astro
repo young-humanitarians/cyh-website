@@ -43,7 +43,7 @@ const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noop
       hasLink && link && (
         <p class="press__more">
           <a href={isExternal(link.href) ? link.href : href(link.href)} {...linkAttrs}>
-            {link.label}&nbsp;<ArrowRight />
+            <ArrowRight text={link.label} />
           </a>
         </p>
       )

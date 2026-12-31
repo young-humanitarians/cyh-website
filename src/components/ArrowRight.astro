@@ -4,14 +4,38 @@
  * Summit partnerships"), drawn to match ArrowDown and ArrowUpRight rather
  * than typed: the character → comes from a fallback font and looks thin and
  * low beside Poppins. Takes the text colour and scales with the font size.
+ *
+ * With `text`, it prints the label too and keeps the label's last word and
+ * the arrow together, so the arrow never wraps onto a line of its own. All
+ * of it is one element, so a flex container (a button) adds no gap inside.
  */
+interface Props {
+  text?: string | undefined;
+}
+
+const { text } = Astro.props;
+const words = text ? text.trim().split(/\s+/) : [];
+const tail = words.pop() ?? '';
+const head = words.join(' ');
 ---
 
-<svg class="arrow-right" viewBox="0 0 16 16" width="0.9em" height="0.9em" aria-hidden="true" focusable="false">
-  <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
-</svg>
+{
+  text ? (
+    <span>{head && `${head} `}<span class="arrow-tail">{tail}&nbsp;<svg class="arrow-right" viewBox="0 0 16 16" width="0.9em" height="0.9em" aria-hidden="true" focusable="false">
+      <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+    </svg></span></span>
+  ) : (
+    <svg class="arrow-right" viewBox="0 0 16 16" width="0.9em" height="0.9em" aria-hidden="true" focusable="false">
+      <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+    </svg>
+  )
+}
 
 <style>
+  .arrow-tail {
+    white-space: nowrap;
+  }
+
   .arrow-right {
     display: inline-block;
     flex: none;

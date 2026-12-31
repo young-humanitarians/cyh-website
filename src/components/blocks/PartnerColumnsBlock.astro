@@ -99,7 +99,7 @@ function domain(url: string): string {
                     href={isExternal(partner.href) ? partner.href : withBase(partner.href)}
                     {...(isExternal(partner.href) ? { target: '_blank', rel: 'noopener' } : {})}
                   >
-                    {ui.visitPartner} {domain(partner.href)}&nbsp;<ArrowRight />
+                    <ArrowRight text={`${ui.visitPartner} ${domain(partner.href)}`} />
                   </a>
                 </p>
               )}
@@ -132,7 +132,7 @@ function domain(url: string): string {
                     href={isExternal(featureLink.href) ? featureLink.href : withBase(featureLink.href)}
                     {...(isExternal(featureLink.href) ? { target: '_blank', rel: 'noopener' } : {})}
                   >
-                    {featureLink.label}&nbsp;<ArrowRight />
+                    <ArrowRight text={featureLink.label} />
                   </a>
                 </p>
               )}

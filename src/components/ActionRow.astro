@@ -45,11 +45,13 @@ const TIER_CLASS = {
             href={href(action.href)}
             {...(external ? { target: '_blank', rel: 'noopener' } : {})}
           >
-            {splitArrow(action.label)[0]}
             {splitArrow(action.label)[1] === '↓' ? (
-              <ArrowDown />
+              <ArrowDown text={splitArrow(action.label)[0]} />
             ) : (
-              splitArrow(action.label)[1] && <span aria-hidden="true">{splitArrow(action.label)[1]}</span>
+              <>
+                {splitArrow(action.label)[0]}
+                {splitArrow(action.label)[1] && <span aria-hidden="true">{splitArrow(action.label)[1]}</span>}
+              </>
             )}
           </a>
         );

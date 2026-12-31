@@ -48,7 +48,7 @@ const linkAttrs = (target: string) =>
           {links.map((link) => (
             <li>
               <a href={href(link.href)} {...linkAttrs(link.href)}>
-                {link.label}&nbsp;<ArrowRight />
+                <ArrowRight text={link.label} />
               </a>
             </li>
           ))}

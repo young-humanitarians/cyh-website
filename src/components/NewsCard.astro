@@ -41,8 +41,7 @@ const { title, outlet, dateLabel, links } = item.data;
                 href={href(link.href)}
                 {...(external ? { target: '_blank', rel: 'noopener' } : {})}
               >
-                {link.label}
-                &nbsp;<ArrowRight />
+                <ArrowRight text={link.label} />
               </a>
             </li>
           );
