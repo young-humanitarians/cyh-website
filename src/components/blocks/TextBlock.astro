@@ -15,12 +15,14 @@ const { block } = Astro.props;
 const {
   variant,
   opening,
+  openingSize,
   body,
   justify,
   columnSplit,
   figure,
   items,
   actions,
+  centreActions,
   video,
   placeholder,
   ...section
@@ -47,7 +49,12 @@ const embedUrl = video?.embedUrl;
 <Section {...section}>
   <div class:list={[embedUrl && 'text-media']}>
   <div class:list={['text', `text--${variant}`, justify && 'text--justify', split && 'text--split']}>
-    {opening && <OpeningTag class="text__opening" set:html={inline(opening)} />}
+    {opening && (
+      <OpeningTag
+        class:list={['text__opening', openingSize === 'large' && 'text__opening--large']}
+        set:html={inline(opening)}
+      />
+    )}
     {
       split ? (
         columns.map((paragraphs, index) => (
@@ -89,7 +96,7 @@ const embedUrl = video?.embedUrl;
         </ul>
       )
     }
-    <ActionRow actions={actions} />
+    <ActionRow actions={actions} align={centreActions ? 'center' : 'start'} />
   </div>
   {
     embedUrl && (
@@ -149,6 +156,13 @@ const embedUrl = video?.embedUrl;
     font-size: calc(var(--text-size) * 1.25);
     font-weight: 500;
     line-height: var(--lh-body);
+  }
+
+  /* Between the page title and body text, for a line that introduces a
+     whole page (the Summit page, under its hero). */
+  .text__opening--large {
+    font-size: var(--t-lg);
+    line-height: var(--lh-heading);
   }
 
   .text > * + * {

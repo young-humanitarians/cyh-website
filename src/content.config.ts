@@ -321,6 +321,11 @@ const block = ({ image }: SchemaContext) =>
          * glossary term in it keeps its pop-up.
          */
         opening: optionalText,
+        /**
+         * `large`: the opening line at --t-lg, between the page title and
+         * body text, e.g. the line under the Summit page's hero.
+         */
+        openingSize: z.enum(['default', 'large']).default('default'),
         body: paragraphs,
         /** Justify the body paragraphs (not the opening line). */
         justify: z.boolean().default(false),
@@ -342,6 +347,8 @@ const block = ({ image }: SchemaContext) =>
           .optional(),
         items: z.array(z.string()).default([]),
         actions: z.array(action).default([]),
+        /** Centre the buttons under the text rather than aligning them left. */
+        centreActions: z.boolean().default(false),
         /**
          * A YouTube video beside the text: right of it on wide screens,
          * below it on narrow ones. Only shown when `embedUrl` is set. The
@@ -850,6 +857,44 @@ const block = ({ image }: SchemaContext) =>
         /** Statement under the diagram, above the buttons. */
         closing: optionalText,
         actions: z.array(action).default([]),
+      }),
+    }),
+
+    /**
+     * Key facts about something still being planned: a centred heading and
+     * text, a row of labelled fields (Date, Venue, Theme) between two rules,
+     * and a closing note. The Summit page's Young Humanitarian Summit 2027.
+     * See FactsBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('facts'),
+      value: z.object({
+        ...blockBase,
+        body: paragraphs,
+        items: z
+          .array(z.object({ label: z.string(), value: z.string() }))
+          .default([]),
+        /** A smaller line under the fields. */
+        note: optionalText,
+      }),
+    }),
+
+    /**
+     * A heading and text about partnering, a captioned row of partner logos
+     * in greyscale that take their colours on hover, and links under them.
+     * The Summit page's "Partner with the Summit". See
+     * PartnerHighlightBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('partnerHighlight'),
+      value: z.object({
+        ...blockBase,
+        body: paragraphs,
+        justify: z.boolean().default(false),
+        /** Small line above the logos. */
+        caption: optionalText,
+        logos: z.array(cloudLogo({ image })).default([]),
+        links: z.array(link).default([]),
       }),
     }),
 

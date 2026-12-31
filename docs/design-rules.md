@@ -594,6 +594,14 @@ plain monochrome glyphs.
   turned solid black instead (`brightness(0)`). Each is sized by eye for equal
   visual weight, never cropped or stretched. Partner logos elsewhere keep
   their own colours.
+- **One exception to "unfiltered": the past partners on the Summit page**
+  ("Partner with the Summit", PartnerHighlightBlock.astro), at the project
+  owner's request in December 2026. They use the same muted greyscale cloud
+  as "Featured in" (LogoCloud.astro, `hover="colour"`), but take their own
+  colours, at full opacity, while the pointer is over them. They mark past
+  partners, not confirmed ones, which is why they stay quiet. The HEKS mark
+  there is a crop of the co-branded file (`src/assets/pages/summit-new/heks-logo.png`);
+  the original in `src/assets/partners/heks/` is unchanged.
 - **One exception to "unfiltered": the Advisory Board portraits** on the Who
   We Are page (`AdvisoryCarousel.astro`), at the project owner's request in
   December 2026. In the scrolling row they are always black and white

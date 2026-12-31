@@ -228,6 +228,8 @@ const sectionsField = fields.array(
         { label: 'Pathways diagram', value: 'pathways' },
         { label: 'Media logos (“Featured in”)', value: 'press' },
         { label: 'Partners side by side', value: 'partnerColumns' },
+        { label: 'Key facts (date, venue, theme)', value: 'facts' },
+        { label: 'Partnering, with past partners’ logos', value: 'partnerHighlight' },
         { label: 'Text with illustrations', value: 'narrative' },
         { label: 'Call to action', value: 'cta' },
       ],
@@ -250,6 +252,14 @@ const sectionsField = fields.array(
           label: 'Opening line',
           description:
             'Optional. A short line above the text, set bolder and a little larger, e.g. “A movement of Zuversicht.”',
+        }),
+        openingSize: fields.select({
+          label: 'Opening line size',
+          options: [
+            { label: 'A little larger than the text', value: 'default' },
+            { label: 'Large (between the page title and the text)', value: 'large' },
+          ],
+          defaultValue: 'default',
         }),
         body: paragraphArray(),
         justify: fields.checkbox({
@@ -283,6 +293,10 @@ const sectionsField = fields.array(
           itemLabel: (props) => props.value?.slice(0, 60) || 'Item',
         }),
         actions: actionArray(),
+        centreActions: fields.checkbox({
+          label: 'Centre the buttons',
+          description: 'Puts the buttons in the middle under the text rather than on the left.',
+        }),
         video: fields.object(
           {
             embedUrl: fields.text({
@@ -815,6 +829,41 @@ const sectionsField = fields.array(
           }),
           { label: 'Ways to give', itemLabel: (props) => props.fields.title.value || 'Method' },
         ),
+      }),
+
+      facts: fields.object({
+        ...sectionBase,
+        body: paragraphArray(),
+        items: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', description: 'e.g. Date, Venue, Theme.', validation: { isRequired: true } }),
+            value: fields.text({ label: 'Value', description: 'e.g. 12–13 March 2027, or “To be confirmed”.', validation: { isRequired: true } }),
+          }),
+          { label: 'Fields', itemLabel: (props) => props.fields.label.value || 'Field' },
+        ),
+        note: fields.text({
+          label: 'Note under the fields',
+          description: 'Optional. Set smaller, e.g. when programme and registration details will follow.',
+          multiline: true,
+        }),
+      }),
+
+      partnerHighlight: fields.object({
+        ...sectionBase,
+        body: paragraphArray(),
+        justify: fields.checkbox({
+          label: 'Justify the text',
+          description: 'Lines the paragraphs up with both edges on wider screens.',
+        }),
+        caption: fields.text({
+          label: 'Caption above the logos',
+          description: 'e.g. “Selected partners from previous editions”.',
+        }),
+        logos: cloudLogos(
+          'Organisation',
+          'The partner’s name. Read out in place of the logo. Logos show in greyscale and take their colours on hover.',
+        ),
+        links: linkObject('Links under the logos'),
       }),
 
       press: fields.object({

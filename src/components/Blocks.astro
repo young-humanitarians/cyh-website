@@ -22,6 +22,8 @@ import ContextsBlock from '~/components/blocks/ContextsBlock.astro';
 import InitiativeBlock from '~/components/blocks/InitiativeBlock.astro';
 import EventsBlock from '~/components/blocks/EventsBlock.astro';
 import EventArchiveBlock from '~/components/blocks/EventArchiveBlock.astro';
+import FactsBlock from '~/components/blocks/FactsBlock.astro';
+import PartnerHighlightBlock from '~/components/blocks/PartnerHighlightBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -70,6 +72,10 @@ const blocks = flattenSections(sections);
         return <PathwaysBlock block={block} />;
       case 'press':
         return <PressBlock block={block} />;
+      case 'facts':
+        return <FactsBlock block={block} />;
+      case 'partnerHighlight':
+        return <PartnerHighlightBlock block={block} />;
       case 'partnerColumns':
         return <PartnerColumnsBlock block={block} />;
       case 'narrative':

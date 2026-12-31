@@ -1,0 +1,130 @@
+---
+import Section from '~/components/Section.astro';
+import LogoCloud from '~/components/LogoCloud.astro';
+import Placeholder from '~/components/Placeholder.astro';
+import { href, isExternal } from '~/lib/urls';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * A heading and text about partnering, a captioned row of partner logos,
+ * and links under them. The Summit page's "Partner with the Summit".
+ *
+ * The logos are past partners, not confirmed ones, so they are shown as a
+ * quiet reference: greyscale, taking their own colours on hover (an
+ * owner-approved exception to "logos in their own colours", design-rules
+ * §9). They are not links, so the hover is decoration only (§11). The
+ * cloud itself is LogoCloud.astro, shared with the home page's "Featured in".
+ */
+interface Props {
+  block: Block<'partnerHighlight'>;
+}
+
+const { block } = Astro.props;
+const { body, justify, caption, logos, links, placeholder, ...section } = block;
+
+const linkAttrs = (target: string) =>
+  isExternal(target) && !/^(#|mailto:|tel:)/i.test(target) ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<Section {...section}>
+  <div class="partner-highlight">
+    {
+      body.length > 0 && (
+        <div class:list={['partner-highlight__text', justify && 'partner-highlight__text--justify']}>
+          {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+        </div>
+      )
+    }
+
+    {caption && <p class="partner-highlight__caption" set:html={inline(caption)} />}
+    <LogoCloud logos={logos} hover="colour" />
+
+    {
+      links.length > 0 && (
+        <ul class="partner-highlight__links" role="list">
+          {links.map((link) => (
+            <li>
+              <a href={href(link.href)} {...linkAttrs(link.href)}>
+                {link.label}&nbsp;<span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {placeholder && <Placeholder text={placeholder} />}
+  </div>
+</Section>
+
+<style>
+  .partner-highlight__text {
+    max-width: var(--measure);
+  }
+
+  .partner-highlight__text > * {
+    margin: 0;
+  }
+
+  .partner-highlight__text > * + * {
+    margin-block-start: var(--s-5);
+  }
+
+  /* Justified from 48rem up; phones stay left-aligned, as in TextBlock. */
+  @media (min-width: 48rem) {
+    .partner-highlight__text--justify p {
+      text-align: justify;
+    }
+  }
+
+  .partner-highlight__caption {
+    margin-block: var(--s-7) var(--s-5);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  /* Two links side by side with a thin rule between; stacked on a phone. */
+  .partner-highlight__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s-2) 0;
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+  }
+
+  .partner-highlight__links li + li {
+    margin-inline-start: var(--s-4);
+    padding-inline-start: var(--s-4);
+    border-inline-start: 1px solid var(--c-rule);
+  }
+
+  .partner-highlight__links a {
+    color: var(--c-link);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .partner-highlight__links a:hover {
+    color: var(--c-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 40rem) {
+    .partner-highlight__links {
+      flex-direction: column;
+    }
+
+    .partner-highlight__links li + li {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+</style>

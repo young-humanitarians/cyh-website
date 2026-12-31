@@ -1,0 +1,111 @@
+---
+import Placeholder from '~/components/Placeholder.astro';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * Key facts about something still being planned: a centred heading and
+ * text, a row of labelled fields (Date, Venue, Theme) between two rules, and
+ * a smaller closing note. The Summit page's Young Humanitarian Summit 2027.
+ *
+ * Centred as a whole, so it renders its own <section> (as PressBlock does)
+ * rather than Section.astro, whose heading always sits on the left. The
+ * fields sit side by side and stay that way on a phone: three short values
+ * fit, and a stacked list would read as a form.
+ */
+interface Props {
+  block: Block<'facts'>;
+}
+
+const { block } = Astro.props;
+const { theme, anchor, heading, intro, body, items, note, placeholder } = block;
+const headingId = anchor ? `${anchor}-heading` : undefined;
+---
+
+<section
+  class="section facts-section"
+  data-theme={theme === 'white' ? undefined : theme}
+  id={anchor}
+  aria-labelledby={heading ? headingId : undefined}
+>
+  <div class="wrap">
+    <div class="facts">
+      {heading && <h2 id={headingId} class="title-lg">{heading}</h2>}
+      {intro && <p set:html={inline(intro)} />}
+      {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+
+      {
+        items.length > 0 && (
+          <dl class="facts__list">
+            {items.map((item) => (
+              <div class="facts__item">
+                <dt>{item.label}</dt>
+                <dd set:html={inline(item.value)} />
+              </div>
+            ))}
+          </dl>
+        )
+      }
+
+      {note && <p class="facts__note" set:html={inline(note)} />}
+      {placeholder && <Placeholder text={placeholder} />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .facts {
+    text-align: center;
+  }
+
+  /* The text and the fields keep a narrower column than the heading. */
+  .facts > :not(h2) {
+    max-width: 52.5rem;
+    margin-inline: auto;
+  }
+
+  .facts > h2,
+  .facts > p {
+    margin-block: 0;
+  }
+
+  .facts > * + * {
+    margin-block-start: var(--s-5);
+  }
+
+  .facts__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-block: var(--s-5);
+    margin-block-end: 0;
+    border-block: 1px solid var(--c-rule);
+  }
+
+  .facts__item {
+    padding-inline: var(--s-4);
+  }
+
+  .facts__item + .facts__item {
+    border-inline-start: 1px solid var(--c-rule);
+  }
+
+  .facts__item dt {
+    font-weight: 500;
+  }
+
+  .facts__item dd {
+    margin: var(--s-1) 0 0;
+  }
+
+  .facts__note {
+    font-size: var(--t-sm);
+  }
+
+  @media (max-width: 40rem) {
+    .facts__item {
+      padding-inline: var(--s-2);
+      font-size: var(--t-sm);
+    }
+  }
+</style>

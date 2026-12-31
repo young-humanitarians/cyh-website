@@ -50,7 +50,7 @@ navigation:
     bold: true
     children:
       - label: Young Humanitarian Summit 2027
-        href: /summit-new
+        href: /summit-new#yhs-2027
       - label: Previous Editions
         href: /previous-editions
         children:
