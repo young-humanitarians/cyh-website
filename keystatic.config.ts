@@ -874,6 +874,45 @@ const sectionsField = fields.array(
             itemLabel: (props) => props.fields.name.value || 'Speaker',
           },
         ),
+        workshops: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Title' }),
+            facilitator: fields.text({ label: 'Facilitator', description: 'Who led it, e.g. Arno Tanner, Europe Cares.' }),
+            description: fields.text({ label: 'Description', multiline: true }),
+            image: fields.image({
+              label: 'Image',
+              description: 'Shown at 4:3; wider or taller images are cropped to fit.',
+              directory: 'src/assets/pages/previous-editions/workshops',
+              publicPath: '../../assets/pages/previous-editions/workshops/',
+            }),
+            imageAlt: fields.text({ label: 'Image description', description: 'What the image shows, for screen readers.' }),
+            format: fields.select({
+              label: 'Format',
+              description: 'For reference only; the cards are not grouped by it.',
+              options: [
+                { label: 'In person', value: 'in-person' },
+                { label: 'Online', value: 'online' },
+              ],
+              defaultValue: 'in-person',
+            }),
+          }),
+          {
+            label: 'Programme & Workshops',
+            description: 'One card per workshop, in this order. Leave empty and the subsection says it is still to come.',
+            itemLabel: (props) => props.fields.title.value || 'Workshop',
+          },
+        ),
+        programmeLinks: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Link text', description: 'e.g. Original in-person programme.' }),
+            href: fields.text({ label: 'Address', description: 'e.g. /downloads/YHS-2026-Programme-in-person.pdf' }),
+          }),
+          {
+            label: 'Programme downloads',
+            description: 'Shown under the workshop cards.',
+            itemLabel: (props) => props.fields.label.value || 'Link',
+          },
+        ),
         recap: fields.object(
           {
             title: fields.text({

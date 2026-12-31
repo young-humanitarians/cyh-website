@@ -895,6 +895,25 @@ const block = ({ image }: SchemaContext) =>
           )
           .default([]),
         /**
+         * Programme & Workshops: one card per workshop, in the order shown,
+         * and links to the printed programmes (e.g. PDFs in
+         * public/downloads/). `format` is kept for reference; the cards
+         * are not grouped by it.
+         */
+        workshops: z
+          .array(
+            z.object({
+              title: z.string(),
+              facilitator: optionalText,
+              description: optionalText,
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              imageAlt: optionalText,
+              format: z.enum(['in-person', 'online']).optional(),
+            }),
+          )
+          .default([]),
+        programmeLinks: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+        /**
          * Recap Video. A video file in public/videos/ (`video`, with an MP4
          * `videoFallback` for a WebM in AV1) takes precedence; until there is
          * one, `embed` shows a hosted player (e.g. LinkedIn) and `link` opens
