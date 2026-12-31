@@ -283,7 +283,7 @@ const endsInActions =
                 <div class="jr" data-jr>
                   {jr.heading && <h3 class="jr__heading" set:html={render(jr.heading)} />}
                   {jr.text && <p class="jr__intro" set:html={render(jr.text)} />}
-                  <div class="jr__track" style={`--jr-cols: ${columns}`}>
+                  <div class="jr__track" style={`--jr-cols: ${columns}`} data-jr-track>
                     {mechanisms.map((mechanism) => (
                       <div class="jr__mech">
                         <div class="jr__about">
@@ -332,7 +332,7 @@ const endsInActions =
                       {jr.hint}
                     </p>
                   )}
-                  <div class="jr__detail">
+                  <div class="jr__detail" data-jr-detail>
                     <div class="jr__nav" data-jr-nav hidden>
                       <button type="button" class="jr__arrow" aria-label={ui.journeyPrevious} data-jr-prev>
                         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -476,6 +476,10 @@ const endsInActions =
 
             // The path of stages: one step shown at a time, chosen by its
             // stage or with the arrows; the arrow keys move along the stages.
+            // At 820px and below the stages form one vertical line and start
+            // closed: tapping a stage opens its step right under it, tapping
+            // it again closes it. The step panel is moved there and back.
+            const phone = matchMedia('(max-width: 51.25rem)');
             for (const jr of root.querySelectorAll('[data-jr]')) {
               const stages = [...jr.querySelectorAll('[data-jr-stage]')];
               const buttons = stages.filter((stage) => stage.tagName === 'BUTTON');
@@ -483,27 +487,72 @@ const endsInActions =
               const nav = jr.querySelector('[data-jr-nav]');
               const prev = jr.querySelector('[data-jr-prev]');
               const next = jr.querySelector('[data-jr-next]');
-              if (!steps.length || buttons.length !== steps.length) continue;
+              const track = jr.querySelector('[data-jr-track]');
+              const detail = jr.querySelector('[data-jr-detail]');
+              if (!steps.length || buttons.length !== steps.length || !track || !detail) continue;
+              const home = document.createComment('');
+              detail.before(home);
               let current = 1;
-              const select = (step) => {
-                current = Math.max(1, Math.min(steps.length, step));
+              let open = false;
+              // The red line runs from the first stage's dot to the last one's.
+              const rail = () => {
+                if (!phone.matches) return;
+                const base = track.getBoundingClientRect().top;
+                const centre = (el) => {
+                  const box = el.getBoundingClientRect();
+                  return box.top + box.height / 2 - base;
+                };
+                const start = centre(stages[0]);
+                track.style.setProperty('--jr-rail-start', `${start}px`);
+                track.style.setProperty('--jr-rail-length', `${Math.max(0, centre(stages[stages.length - 1]) - start)}px`);
+              };
+              const layout = () => {
+                const shown = !phone.matches || open;
+                detail.hidden = !shown;
+                if (phone.matches && open) {
+                  if (stages[current].nextElementSibling !== detail) stages[current].after(detail);
+                } else if (home.nextSibling !== detail) {
+                  home.after(detail);
+                }
                 stages.forEach((stage, i) => {
-                  stage.toggleAttribute('data-origin', i === current - 1);
-                  stage.toggleAttribute('data-destination', i === current);
-                  if (stage.tagName === 'BUTTON') stage.setAttribute('aria-pressed', String(i === current));
+                  stage.toggleAttribute('data-origin', shown && i === current - 1);
+                  stage.toggleAttribute('data-destination', shown && i === current);
+                  if (stage.tagName === 'BUTTON') stage.setAttribute('aria-pressed', String(shown && i === current));
                 });
+                requestAnimationFrame(rail);
+              };
+              const select = (step, expand = true) => {
+                current = Math.max(1, Math.min(steps.length, step));
+                if (expand) open = true;
                 steps.forEach((panel, i) => (panel.hidden = i !== current - 1));
                 const focused = document.activeElement;
                 prev.disabled = current === 1;
                 next.disabled = current === steps.length;
+                layout();
                 // An arrow that has just run out hands the focus to the other.
                 if (focused === prev && prev.disabled) next.focus();
                 if (focused === next && next.disabled) prev.focus();
               };
+              // Keep a tapped stage where it was when a step above it closes.
+              const steady = (button, change) => {
+                const before = button.getBoundingClientRect().top;
+                change();
+                if (!phone.matches) return;
+                const shift = button.getBoundingClientRect().top - before;
+                if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
+              };
               buttons.forEach((button, i) => {
-                button.addEventListener('click', () => select(i + 1));
+                button.addEventListener('click', () =>
+                  steady(button, () => {
+                    if (phone.matches && open && current === i + 1) {
+                      open = false;
+                      layout();
+                    } else select(i + 1);
+                  }),
+                );
                 button.addEventListener('keydown', (event) => {
                   const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 };
+                  if (phone.matches) Object.assign(keys, { ArrowDown: i + 1, ArrowUp: i - 1 });
                   if (!(event.key in keys)) return;
                   event.preventDefault();
                   const target = Math.max(0, Math.min(buttons.length - 1, keys[event.key]));
@@ -513,10 +562,12 @@ const endsInActions =
               });
               prev.addEventListener('click', () => select(current - 1));
               next.addEventListener('click', () => select(current + 1));
+              phone.addEventListener('change', layout);
+              new ResizeObserver(rail).observe(track);
               nav.hidden = false;
               jr.querySelector('[data-jr-hint]')?.removeAttribute('hidden');
               jr.setAttribute('data-js', '');
-              select(1);
+              select(1, false);
             }
           })();
         </script>
@@ -1281,6 +1332,144 @@ const endsInActions =
 
     .jr[data-js] .jr__title {
       padding-inline-end: 6.25rem;
+    }
+  }
+
+  /*
+   * At 820px and below, with the script running, the stages form one
+   * vertical line: a red rail down the left with a dot per stage, black at
+   * the start and red at the end. The method bars and the step arrows are
+   * left out; each mechanism keeps its rule, drawing and description, and
+   * the rail runs on through them and through an open step. The script sets where the rail
+   * starts and how long it is, and moves the step under its stage.
+   */
+  @media (max-width: 51.25rem) {
+    .jr[data-js] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .jr[data-js] > .jr__heading,
+    .jr[data-js] > .jr__intro {
+      order: -2;
+    }
+
+    .jr[data-js] > .jr__hint {
+      order: -1;
+      margin-block: 0 var(--s-4);
+    }
+
+    .jr[data-js] .jr__track {
+      position: relative;
+      padding-inline-start: 1.5rem;
+    }
+
+    .jr[data-js] .jr__track::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 6px;
+      inset-block-start: var(--jr-rail-start, 0);
+      width: 2px;
+      height: var(--jr-rail-length, 0);
+      background: var(--c-accent);
+      pointer-events: none;
+    }
+
+    .jr[data-js] .jr__bar {
+      display: none;
+    }
+
+    .jr[data-js] .jr__mech {
+      display: block;
+    }
+
+    .jr[data-js] .jr__methods,
+    .jr[data-js] .jr__stages {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .jr[data-js] .jr__stage {
+      position: relative;
+      justify-content: flex-start;
+      width: 100%;
+      min-height: 2.875rem;
+      padding: var(--s-2) 2rem var(--s-2) var(--s-3);
+      font-size: 1rem;
+      text-align: start;
+    }
+
+    /* The dots sit on the rail, 1.5rem to the left of the tiles. */
+    .jr[data-js] .jr__stage::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(-1.5rem + 1px);
+      inset-block-start: 50%;
+      width: 12px;
+      height: 12px;
+      box-sizing: border-box;
+      border: 2px solid var(--c-accent);
+      border-radius: 50%;
+      background: var(--c-white);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .jr[data-js] .jr__stage[data-origin]::before,
+    .jr[data-js] span.jr__stage::before {
+      border-color: var(--c-fg);
+      background: var(--c-fg);
+    }
+
+    .jr[data-js] .jr__stage[data-destination]::before {
+      background: var(--c-accent);
+    }
+
+    .jr[data-js] .jr__mech:last-child .jr__method:last-child button.jr__stage:last-of-type::before {
+      inset-inline-start: -1.5rem;
+      width: 14px;
+      height: 14px;
+      border-color: var(--c-accent);
+      background: var(--c-accent);
+    }
+
+    /* A chevron: pointing right when closed, down when open. */
+    .jr[data-js] button.jr__stage::after {
+      content: '';
+      position: absolute;
+      inset-inline-end: var(--s-3);
+      inset-block-start: 50%;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translate(-25%, -50%) rotate(-45deg);
+    }
+
+    .jr[data-js] button.jr__stage[data-destination]::after {
+      color: var(--c-accent);
+      transform: translateY(-75%) rotate(45deg);
+    }
+
+    .jr[data-js] .jr__detail {
+      margin-block: 0 var(--s-2);
+      padding: var(--s-4);
+    }
+
+    .jr[data-js] .jr__detail[hidden] {
+      display: none;
+    }
+
+    /* No step arrows here: each stage opens its own step. */
+    .jr[data-js] .jr__nav {
+      display: none;
+    }
+
+    .jr[data-js] .jr__title {
+      font-size: 1.1875rem;
+      min-height: 0;
+      padding-inline-end: 0;
     }
   }
 
