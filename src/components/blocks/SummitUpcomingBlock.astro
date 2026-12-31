@@ -1,0 +1,1010 @@
+---
+import { Image } from 'astro:assets';
+import SpeakerCarousel from '~/components/SpeakerCarousel.astro';
+import { inline } from '~/lib/inline';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * The coming Summit edition on the Summit page (Young Humanitarian Summit
+ * 2027). It is an announcement, not an archive, so unlike SummitEditionBlock
+ * everything is open on the page except the programme's sessions.
+ *
+ * - Heading on the left, dates and place on the right; below it a large
+ *   statement beside the introduction.
+ * - The preliminary programme: per day the date, headline and introduction
+ *   on the left and the sessions on the right, on a thin timeline that runs
+ *   from black on the first session to red (#ED000C) on the last. Each
+ *   session opens to its description; confirmed speakers stay visible under
+ *   the title while it is closed. No times are published yet.
+ * - Speakers and coaches in the Previous Editions portrait row
+ *   (SpeakerCarousel), with the initial in place of a missing portrait.
+ * - The Skill Activation Fair: two equal columns joined by a plus, leading
+ *   down to a red line; then the participating organisations (names until
+ *   approved logos arrive).
+ * - Beyond the Summit beside a short red timeline, and how to join.
+ *
+ * Every part shows only when it has content, so the block can be filled in
+ * as confirmations arrive.
+ */
+interface Props {
+  block: Block<'summitUpcoming'>;
+}
+
+const { block } = Astro.props;
+const { theme, anchor, heading, meta, animation, eyebrow, statement, body, programme, speakers, groups, fair, beyond, closing } = block;
+const headingId = anchor ? `${anchor}-heading` : undefined;
+// Sessions share a name, so opening one closes the one that was open.
+const programmeGroup = `${anchor ?? 'su'}-programme`;
+
+/* Each session's place on the timeline, from 0 (first) to 1 (last), sets its colour. */
+const total = programme.days.reduce((n, day) => n + day.sessions.length, 0);
+const tone = (index: number) => {
+  const share = total > 1 ? Math.round((index / (total - 1)) * 100) : 100;
+  return `color-mix(in srgb, var(--c-red) ${share}%, var(--c-black))`;
+};
+let counter = 0;
+const days = programme.days.map((day) => ({
+  ...day,
+  sessions: day.sessions.map((session) => {
+    const index = counter++;
+    return { ...session, colour: tone(index), next: tone(Math.min(index + 1, total - 1)) };
+  }),
+}));
+
+// The drawing above the statement, inlined so its own animation can be held
+// back until it is on screen (as in NarrativeBlock).
+const animations = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  '/src/assets/animations/*.svg',
+  { eager: true },
+);
+const Art = animation ? animations[`/src/assets/animations/${animation}`]?.default : undefined;
+
+const hasFairColumns = fair.challengesTitle || fair.skillsTitle;
+---
+
+<section
+  class="section su"
+  data-theme={theme === 'white' ? undefined : theme}
+  id={anchor}
+  aria-labelledby={heading ? headingId : undefined}
+>
+  <div class="wrap">
+    <div class="su__inner">
+      {
+        (heading || meta.length > 0) && (
+          <header class="su__head">
+            {heading && <h2 id={headingId} class="title-lg su__title">{heading}</h2>}
+            {meta.length > 0 && (
+              <p class="su__meta">
+                {meta.map((line) => (
+                  <span set:html={inline(line)} />
+                ))}
+              </p>
+            )}
+          </header>
+        )
+      }
+
+      {
+        (Art || eyebrow || statement || body.length > 0) && (
+          <div class="su__intro">
+            {(Art || eyebrow || statement) && (
+              <div class="su__lede">
+                {Art && (
+                  <div class="su__art" data-su-art>
+                    <Art />
+                  </div>
+                )}
+                {eyebrow && <p class="eyebrow" set:html={inline(eyebrow)} />}
+                {statement && <p class="su__statement" set:html={inline(statement)} />}
+              </div>
+            )}
+            {body.length > 0 && (
+              <div class="su__text">
+                {body.map((paragraph) => (
+                  <p set:html={inline(paragraph)} />
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      {
+        days.length > 0 && (
+          <div class="su__part">
+            {programme.heading && <h3 class="title-sm su__part-title">{programme.heading}</h3>}
+            {days.map((day) => (
+              <div class="su__day">
+                <div class="su__day-head">
+                  <p class="eyebrow su__date">{day.date}</p>
+                  {day.headline && <h4 class="su__headline" set:html={inline(day.headline)} />}
+                  {day.intro && <p class="su__day-intro" set:html={inline(day.intro)} />}
+                </div>
+                {day.sessions.length > 0 && (
+                  <ol class="su__timeline" role="list">
+                    {day.sessions.map((session, i) => (
+                      <li
+                        class:list={[
+                          'su__session',
+                          i === 0 && 'su__session--first',
+                          i === day.sessions.length - 1 && 'su__session--last',
+                        ]}
+                        style={`--su-c: ${session.colour}; --su-next: ${session.next}`}
+                      >
+                        <span class="su__node" aria-hidden="true" />
+                        {session.description ? (
+                          <details class="su__entry" name={programmeGroup}>
+                            <summary>
+                              <span class="su__entry-title">{session.title}</span>
+                              {session.speakers.map((speaker) => (
+                                <span class="su__who">
+                                  <span class="su__who-name">{speaker.name}</span>
+                                  {speaker.role && <>, {speaker.role}</>}
+                                </span>
+                              ))}
+                            </summary>
+                            <p class="su__entry-text" set:html={inline(session.description)} />
+                          </details>
+                        ) : (
+                          <div class="su__entry su__entry--plain">
+                            <span class="su__entry-title">{session.title}</span>
+                            {session.speakers.map((speaker) => (
+                              <span class="su__who">
+                                <span class="su__who-name">{speaker.name}</span>
+                                {speaker.role && <>, {speaker.role}</>}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        speakers.people.length > 0 && (
+          <div class="su__part">
+            {speakers.heading && <h3 class="title-sm su__part-title">{speakers.heading}</h3>}
+            <SpeakerCarousel speakers={speakers.people} label={speakers.heading} />
+          </div>
+        )
+      }
+
+      {
+        (groups.heading || groups.body.length > 0 || groups.coaches.length > 0) && (
+          <div class="su__part">
+            {groups.heading && <h3 class="title-sm su__part-title">{groups.heading}</h3>}
+            {groups.body.length > 0 && (
+              <div class="su__text su__text--narrow">
+                {groups.body.map((paragraph) => (
+                  <p set:html={inline(paragraph)} />
+                ))}
+              </div>
+            )}
+            {groups.coaches.length > 0 && (
+              <>
+                {groups.coachesHeading && <h4 class="su__subhead">{groups.coachesHeading}</h4>}
+                <SpeakerCarousel speakers={groups.coaches} label={groups.coachesHeading ?? groups.heading} />
+              </>
+            )}
+          </div>
+        )
+      }
+
+      {
+        (fair.heading || fair.body.length > 0 || hasFairColumns || fair.organisations.length > 0) && (
+          <div class="su__part">
+            {fair.heading && <h3 class="title-sm su__part-title">{fair.heading}</h3>}
+            {fair.body.length > 0 && (
+              <div class="su__text su__text--narrow">
+                {fair.body.map((paragraph) => (
+                  <p set:html={inline(paragraph)} />
+                ))}
+              </div>
+            )}
+            {hasFairColumns && (
+              <div class="su__fair">
+                <div class="su__fair-row">
+                  <div class="su__fair-col">
+                    {fair.challengesTitle && <p class="su__fair-title" set:html={inline(fair.challengesTitle)} />}
+                    {fair.challengesText && <p set:html={inline(fair.challengesText)} />}
+                  </div>
+                  <span class="su__plus" aria-hidden="true">+</span>
+                  <div class="su__fair-col">
+                    {fair.skillsTitle && <p class="su__fair-title" set:html={inline(fair.skillsTitle)} />}
+                    {fair.skillsText && <p set:html={inline(fair.skillsText)} />}
+                  </div>
+                </div>
+                {fair.result && (
+                  <>
+                    <div class="su__join" aria-hidden="true">
+                      <svg class="su__join-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path d="M8 0v13.5M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+                      </svg>
+                    </div>
+                    <p class="su__result" set:html={inline(fair.result)} />
+                  </>
+                )}
+              </div>
+            )}
+            {fair.organisations.length > 0 && (
+              <div class="su__orgs">
+                {fair.organisationsHeading && <h4 class="su__subhead su__subhead--small">{fair.organisationsHeading}</h4>}
+                <ul class="su__org-list" role="list">
+                  {fair.organisations.map((org) => {
+                    const mark = org.logo ? (
+                      <>
+                        <Image src={org.logo} alt="" widths={[Math.min(240, org.logo.width), Math.min(480, org.logo.width)]} sizes="10rem" loading="lazy" />
+                        <span class="su__org-caption">
+                          {org.name.split(/\s+/).map((word) => (
+                            <span>{word}</span>
+                          ))}
+                        </span>
+                      </>
+                    ) : (
+                      <span class="su__org-name">{org.name}</span>
+                    );
+                    return (
+                      <li class:list={['su__org', org.logo && 'su__org--logo']}>
+                        {org.href ? (
+                          <a href={org.href} target="_blank" rel="noopener">
+                            {mark}
+                          </a>
+                        ) : org.logo ? (
+                          <div class="su__org-mark">{mark}</div>
+                        ) : (
+                          mark
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      {
+        (beyond.heading || beyond.body.length > 0 || beyond.steps.length > 0) && (
+          <div class="su__part">
+            {beyond.heading && <h3 class="title-sm su__part-title">{beyond.heading}</h3>}
+            <div class="su__beyond">
+              <div class="su__text">
+                {beyond.body.map((paragraph) => (
+                  <p set:html={inline(paragraph)} />
+                ))}
+                {beyond.note && <p class="su__note" set:html={inline(beyond.note)} />}
+              </div>
+              {beyond.steps.length > 0 && (
+                <ol class="su__steps" role="list">
+                  {beyond.steps.map((step) => (
+                    <li class="su__step">
+                      <span class="su__step-title" set:html={inline(step.title)} />
+                      {step.text && <span class="su__step-text" set:html={inline(step.text)} />}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        (closing.heading || closing.body.length > 0) && (
+          <div class="su__part su__closing">
+            {closing.heading && <h3 class="title-md su__closing-title" set:html={inline(closing.heading)} />}
+            {closing.body.map((paragraph) => (
+              <p set:html={inline(paragraph)} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .su__inner {
+    max-width: var(--measure);
+  }
+
+  .su p,
+  .su h2,
+  .su h3,
+  .su h4 {
+    margin: 0;
+  }
+
+  /* -- heading, with the dates on the right -- */
+  .su__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-6);
+  }
+
+  .su__title {
+    flex: 1 1 26rem;
+  }
+
+  .su__meta {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--f-heading);
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: end;
+  }
+
+  /* -- statement beside the introduction -- */
+  .su__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-5) var(--s-7);
+    align-items: center;
+    margin-block-start: var(--s-7);
+  }
+
+  .su__art {
+    margin-block-end: var(--s-5);
+  }
+
+  .su__art :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* White drawing paper takes on the section's background. */
+    mix-blend-mode: multiply;
+  }
+
+  /* Held back, blank, until the script lets it play. */
+  [data-su-art][data-wait] :global(*) {
+    animation-name: none !important;
+  }
+
+  .su__lede > * + * {
+    margin-block-start: var(--s-3);
+  }
+
+  .su__statement {
+    font-family: var(--f-heading);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .su__text > * + * {
+    margin-block-start: var(--s-4);
+  }
+
+  .su__text--narrow {
+    max-width: 48rem;
+  }
+
+  /* -- parts below, each under a rule -- */
+  .su__part {
+    margin-block-start: var(--s-8);
+    padding-block-start: var(--s-6);
+    border-block-start: 1px solid var(--c-rule);
+  }
+
+  /*
+   * The part headings ("Preliminary programme", "Speakers & Moderators"
+   * …): halfway between the h4 and h3 sizes, underlined in red at the
+   * owner's request.
+   */
+  .su__part-title {
+    margin-block-end: var(--s-5) !important;
+    font-size: clamp(1.54rem, 1.08vw + 1rem, 2.2rem);
+    text-decoration-line: underline;
+    text-decoration-color: var(--c-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  .su__subhead {
+    margin-block: var(--s-6) var(--s-4) !important;
+    font-family: var(--f-heading);
+    font-size: var(--t-lg);
+    font-weight: 500;
+  }
+
+  .su__subhead--small {
+    font-size: var(--t-body);
+  }
+
+  /* -- programme -- */
+  .su__day {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-4) var(--s-7);
+    align-items: center;
+  }
+
+  .su__day + .su__day {
+    margin-block-start: var(--s-7);
+  }
+
+  .su__day-head > * + * {
+    margin-block-start: var(--s-3);
+  }
+
+  .su__headline {
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .su__timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .su__session {
+    --su-node: 0.7rem;
+    /* Where the node sits: level with the middle of the title's first line. */
+    --su-node-y: calc(var(--s-3) + 0.73rem);
+    position: relative;
+    padding-inline-start: 1.9rem;
+  }
+
+  /* The line runs from this session's colour to the next one's. */
+  .su__session::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--su-node) / 2 - 1px);
+    width: 2px;
+    background: linear-gradient(var(--su-c), var(--su-next));
+  }
+
+  .su__session--first::before {
+    inset-block-start: var(--su-node-y);
+  }
+
+  .su__session--last::before {
+    inset-block-end: auto;
+    height: var(--su-node-y);
+    background: var(--su-c);
+  }
+
+  .su__session--first.su__session--last::before {
+    display: none;
+  }
+
+  .su__node {
+    position: absolute;
+    inset-block-start: calc(var(--su-node-y) - var(--su-node) / 2);
+    inset-inline-start: 0;
+    width: var(--su-node);
+    height: var(--su-node);
+    border-radius: 50%;
+    background: var(--su-c);
+  }
+
+  .su__entry summary,
+  .su__entry--plain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-4);
+    padding-block: var(--s-3);
+  }
+
+  .su__entry summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .su__entry summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .su__entry summary::after {
+    content: '+';
+    content: '+' / '';
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--c-red);
+    font-family: var(--f-heading);
+    font-size: 1.45rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .su__entry[open] summary::after {
+    content: '−';
+    content: '−' / '';
+  }
+
+  .su__entry-title {
+    grid-column: 1;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .su__entry summary:hover .su__entry-title,
+  .su__entry[open] .su__entry-title {
+    color: var(--c-red);
+  }
+
+  .su__who {
+    grid-column: 1;
+    margin-block-start: var(--s-1);
+    font-size: var(--t-sm);
+    line-height: 1.45;
+  }
+
+  .su__who-name {
+    font-weight: 500;
+  }
+
+  .su__entry-text {
+    padding-block-end: var(--s-3);
+  }
+
+  /* -- Skill Activation Fair -- */
+  .su__fair {
+    margin-block-start: var(--s-6);
+    text-align: center;
+  }
+
+  .su__fair-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--s-5);
+  }
+
+  .su__fair-col {
+    padding-block: var(--s-5);
+    border-block: 1px solid var(--c-rule);
+  }
+
+  .su__fair-col > * + * {
+    margin-block-start: var(--s-2);
+  }
+
+  .su__fair-title {
+    font-family: var(--f-heading);
+    font-size: var(--t-h4);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .su__plus {
+    color: var(--c-red);
+    font-family: var(--f-heading);
+    font-size: var(--t-h2);
+    font-weight: 400;
+    line-height: 1;
+    align-self: center;
+  }
+
+  /* A bracket from the middle of each column, meeting in an arrow. */
+  /*
+   * Each half of the bracket is its own corner (::before on the left,
+   * ::after on the right), so that each can be drawn separately as the
+   * reader scrolls: down from its column, then in to the arrow.
+   */
+  /*
+   * The bracket and the arrow are drawn at one weight, the arrow's (1.75 in
+   * its 16-unit box, at 1.6rem), and the arrow's stem starts where the
+   * bracket's bottom line is, so they read as a single line.
+   */
+  .su__join {
+    --su-arrow: 1.6rem;
+    --su-stroke: calc(var(--su-arrow) * 1.75 / 16);
+    position: relative;
+    height: 1.6rem;
+    margin-inline: 25%;
+    view-timeline-name: --su-join;
+  }
+
+  .su__join::before,
+  .su__join::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    border-block-end: var(--su-stroke) solid var(--c-fg);
+  }
+
+  .su__join::before {
+    inset-inline-start: 0;
+    border-inline-start: var(--su-stroke) solid var(--c-fg);
+  }
+
+  .su__join::after {
+    inset-inline-end: 0;
+    border-inline-end: var(--su-stroke) solid var(--c-fg);
+  }
+
+  /*
+   * Drawn on scroll, like the Skill Activation line on the home page (§10
+   * of the rule book): from when the bracket is 80% of the way down the
+   * screen to when it is just above the middle, both sides come down and
+   * in together, then the arrow draws. The bracket is short, so the range
+   * is long: over a range the height of the bracket it was over before
+   * anyone could see it. Tied to the scroll, so scrolling back undraws it;
+   * without support or under reduced motion it is simply there.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .su__join::before,
+      .su__join::after,
+      .su__join-arrow {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --su-join;
+        animation-range: cover 30vh cover 65vh;
+      }
+
+      .su__join::before {
+        animation-name: su-join-l;
+      }
+
+      .su__join::after {
+        animation-name: su-join-r;
+      }
+
+      .su__join-arrow {
+        animation-name: su-join-arrow;
+      }
+
+      @keyframes su-join-l {
+        0% {
+          clip-path: inset(-4px calc(100% - 4px) calc(100% + 4px) -4px);
+        }
+        35% {
+          clip-path: inset(-4px calc(100% - 4px) -4px -4px);
+        }
+        70%,
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+
+      @keyframes su-join-r {
+        0% {
+          clip-path: inset(-4px -4px calc(100% + 4px) calc(100% - 4px));
+        }
+        35% {
+          clip-path: inset(-4px -4px -4px calc(100% - 4px));
+        }
+        70%,
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+
+      @keyframes su-join-arrow {
+        0%,
+        70% {
+          clip-path: inset(-4px -4px calc(100% + 4px) -4px);
+        }
+        100% {
+          clip-path: inset(-4px);
+        }
+      }
+    }
+  }
+
+  .su__join-arrow {
+    position: absolute;
+    /*
+     * Its stem starts 1px inside the bracket's bottom line. Browsers round
+     * a border down to whole pixels (2.8px draws as 2px), so starting at
+     * the line's nominal top let the stem show above it.
+     */
+    inset-block-start: calc(100% - 1px);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: block;
+    width: var(--su-arrow);
+    height: var(--su-arrow);
+    max-width: none;
+    color: var(--c-fg);
+    /* Trims the stem's square end, which would poke above the bracket. */
+    overflow: hidden;
+  }
+
+  .su__result {
+    margin-block-start: var(--s-6) !important;
+    color: var(--c-red);
+    font-family: var(--f-heading);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .su__orgs {
+    margin-block-start: var(--s-6);
+  }
+
+  .su__org-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--s-5) var(--s-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .su__org-name {
+    font-family: var(--f-heading);
+    font-size: var(--t-lg);
+    font-weight: 500;
+  }
+
+  .su__org a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .su__org a:hover .su__org-name,
+  .su__org a:focus-visible .su__org-name {
+    color: var(--c-red);
+  }
+
+  /*
+   * A logo in colour, with the full name under it, one word per line, in
+   * small bold type centred on the logo. The name is the link's text, so
+   * the logo itself carries no alt text.
+   */
+  .su__org--logo > a,
+  .su__org--logo > .su__org-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .su__org--logo :global(img) {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 10rem;
+    max-height: 3.5rem;
+  }
+
+  .su__org-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .su__org--logo a:hover .su__org-caption,
+  .su__org--logo a:focus-visible .su__org-caption {
+    color: var(--c-red);
+  }
+
+  /* -- Beyond the Summit -- */
+  .su__beyond {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-6) var(--s-7);
+    align-items: center;
+  }
+
+  .su__note {
+    font-size: var(--t-sm);
+  }
+
+  .su__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .su__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding-inline-start: 1.9rem;
+    padding-block-end: var(--s-5);
+  }
+
+  .su__step:last-child {
+    padding-block-end: 0;
+  }
+
+  /*
+   * Each dot sits on the first line of its step's text ("Develop a
+   * project…", "Take action…", "Present evidence…") rather than on the
+   * title, at the owner's request, so the line runs from the first text to
+   * the last. Drawn from the text, the dots stay put when a title wraps.
+   * Each step clips the line to itself, so the pieces meet at the joins:
+   * the first runs down from its dot, a middle one runs its full height,
+   * and the last runs down to its dot. A step without text has its dot on
+   * the title instead.
+   */
+  .su__step {
+    overflow: clip;
+  }
+
+  .su__step:not(:has(.su__step-text))::before,
+  .su__step-text::before,
+  .su__step-text::after,
+  .su__step:not(:first-child):not(:last-child)::after {
+    content: '';
+    position: absolute;
+    background: var(--c-red);
+  }
+
+  .su__step:not(:has(.su__step-text))::before,
+  .su__step-text::before {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+
+  .su__step:not(:has(.su__step-text))::before {
+    inset-block-start: 0.4rem;
+    inset-inline-start: 0;
+  }
+
+  .su__step-text {
+    position: relative;
+  }
+
+  /* The middle of the text's first line (line-height 1.5). */
+  .su__step-text::before {
+    inset-block-start: calc(0.75em - 0.35rem);
+    inset-inline-start: -1.9rem;
+  }
+
+  .su__step-text::after {
+    inset-inline-start: calc(-1.9rem + 0.35rem - 1px);
+    width: 2px;
+  }
+
+  .su__step:first-child .su__step-text::after {
+    inset-block: 0.75em -100vh;
+  }
+
+  .su__step:last-child .su__step-text::after {
+    inset-block-start: -100vh;
+    height: calc(100vh + 0.75em);
+  }
+
+  .su__step:not(:first-child):not(:last-child)::after {
+    inset-block: 0;
+    inset-inline-start: calc(0.35rem - 1px);
+    width: 2px;
+  }
+
+  .su__step:first-child:last-child .su__step-text::after {
+    content: none;
+  }
+
+  .su__step-title {
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .su__step-text {
+    line-height: 1.5;
+  }
+
+  .su__closing {
+    text-align: center;
+  }
+
+  .su__closing > * + * {
+    margin-block-start: var(--s-3);
+  }
+
+  /* -- phones and narrow tablets: one column -- */
+  @media (max-width: 48rem) {
+    .su__head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .su__title {
+      flex: none;
+    }
+
+    .su__meta {
+      text-align: start;
+    }
+
+    .su__intro,
+    .su__day,
+    .su__beyond {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .su__intro {
+      margin-block-start: var(--s-6);
+    }
+
+    .su__part {
+      margin-block-start: var(--s-7);
+    }
+
+    .su__fair-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-3);
+    }
+
+    /* One line straight down from the columns to the arrow. */
+    .su__join {
+      margin-inline: auto;
+      width: 0;
+    }
+
+    .su__join::before {
+      inset-inline-start: calc(var(--su-stroke) / -2);
+      width: 0;
+      border-block-end: 0;
+    }
+
+    .su__join::after {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Opening a session closes the others. Browsers that support the details
+  // element's name attribute do this themselves; this covers the rest.
+  if (!('name' in HTMLDetailsElement.prototype)) {
+    document.addEventListener(
+      'toggle',
+      (event) => {
+        const opened = event.target;
+        if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
+        const group = opened.getAttribute('name');
+        if (!group) return;
+        for (const other of document.querySelectorAll<HTMLDetailsElement>(`details[name="${group}"]`)) {
+          if (other !== opened) other.open = false;
+        }
+      },
+      true,
+    );
+  }
+
+  // The drawing waits, blank, until half of it is on screen, and resets once
+  // it has left, so it plays again each time the reader comes back. Under
+  // reduced motion, or without IntersectionObserver, it is simply shown.
+  const arts = document.querySelectorAll<HTMLElement>('[data-su-art]');
+  if (
+    arts.length &&
+    'IntersectionObserver' in window &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const art = entry.target as HTMLElement;
+          if (entry.intersectionRatio >= 0.5) art.removeAttribute('data-wait');
+          else if (!entry.isIntersecting) art.setAttribute('data-wait', '');
+        }
+      },
+      { threshold: [0, 0.5] },
+    );
+    for (const art of arts) {
+      art.setAttribute('data-wait', '');
+      observer.observe(art);
+    }
+  }
+</script>

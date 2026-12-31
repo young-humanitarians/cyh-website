@@ -233,6 +233,7 @@ const sectionsField = fields.array(
         { label: 'Media logos (“Featured in”)', value: 'press' },
         { label: 'Partners side by side', value: 'partnerColumns' },
         { label: 'Key facts (date, venue, theme)', value: 'facts' },
+        { label: 'Upcoming Summit (programme, speakers, coaches)', value: 'summitUpcoming' },
         { label: 'Summit edition (Previous Editions)', value: 'summitEdition' },
         { label: 'Partnering, with past partners’ logos', value: 'partnerHighlight' },
         { label: 'Text with illustrations', value: 'narrative' },
@@ -1053,6 +1054,141 @@ const sectionsField = fields.array(
           description: 'Optional. Set smaller, e.g. when programme and registration details will follow.',
           multiline: true,
         }),
+      }),
+
+      summitUpcoming: fields.object({
+        ...sectionBase,
+        meta: fields.array(fields.text({ label: 'Line' }), {
+          label: 'Dates and place',
+          description: 'Set on the right of the heading on wide screens, one line each, e.g. 12–13 March 2027 and Geneva & online.',
+          itemLabel: (props) => props.value || 'Line',
+        }),
+        animation: fields.text({
+          label: 'Animation above the statement',
+          description:
+            'The file name of an animated SVG in src/assets/animations/, e.g. cyh-humanitarian-culture-animation.svg. It plays when it scrolls into view, and again each time it comes back. Leave blank for none.',
+        }),
+        eyebrow: fields.text({ label: 'Small red line', description: 'Above the statement, e.g. YHS 2027: Skill Activation.' }),
+        statement: fields.text({
+          label: 'Statement',
+          description: 'Large, beside the introduction. Put words between == to set them in red, e.g. This year, we’re taking ==the next step.==',
+          multiline: true,
+        }),
+        body: paragraphArray(),
+        programme: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. Preliminary programme.' }),
+            days: fields.array(
+              fields.object({
+                date: fields.text({ label: 'Day', description: 'e.g. Friday, 12 March · Evening. No exact times yet.', validation: { isRequired: true } }),
+                headline: fields.text({ label: 'Headline', description: 'Put words between == to set them in red.', multiline: true }),
+                intro: fields.text({ label: 'Introduction', multiline: true }),
+                sessions: fields.array(
+                  fields.object({
+                    title: fields.text({ label: 'Session title', validation: { isRequired: true } }),
+                    description: fields.text({ label: 'Description', description: 'Shown when the entry is opened.', multiline: true }),
+                    speakers: fields.array(
+                      fields.object({
+                        name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+                        role: fields.text({ label: 'Title and affiliation' }),
+                      }),
+                      {
+                        label: 'Confirmed speakers',
+                        description: 'Shown under the title, even while the entry is closed.',
+                        itemLabel: (props) => props.fields.name.value || 'Speaker',
+                      },
+                    ),
+                  }),
+                  { label: 'Sessions', description: 'In programme order.', itemLabel: (props) => props.fields.title.value || 'Session' },
+                ),
+              }),
+              { label: 'Days', itemLabel: (props) => props.fields.date.value || 'Day' },
+            ),
+          },
+          { label: 'Programme' },
+        ),
+        speakers: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. Speakers & Moderators.' }),
+            people: fields.array(fields.object({
+            name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            role: fields.text({ label: 'Title and affiliation', description: 'e.g. Founder, Caring4YoungCarers.' }),
+            photo: fields.image({
+              label: 'Portrait',
+              description: 'Square, on the light grey (#E5E5E5) portrait background. Leave empty and the initial is shown until a portrait arrives.',
+              directory: 'src/assets/pages/summit-new/speakers',
+              publicPath: '../../assets/pages/summit-new/speakers/',
+            }),
+          }), { label: 'People', itemLabel: (props) => props.fields.name.value || 'Person' }),
+          },
+          { label: 'Speakers & moderators' },
+        ),
+        groups: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. Skill Activation Groups.' }),
+            body: paragraphArray(),
+            coachesHeading: fields.text({ label: 'Heading above the coaches', description: 'e.g. Meet the coaches.' }),
+            coaches: fields.array(fields.object({
+            name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+            role: fields.text({ label: 'Title and affiliation', description: 'e.g. Founder, Caring4YoungCarers.' }),
+            photo: fields.image({
+              label: 'Portrait',
+              description: 'Square, on the light grey (#E5E5E5) portrait background. Leave empty and the initial is shown until a portrait arrives.',
+              directory: 'src/assets/pages/summit-new/speakers',
+              publicPath: '../../assets/pages/summit-new/speakers/',
+            }),
+          }), { label: 'Coaches', itemLabel: (props) => props.fields.name.value || 'Coach' }),
+          },
+          { label: 'Skill Activation Groups' },
+        ),
+        fair: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. Skill Activation Fair.' }),
+            body: paragraphArray(),
+            challengesTitle: fields.text({ label: 'Left column: title', description: 'e.g. Real challenges.' }),
+            challengesText: fields.text({ label: 'Left column: text', multiline: true }),
+            skillsTitle: fields.text({ label: 'Right column: title', description: 'e.g. Your skills.' }),
+            skillsText: fields.text({ label: 'Right column: text', multiline: true }),
+            result: fields.text({ label: 'Red line below both', description: 'e.g. Real humanitarian action.' }),
+            organisationsHeading: fields.text({ label: 'Heading above the organisations', description: 'e.g. Participating organisations.' }),
+            organisations: fields.array(
+              fields.object({
+                name: fields.text({ label: 'Name', validation: { isRequired: true } }),
+                logo: fields.image({
+                  label: 'Logo',
+                  description: 'Only once the organisation has approved it. Leave empty and the name is shown instead.',
+                  directory: 'src/assets/pages/summit-new/organisations',
+                  publicPath: '../../assets/pages/summit-new/organisations/',
+                }),
+                href: fields.text({ label: 'Website', description: 'Optional. Opens in a new tab.' }),
+              }),
+              { label: 'Participating organisations', itemLabel: (props) => props.fields.name.value || 'Organisation' },
+            ),
+          },
+          { label: 'Skill Activation Fair' },
+        ),
+        beyond: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. Beyond the Summit.' }),
+            body: paragraphArray(),
+            steps: fields.array(
+              fields.object({
+                title: fields.text({ label: 'Step', description: 'e.g. At the Summit.', validation: { isRequired: true } }),
+                text: fields.text({ label: 'Text', multiline: true }),
+              }),
+              { label: 'Timeline', itemLabel: (props) => props.fields.title.value || 'Step' },
+            ),
+            note: fields.text({ label: 'Note', description: 'Set smaller, e.g. that the rules are still being finalised.', multiline: true }),
+          },
+          { label: 'Beyond the Summit' },
+        ),
+        closing: fields.object(
+          {
+            heading: fields.text({ label: 'Heading', description: 'e.g. Join us in Geneva or online.' }),
+            body: paragraphArray(),
+          },
+          { label: 'Registration' },
+        ),
       }),
 
       partnerHighlight: fields.object({

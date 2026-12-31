@@ -23,6 +23,7 @@ import InitiativeBlock from '~/components/blocks/InitiativeBlock.astro';
 import EventsBlock from '~/components/blocks/EventsBlock.astro';
 import EventArchiveBlock from '~/components/blocks/EventArchiveBlock.astro';
 import FactsBlock from '~/components/blocks/FactsBlock.astro';
+import SummitUpcomingBlock from '~/components/blocks/SummitUpcomingBlock.astro';
 import SummitEditionBlock from '~/components/blocks/SummitEditionBlock.astro';
 import PartnerHighlightBlock from '~/components/blocks/PartnerHighlightBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
@@ -75,6 +76,8 @@ const blocks = flattenSections(sections);
         return <PressBlock block={block} />;
       case 'facts':
         return <FactsBlock block={block} />;
+      case 'summitUpcoming':
+        return <SummitUpcomingBlock block={block} />;
       case 'summitEdition':
         return <SummitEditionBlock block={block} />;
       case 'partnerHighlight':

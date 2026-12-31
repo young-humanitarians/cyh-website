@@ -89,6 +89,14 @@ const seo = z
  */
 const paragraphs = z.array(z.string()).default([]);
 
+/** A speaker or coach on the Summit page: name, role and an optional portrait. */
+const summitPerson = (image: SchemaContext['image']) =>
+  z.object({
+    name: z.string(),
+    role: optionalText,
+    photo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+  });
+
 /**
  * Sources a block's text cites as `[1](cite:<id>)`: a small red number that
  * opens the reference in a bubble on hover, focus and tap (see inline.ts).
@@ -1012,6 +1020,110 @@ const block = ({ image }: SchemaContext) =>
           .default([]),
         /** A smaller line under the fields. */
         note: optionalText,
+      }),
+    }),
+    /**
+     * The coming Summit edition on the Summit page (YHS 2027): heading and
+     * dates, an opening statement beside the introduction, the preliminary
+     * programme as a timeline of sessions, speakers, coaches, the Skill
+     * Activation Fair, what follows the Summit, and how to join. Every part
+     * is optional and shows only when filled in. See SummitUpcomingBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('summitUpcoming'),
+      value: z.object({
+        ...blockBase,
+        /** Lines set on the right of the heading on wide screens, e.g. the dates and the place. */
+        meta: z.array(z.string()).default([]),
+        /**
+         * An animated SVG from src/assets/animations/, by file name, drawn
+         * above the small red line. It plays when it scrolls into view.
+         */
+        animation: optionalText,
+        /** Small red line above the statement, e.g. "YHS 2027: Skill Activation". */
+        eyebrow: optionalText,
+        /** Large statement beside the introduction. `==red==` sets words in red. */
+        statement: optionalText,
+        body: paragraphs,
+        programme: z
+          .object({
+            heading: optionalText,
+            days: z
+              .array(
+                z.object({
+                  /** e.g. "Friday, 12 March · Evening". */
+                  date: z.string(),
+                  /** `==red==` sets words in red. */
+                  headline: optionalText,
+                  intro: optionalText,
+                  sessions: z
+                    .array(
+                      z.object({
+                        title: z.string(),
+                        description: optionalText,
+                        /** Confirmed speakers, shown under the title even while the entry is closed. */
+                        speakers: z
+                          .array(z.object({ name: z.string(), role: optionalText }))
+                          .default([]),
+                      }),
+                    )
+                    .default([]),
+                }),
+              )
+              .default([]),
+          })
+          .default({ days: [] }),
+        speakers: z
+          .object({
+            heading: optionalText,
+            people: z.array(summitPerson(image)).default([]),
+          })
+          .default({ people: [] }),
+        groups: z
+          .object({
+            heading: optionalText,
+            body: paragraphs,
+            coachesHeading: optionalText,
+            coaches: z.array(summitPerson(image)).default([]),
+          })
+          .default({ body: [], coaches: [] }),
+        fair: z
+          .object({
+            heading: optionalText,
+            body: paragraphs,
+            challengesTitle: optionalText,
+            challengesText: optionalText,
+            skillsTitle: optionalText,
+            skillsText: optionalText,
+            /** The red line the two columns lead to. */
+            result: optionalText,
+            organisationsHeading: optionalText,
+            organisations: z
+              .array(
+                z.object({
+                  name: z.string(),
+                  logo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+                  href: optionalText,
+                }),
+              )
+              .default([]),
+          })
+          .default({ body: [], organisations: [] }),
+        beyond: z
+          .object({
+            heading: optionalText,
+            body: paragraphs,
+            steps: z.array(z.object({ title: z.string(), text: optionalText })).default([]),
+            /** Set smaller, e.g. that the rules are still being finalised. */
+            note: optionalText,
+          })
+          .default({ body: [], steps: [] }),
+        closing: z
+          .object({
+            heading: optionalText,
+            body: paragraphs,
+          })
+          .default({ body: [] }),
       }),
     }),
 
