@@ -233,6 +233,7 @@ const sectionsField = fields.array(
         { label: 'Media logos (“Featured in”)', value: 'press' },
         { label: 'Partners side by side', value: 'partnerColumns' },
         { label: 'Key facts (date, venue, theme)', value: 'facts' },
+        { label: 'Summit edition (Previous Editions)', value: 'summitEdition' },
         { label: 'Partnering, with past partners’ logos', value: 'partnerHighlight' },
         { label: 'Text with illustrations', value: 'narrative' },
         { label: 'Call to action', value: 'cta' },
@@ -833,6 +834,25 @@ const sectionsField = fields.array(
           }),
           { label: 'Ways to give', itemLabel: (props) => props.fields.title.value || 'Method' },
         ),
+      }),
+
+      summitEdition: fields.object({
+        ...sectionBase,
+        heading: fields.text({ label: 'Title', description: 'e.g. Young Humanitarian Summit 2026.' }),
+        anchor: fields.text({
+          label: 'Anchor',
+          description: 'e.g. summit-2026. The floating menu and the Summit menu link here.',
+        }),
+        subheading: fields.text({ label: 'Theme', description: 'Shown under the title, e.g. The Future of Humanitarianism.' }),
+        meta: fields.text({ label: 'Dates and place', description: 'e.g. 27–29 March 2026 · Geneva & online.' }),
+        body: paragraphArray('Introduction'),
+        image: fields.image({
+          label: 'Photo beside the introduction',
+          description: 'Leave empty until a photo is chosen; the section says it is still to add.',
+          directory: 'src/assets/pages',
+          publicPath: '../../assets/pages/',
+        }),
+        imageAlt: fields.text({ label: 'Photo description', description: 'What the photo shows, for screen readers.' }),
       }),
 
       facts: fields.object({
@@ -2139,6 +2159,12 @@ export default config({
             carouselPlay: fields.text({ label: 'Carousel: play' }),
             closeProfile: fields.text({ label: 'Carousel: close profile' }),
             enlargePhoto: fields.text({ label: 'Photos: enlarge (read out, not shown)' }),
+            editionSpeakers: fields.text({ label: 'Summit edition: speakers subsection' }),
+            editionProgramme: fields.text({ label: 'Summit edition: programme subsection' }),
+            editionVideo: fields.text({ label: 'Summit edition: video subsection' }),
+            editionGallery: fields.text({ label: 'Summit edition: photo subsection' }),
+            editionPartners: fields.text({ label: 'Summit edition: partners subsection' }),
+            editionEmpty: fields.text({ label: 'Summit edition: subsection not filled yet' }),
             closePhoto: fields.text({ label: 'Photos: close the enlarged photo' }),
             logoCarouselPause: fields.text({ label: 'Partner logos: pause (read out, not shown)' }),
             logoCarouselPlay: fields.text({ label: 'Partner logos: play (read out, not shown)' }),

@@ -863,6 +863,28 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
+     * One edition of the Young Humanitarian Summit on the Previous Editions
+     * page: the title, its theme, dates and place, an introduction beside a
+     * photo, and five subsections that open one by one (speakers, programme,
+     * recap video, photo gallery, partners). The subsections' content is
+     * added edition by edition; until then each says it is still to come.
+     * See SummitEditionBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('summitEdition'),
+      value: z.object({
+        ...blockBase,
+        /** The edition's theme, under the title. */
+        subheading: optionalText,
+        /** Dates and place, e.g. "27–29 March 2026 · Geneva & online". */
+        meta: optionalText,
+        body: paragraphs,
+        image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+        imageAlt: optionalText,
+      }),
+    }),
+
+    /**
      * Key facts about something still being planned: a centred heading and
      * text, a row of labelled fields (Date, Venue, Theme) between two rules,
      * and a closing note. The Summit page's Young Humanitarian Summit 2027.
@@ -1565,6 +1587,14 @@ const settings = defineCollection({
       closeProfile: z.string(),
       /** Photos that open larger on click (PhotoCollage.astro). */
       enlargePhoto: z.string(),
+      /** The five subsections of a Summit edition (SummitEditionBlock). */
+      editionSpeakers: z.string(),
+      editionProgramme: z.string(),
+      editionVideo: z.string(),
+      editionGallery: z.string(),
+      editionPartners: z.string(),
+      /** Shown in a subsection whose content has not been added yet. */
+      editionEmpty: z.string(),
       closePhoto: z.string(),
       /** The partner logo carousel on Who We Are. */
       logoCarouselPause: z.string(),
