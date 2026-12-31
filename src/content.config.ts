@@ -955,7 +955,7 @@ const block = ({ image }: SchemaContext) =>
           )
           .default([]),
         /**
-         * Recap Video. A video file in public/videos/ (`video`, with an MP4
+         * Recap Video. A video file in public/videos/recaps/ (`video`, with an MP4
          * `videoFallback` for a WebM in AV1) takes precedence; until there is
          * one, `embed` shows a hosted player (e.g. LinkedIn) and `link` opens
          * the video where it is hosted.

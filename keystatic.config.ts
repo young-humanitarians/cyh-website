@@ -980,7 +980,7 @@ const sectionsField = fields.array(
             }),
             video: fields.text({
               label: 'Video file',
-              description: 'e.g. /videos/yhs-2026-recap.webm, from public/videos/. When set, it replaces the embed below.',
+              description: 'e.g. /videos/recaps/yhs-2026-recap.mp4, from public/videos/recaps/. When set, it replaces the embed below.',
             }),
             videoFallback: fields.text({
               label: 'Fallback video file (MP4)',
