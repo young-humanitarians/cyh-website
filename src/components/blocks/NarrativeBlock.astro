@@ -329,7 +329,14 @@ const endsInActions =
                   </div>
                   {jr.hint && (
                     <p class="jr__hint" data-jr-hint hidden>
-                      {jr.hint}
+                      {jr.phoneHint ? (
+                        <>
+                          <span class="jr__hint-wide">{jr.hint}</span>
+                          <span class="jr__hint-phone">{jr.phoneHint}</span>
+                        </>
+                      ) : (
+                        jr.hint
+                      )}
                     </p>
                   )}
                   <div class="jr__detail" data-jr-detail>
@@ -1216,6 +1223,17 @@ const endsInActions =
     font-size: 0.8125rem;
   }
 
+  /* The phone wording shows only with the phone layout (below). */
+  .jr__hint-phone {
+    display: none;
+  }
+
+  @media (max-width: 51.25rem) {
+    .jr[data-js] .jr__hint-phone {
+      display: inline;
+    }
+  }
+
   .jr__detail {
     position: relative;
     margin-block-start: var(--s-3);
@@ -1357,6 +1375,10 @@ const endsInActions =
     .jr[data-js] > .jr__hint {
       order: -1;
       margin-block: 0 var(--s-4);
+    }
+
+    .jr[data-js] .jr__hint-wide {
+      display: none;
     }
 
     .jr[data-js] .jr__track {

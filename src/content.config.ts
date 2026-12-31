@@ -267,6 +267,7 @@ const narrativePart = (image: SchemaContext['image']) => z.discriminatedUnion('d
       text: z.string().default(''),
       start: z.string(),
       hint: z.string().default(''),
+      phoneHint: z.string().default(''),
       challengeLabel: z.string().default(''),
       responseLabel: z.string().default(''),
       mechanisms: z

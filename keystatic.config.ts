@@ -1154,6 +1154,7 @@ const sectionsField = fields.array(
                   validation: { isRequired: true },
                 }),
                 hint: fields.text({ label: 'Hint', description: 'A small line under the stages, e.g. "Select a stage to explore how change happens."' }),
+                phoneHint: fields.text({ label: 'Hint on phones', description: 'Replaces the hint at 820px and narrower, where the stages run top to bottom and each opens when tapped. Leave empty to use the hint above.' }),
                 challengeLabel: fields.text({ label: 'Label over the challenge', description: 'e.g. The challenge' }),
                 responseLabel: fields.text({ label: 'Label over the response', description: 'e.g. The CYH’s response. Shown in red.' }),
                 mechanisms: fields.array(
