@@ -789,6 +789,23 @@ position, so it never loops: scrolling back up undraws it. Without support,
 or under reduced motion, the line is simply there in full. Don't add drawn
 lines elsewhere without asking the project owner.
 
+**Two more drawn lines on the Summit page**, both asked for by the project
+owner in December 2026, in the YHS 2027 section
+(`SummitUpcomingBlock.astro`):
+
+- The bracket and arrow above "Real humanitarian action." draw on scroll,
+  the same way as the Skill Activation line: both sides down and in to the
+  centre together, then the arrow, from when the bracket is 80% of the way
+  down the screen to just above the middle. Same guards, same fallback.
+- The hand-drawn red oval around "Real humanitarian action." is time-based,
+  not scroll-driven, because the owner asked for it to look as if someone
+  is circling the words by hand, and to play once. It starts the moment
+  the arrow has finished drawing: while the bracket is on screen (an
+  `IntersectionObserver`), each frame reads the arrow's scroll-driven
+  animation's progress; no scroll listener. It draws over 2.6s and does
+  not play again. Without JavaScript, or
+  under reduced motion, the oval is simply there.
+
 **The stat count-up** is an exception to the scroll-driven rule, asked for
 by the project owner in December 2026. The figures in a stats block (the home
 page's "Four years, one growing movement.") count from zero to their value
