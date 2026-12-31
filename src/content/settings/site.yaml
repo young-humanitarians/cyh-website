@@ -218,6 +218,12 @@ ui:
   readLess: Read less
   carouselPrevious: Previous
   carouselNext: Next
+  # The photos in a past event's details, and the enlarged photo.
+  photoPrevious: Previous photo
+  photoNext: Next photo
+  photoOpen: Enlarge photo {n} of {total}
+  photoClose: Close photo
+  photoCount: '{n} / {total}'
   carouselPause: Pause
   carouselPlay: Play
   closeProfile: Close profile

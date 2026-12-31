@@ -676,8 +676,6 @@ const block = ({ image }: SchemaContext) =>
         emptyText: optionalText,
         /** A past Summit's link. Keep {year}. */
         editionLabel: z.string().default('View Summit {year}'),
-        /** In an event's details: the link to its photos on the old site. */
-        galleryLabel: optionalText,
         closeLabel: z.string().default('Close event details'),
       }),
     }),
@@ -1129,8 +1127,6 @@ const events = defineCollection({
       imageNote: optionalText,
       /** Further photos, shown after the card's photo in the event's details. */
       gallery: z.array(image()).default([]),
-      /** The event's page on the old site, where the rest of its photos are. */
-      sourceUrl: optionalText,
       /** A past Summit's edition page. */
       editionUrl: optionalText,
       /** An upcoming event's own page. */
@@ -1500,6 +1496,13 @@ const settings = defineCollection({
       readLess: z.string(),
       carouselPrevious: z.string(),
       carouselNext: z.string(),
+      photoPrevious: z.string().default('Previous photo'),
+      photoNext: z.string().default('Next photo'),
+      /** Keep {n} and {total}. */
+      photoOpen: z.string().default('Enlarge photo {n} of {total}'),
+      photoClose: z.string().default('Close photo'),
+      /** Keep {n} and {total}. */
+      photoCount: z.string().default('{n} / {total}'),
       carouselPause: z.string(),
       carouselPlay: z.string(),
       closeProfile: z.string(),
