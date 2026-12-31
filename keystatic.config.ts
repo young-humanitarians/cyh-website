@@ -978,6 +978,11 @@ const sectionsField = fields.array(
           description:
             'A folder in src/assets/pages/previous-editions/, e.g. gallery-2026. Every photo uploaded there is shown, in file-name order. Leave empty and the subsection says it is still to come.',
         }),
+        galleryReverse: fields.checkbox({
+          label: 'Reverse photo order',
+          description: 'Show the gallery last file name first, e.g. Sunday-80 before Saturday-6.',
+          defaultValue: false,
+        }),
         galleryCredit: fields.text({
           label: 'Photo gallery credit',
           description: 'A small line under the gallery, e.g. Photos by [Yarima Stark](https://www.yarimastark.ch/).',

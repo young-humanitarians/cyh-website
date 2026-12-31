@@ -956,6 +956,8 @@ const block = ({ image }: SchemaContext) =>
          * photo in it is shown, in file-name order.
          */
         galleryFolder: optionalText,
+        /** Shows the gallery's photos last file name first, e.g. Sunday before Saturday. */
+        galleryReverse: z.boolean().default(false),
         /** A small line under the gallery, e.g. the photographer. Inline markdown, links included. */
         galleryCredit: optionalText,
         /**
