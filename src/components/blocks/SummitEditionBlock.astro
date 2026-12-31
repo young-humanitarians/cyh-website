@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Placeholder from '~/components/Placeholder.astro';
+import SpeakerCarousel from '~/components/SpeakerCarousel.astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
 import type { Block } from '~/lib/blocks';
@@ -14,9 +15,10 @@ import type { Block } from '~/lib/blocks';
  * They are native <details>, all closed at first and independent of each
  * other, so they work with keyboard and touch without script, and look like
  * the CYH Lab's rows (InitiativeBlock.astro). Their names come from `ui` in
- * site.yaml. Their content (speaker carousel, workshop cards, recap video,
- * photo gallery, partner logos) is added edition by edition; until then each
- * says it is still to come.
+ * site.yaml. Speakers & Moderators shows the edition's `speakers` as a
+ * portrait row (SpeakerCarousel.astro) once any are listed. The rest
+ * (workshop cards, recap video, photo gallery, partner logos) is added
+ * edition by edition; until then each says it is still to come.
  *
  * Editions follow each other newest first, on white, with a rule between
  * them. Text and photo sit side by side on wide screens and stack on narrow
@@ -27,17 +29,17 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { theme, anchor, heading, subheading, meta, body, image, imageAlt, placeholder } = block;
+const { theme, anchor, heading, subheading, meta, body, image, imageAlt, placeholder, speakers } = block;
 const { ui } = await getSiteSettings();
 const headingId = anchor ? `${anchor}-heading` : undefined;
 const zoomId = `${anchor ?? 'edition'}-photo`;
 
 const subsections = [
-  ui.editionSpeakers,
-  ui.editionProgramme,
-  ui.editionVideo,
-  ui.editionGallery,
-  ui.editionPartners,
+  { key: 'speakers', title: ui.editionSpeakers },
+  { key: 'programme', title: ui.editionProgramme },
+  { key: 'video', title: ui.editionVideo },
+  { key: 'gallery', title: ui.editionGallery },
+  { key: 'partners', title: ui.editionPartners },
 ];
 
 /** Responsive widths up to the image's own, which is always included. */
@@ -108,11 +110,15 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
 
       <div class="edition__rows">
         {
-          subsections.map((title) => (
+          subsections.map(({ key, title }) => (
             <details class="edition__row">
               <summary>{title}</summary>
               <div class="edition__row-body">
-                <p class="edition__empty">{ui.editionEmpty}</p>
+                {key === 'speakers' && speakers.length > 0 ? (
+                  <SpeakerCarousel speakers={speakers} label={title} />
+                ) : (
+                  <p class="edition__empty">{ui.editionEmpty}</p>
+                )}
               </div>
             </details>
           ))

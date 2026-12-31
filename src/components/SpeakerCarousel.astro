@@ -1,0 +1,438 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import ArrowRight from '~/components/ArrowRight.astro';
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * A Summit edition's speakers and moderators as a slowly scrolling row of
+ * portraits (Previous Editions page). It looks and moves like the Advisory
+ * Board row (AdvisoryCarousel.astro) but has no profiles: each card is just
+ * the portrait, the name and the title and affiliation.
+ *
+ * Portraits are black and white until hovered, tapped or reached by keyboard;
+ * the files themselves stay in colour. Names that wrap onto two lines don't
+ * push their role out of line: the cards share one grid (subgrid), so every
+ * role starts at the same height.
+ *
+ * Motion (design-rules §10): the row drifts at about 22px a second and turns
+ * back at either end. It runs only while it is on screen, so not while its
+ * subsection is closed. It stops while the pointer is over it, while it has
+ * keyboard focus, and for a few seconds after the reader scrolls or presses
+ * an arrow. It never starts by itself under prefers-reduced-motion, and the
+ * Pause/Play button stops it for good. It is driven by requestAnimationFrame;
+ * there is no scroll listener.
+ */
+interface Props {
+  speakers: { name: string; role?: string | undefined; photo?: ImageMetadata | undefined }[];
+  /** Names the row for screen readers, e.g. "Speakers & Moderators". */
+  label?: string | undefined;
+}
+
+const { speakers, label } = Astro.props;
+const { ui } = await getSiteSettings();
+---
+
+<div class="sc" data-sc>
+  {/* Focusable so the arrow keys scroll it; the region names it for screen readers. */}
+  <ul class="sc__track" data-sc-track aria-label={label} tabindex="0">
+    {
+      speakers.map((speaker) => (
+        <li class="sc__person" data-sc-person>
+          <div class="sc__portrait">
+            {speaker.photo ? (
+              <Image src={speaker.photo} alt="" width={480} loading="lazy" />
+            ) : (
+              <span class="sc__monogram" aria-hidden="true">
+                {speaker.name.slice(0, 1)}
+              </span>
+            )}
+          </div>
+          <h3 class="sc__name">{speaker.name}</h3>
+          {speaker.role ? <p class="sc__role">{speaker.role}</p> : <span />}
+        </li>
+      ))
+    }
+  </ul>
+
+  {/* Without JavaScript the row still scrolls by hand; these need the script. */}
+  <div class="sc__controls" data-sc-controls hidden>
+    <div class="sc__bar" aria-hidden="true">
+      <span class="sc__thumb" data-sc-thumb></span>
+    </div>
+    <button type="button" class="sc__control" data-sc-prev aria-label={ui.carouselPrevious}>
+      <span class="sc__flip"><ArrowRight /></span>
+    </button>
+    <button type="button" class="sc__control" data-sc-next aria-label={ui.carouselNext}>
+      <ArrowRight />
+    </button>
+    <button
+      type="button"
+      class="sc__control sc__control--play"
+      data-sc-play
+      data-pause={ui.carouselPause}
+      data-play={ui.carouselPlay}
+    >
+      {ui.carouselPause}
+    </button>
+  </div>
+</div>
+
+<style>
+  .sc {
+    --sc-gap: var(--s-5);
+    /* Whole portraits in view, and how much of the next one peeks in. */
+    --sc-cols: 4;
+    --sc-show: 4.4;
+  }
+
+  @media (max-width: 60rem) {
+    .sc {
+      --sc-cols: 3;
+      --sc-show: 3.4;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .sc {
+      --sc-gap: var(--s-4);
+      --sc-cols: 1;
+      --sc-show: 1.8;
+    }
+  }
+
+  /*
+   * One grid for the whole row: each card spans its three rows (portrait,
+   * name, role) through subgrid, so the roles line up across cards.
+   */
+  .sc__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--sc-cols) * var(--sc-gap)) / var(--sc-show));
+    grid-template-rows: auto auto auto;
+    column-gap: var(--sc-gap);
+    list-style: none;
+    margin: 0;
+    /*
+     * A few pixels of padding, cancelled by the negative margin, so the focus
+     * outline is not clipped while the portraits stay aligned with the text.
+     */
+    margin-inline: -6px;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    cursor: grab;
+  }
+
+  .sc__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sc__track:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+
+  .sc.is-dragging .sc__track,
+  .sc.is-dragging .sc__track * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .sc__person {
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .sc__portrait {
+    aspect-ratio: 1;
+    background: #e5e5e5;
+  }
+
+  .sc__portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1);
+    transition: filter 0.3s ease;
+  }
+
+  /* Colour on hover, on tap, and for the card in view when the row has keyboard focus. */
+  .sc__person:hover .sc__portrait :global(img),
+  .sc__person:active .sc__portrait :global(img),
+  .sc__track:focus-visible .sc__person.is-current .sc__portrait :global(img) {
+    filter: grayscale(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sc__portrait :global(img) {
+      transition: none;
+    }
+  }
+
+  .sc__monogram {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--f-heading);
+    font-size: var(--t-h2);
+    font-weight: 500;
+    color: var(--c-accent);
+  }
+
+  .sc__name {
+    margin: var(--s-4) 0 0;
+    font-family: var(--f-heading);
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+  }
+
+  .sc__role {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  /* -- position bar, arrows, pause -- */
+
+  .sc__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-block-start: var(--s-5);
+  }
+
+  .sc__controls[hidden] {
+    display: none;
+  }
+
+  .sc__bar {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    margin-inline-end: var(--s-4);
+    background: var(--c-rule);
+  }
+
+  .sc__thumb {
+    position: absolute;
+    inset-block: -1px;
+    width: calc(var(--sc-ratio, 0.3) * 100%);
+    left: calc(var(--sc-pos, 0) * (100% - var(--sc-ratio, 0.3) * 100%));
+    background: var(--c-accent);
+  }
+
+  .sc__control {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 var(--s-2);
+    border: 0;
+    background: none;
+    color: var(--c-fg);
+    font: inherit;
+    font-size: var(--t-lg);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* The drawn arrow, turned to point left. */
+  .sc__flip {
+    display: inline-block;
+    transform: scaleX(-1);
+  }
+
+  .sc__control--play {
+    font-size: var(--t-sm);
+    font-weight: 400;
+  }
+
+  .sc__control:hover {
+    color: var(--c-link-hover);
+  }
+</style>
+
+<script>
+  /** Pixels per second; slow enough to read the names as they pass. */
+  const SPEED = 22;
+  /** How long the row waits after the reader moves it by hand. */
+  const HOLD_AFTER_ARROW = 2500;
+  const HOLD_AFTER_TOUCH = 3000;
+  const HOLD_AFTER_WHEEL = 1800;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setup(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-sc-track]')!;
+    const people = [...root.querySelectorAll<HTMLElement>('[data-sc-person]')];
+    const controls = root.querySelector<HTMLElement>('[data-sc-controls]')!;
+    const thumb = root.querySelector<HTMLElement>('[data-sc-thumb]')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-sc-play]')!;
+
+    controls.hidden = false;
+
+    let playing = !reduceMotion.matches;
+    let hovering = false;
+    let holdUntil = 0;
+    let offset = track.scrollLeft;
+    let direction = 1;
+    let last = 0;
+    let inView = false;
+    let frame = 0;
+
+    const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+    const stepWidth = () => {
+      const first = people[0];
+      return first
+        ? first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0')
+        : track.clientWidth;
+    };
+
+    function updatePlay() {
+      play.textContent = (playing ? play.dataset.pause : play.dataset.play) ?? '';
+    }
+
+    function update() {
+      const max = maxScroll();
+      const ratio = track.scrollWidth > 0 ? track.clientWidth / track.scrollWidth : 1;
+      thumb.style.setProperty('--sc-ratio', String(Math.min(1, ratio)));
+      thumb.style.setProperty('--sc-pos', String(max > 0 ? track.scrollLeft / max : 0));
+      /* The first card fully in view takes colour while the row has keyboard focus. */
+      const current = Math.round(track.scrollLeft / stepWidth());
+      people.forEach((person, i) => person.classList.toggle('is-current', i === current));
+    }
+
+    const hold = (ms: number) => (holdUntil = performance.now() + ms);
+
+    function tick(now: number) {
+      const dt = last ? Math.min(now - last, 70) : 0;
+      last = now;
+      const max = maxScroll();
+      const moving =
+        playing && !hovering && !track.matches(':focus-visible') && now > holdUntil && max > 1;
+
+      if (moving) {
+        offset += (direction * SPEED * dt) / 1000;
+        if (offset >= max) {
+          offset = max;
+          direction = -1;
+        } else if (offset <= 0) {
+          offset = 0;
+          direction = 1;
+        }
+        track.scrollLeft = offset;
+      } else {
+        /* Pick up wherever the reader left it. */
+        offset = track.scrollLeft;
+      }
+      update();
+      frame = inView ? requestAnimationFrame(tick) : 0;
+    }
+
+    /* A closed subsection isn't rendered, so this also waits for it to open. */
+    new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? false;
+      if (inView && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    }).observe(root);
+
+    new ResizeObserver(() => {
+      offset = track.scrollLeft;
+      update();
+    }).observe(track);
+
+    play.addEventListener('click', () => {
+      playing = !playing;
+      holdUntil = 0;
+      offset = track.scrollLeft;
+      updatePlay();
+    });
+
+    function step(dir: number) {
+      hold(HOLD_AFTER_ARROW);
+      direction = dir;
+      track.scrollBy({ left: dir * stepWidth(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    root.querySelector('[data-sc-prev]')!.addEventListener('click', () => step(-1));
+    root.querySelector('[data-sc-next]')!.addEventListener('click', () => step(1));
+
+    /* Left and right arrows move one portrait at a time when the row has focus. */
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        step(event.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+
+    /* -- pausing for the reader -- */
+
+    track.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') hovering = true;
+    });
+    track.addEventListener('pointerleave', () => (hovering = false));
+    track.addEventListener('pointerdown', () => hold(HOLD_AFTER_TOUCH));
+    track.addEventListener('pointerup', () => hold(HOLD_AFTER_WHEEL));
+    track.addEventListener('pointercancel', () => hold(HOLD_AFTER_TOUCH));
+    track.addEventListener('touchmove', () => hold(HOLD_AFTER_TOUCH), { passive: true });
+    track.addEventListener('wheel', () => hold(HOLD_AFTER_WHEEL), { passive: true });
+    root.addEventListener('keydown', () => hold(HOLD_AFTER_ARROW));
+
+    /* Click and drag with a mouse to scroll; touch and pen scroll natively. */
+    const DRAG_THRESHOLD = 6;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let pressed = false;
+    let dragging = false;
+
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      pressed = true;
+      dragging = false;
+      dragStartX = event.clientX;
+      dragStartScroll = track.scrollLeft;
+    });
+
+    track.addEventListener('pointermove', (event) => {
+      if (!pressed) return;
+      const dx = event.clientX - dragStartX;
+      if (!dragging && Math.abs(dx) < DRAG_THRESHOLD) return;
+      if (!dragging) {
+        dragging = true;
+        track.setPointerCapture(event.pointerId);
+        root.classList.add('is-dragging');
+      }
+      track.scrollLeft = dragStartScroll - dx;
+      offset = track.scrollLeft;
+      hold(HOLD_AFTER_WHEEL);
+    });
+
+    const endDrag = () => {
+      if (dragging) {
+        root.classList.remove('is-dragging');
+        hold(HOLD_AFTER_WHEEL);
+      }
+      pressed = false;
+      dragging = false;
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('lostpointercapture', endDrag);
+
+    /* Stop the browser dragging the portrait image itself. */
+    track.addEventListener('dragstart', (event) => event.preventDefault());
+
+    updatePlay();
+    update();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sc]').forEach(setup);
+</script>

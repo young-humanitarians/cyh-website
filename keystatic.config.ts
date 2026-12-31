@@ -853,6 +853,27 @@ const sectionsField = fields.array(
           publicPath: '../../assets/pages/',
         }),
         imageAlt: fields.text({ label: 'Photo description', description: 'What the photo shows, for screen readers.' }),
+        speakers: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Name' }),
+            role: fields.text({
+              label: 'Title and affiliation',
+              description: 'As it was at this edition; it is not updated when the person changes jobs.',
+              multiline: true,
+            }),
+            photo: fields.image({
+              label: 'Portrait',
+              description: 'Square, on the light grey (#E5E5E5) portrait background. Shown in black and white until hovered or focused.',
+              directory: 'src/assets/pages/previous-editions/speakers',
+              publicPath: '../../assets/pages/previous-editions/speakers/',
+            }),
+          }),
+          {
+            label: 'Speakers & Moderators',
+            description: 'Shown as a scrolling row of portraits, in this order. Leave empty and the subsection says it is still to come.',
+            itemLabel: (props) => props.fields.name.value || 'Speaker',
+          },
+        ),
       }),
 
       facts: fields.object({

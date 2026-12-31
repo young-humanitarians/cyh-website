@@ -881,6 +881,19 @@ const block = ({ image }: SchemaContext) =>
         body: paragraphs,
         image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
         imageAlt: optionalText,
+        /**
+         * Speakers & Moderators, in the order shown. Roles are as they were
+         * at that edition and are not updated later.
+         */
+        speakers: z
+          .array(
+            z.object({
+              name: z.string(),
+              role: optionalText,
+              photo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+            }),
+          )
+          .default([]),
       }),
     }),
 
