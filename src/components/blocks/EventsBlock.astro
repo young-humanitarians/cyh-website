@@ -56,7 +56,7 @@ const externalAttrs = (url: string) => (isExternal(url) ? { target: '_blank', re
           <div class="ev__upcoming-head">
             {upcomingHeading && <h3 class="title-md">{upcomingHeading}</h3>}
             {pastLinkLabel && (
-              <a class="ev__textlink" href={`#${archiveAnchor}`} data-event-filter="all">
+              <a class="ev__textlink ev__past ev__past--wide" href={`#${archiveAnchor}`} data-event-filter="all">
                 {pastLinkLabel}
               </a>
             )}
@@ -110,6 +110,13 @@ const externalAttrs = (url: string) => (isExternal(url) ? { target: '_blank', re
               </div>
             </article>
           ))}
+          {pastLinkLabel && (
+            <p class="ev__past ev__past--narrow">
+              <a class="ev__textlink" href={`#${archiveAnchor}`} data-event-filter="all">
+                {pastLinkLabel}
+              </a>
+            </p>
+          )}
         </div>
       )
     }
@@ -282,7 +289,31 @@ const externalAttrs = (url: string) => (isExternal(url) ? { target: '_blank', re
     font-size: var(--t-h4);
   }
 
+  /*
+   * The link to past events sits beside the Upcoming events heading on wide
+   * screens. On phones it would sit straight under the heading, making the
+   * section look empty, so there it comes after the upcoming events
+   * instead. Two copies, one shown at a time (display: none also hides the
+   * other from screen readers), so the order you tab through matches the
+   * order you see.
+   */
+  .ev__past--wide {
+    display: none;
+  }
+
+  .ev__past--narrow {
+    margin-top: var(--s-5);
+  }
+
   @media (min-width: 48rem) {
+    .ev__past--wide {
+      display: inline;
+    }
+
+    .ev__past--narrow {
+      display: none;
+    }
+
     .ev__feature {
       grid-template-columns: 1.04fr 1fr;
     }
