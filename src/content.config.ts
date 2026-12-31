@@ -1263,6 +1263,99 @@ const block = ({ image }: SchemaContext) =>
       }),
     }),
 
+    /**
+     * Volunteering on Get Involved: an introduction with the application
+     * button, an optional team quiz on a #F7F7F7 band, and the teams as
+     * expandable cards. Three sections in one block, because the quiz's
+     * results open the cards. See VolunteerBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('volunteer'),
+      value: z.object({
+        ...blockBase,
+        body: paragraphs,
+        /** The application button. Its href is the one place to change when the form exists. */
+        apply: action.optional(),
+        /** The line under the button, e.g. "**Not sure which team to join?** [Take our quiz](#cyh-quiz) or …". */
+        explore: optionalText,
+        quiz: z.object({
+          anchor: z.string().default('cyh-quiz'),
+          heading: z.string(),
+          intro: optionalText,
+          /** "8 questions · 2 minutes · No wrong answers". */
+          meta: optionalText,
+          noscript: optionalText,
+          start: z.string(),
+          next: z.string(),
+          finish: z.string(),
+          back: z.string(),
+          /** "Question {n} of {total}". */
+          progress: z.string(),
+          exploreTeams: z.string(),
+          questions: z
+            .array(
+              z.object({
+                prompt: z.string(),
+                options: z.array(
+                  z.object({
+                    label: z.string(),
+                    /** Ids of the teams this answer gives a point to. */
+                    teams: z.array(z.string()).default([]),
+                  }),
+                ),
+              }),
+            )
+            .default([]),
+          bonus: z.object({
+            progress: z.string(),
+            heading: z.string(),
+            intro: optionalText,
+            prompt: z.string(),
+            /** "Show more possibilities ({count})". */
+            more: z.string(),
+            surprise: z.string(),
+          }),
+          result: z.object({
+            primary: z.string(),
+            secondary: z.string(),
+            /** "Explore {team}". */
+            exploreTeam: z.string(),
+            noteHeading: z.string(),
+            note: optionalText,
+            exploreAll: z.string(),
+            retake: z.string(),
+          }),
+        }),
+        teams: z.object({
+          anchor: z.string().default('teams'),
+          heading: z.string(),
+          intro: optionalText,
+          /** How many cards show before "See all teams". */
+          initial: z.number().int().positive().default(6),
+          showAll: z.string(),
+          showFewer: z.string(),
+          close: z.string(),
+          items: z
+            .array(
+              z.object({
+                /** Stable id: the card is #team-<id>, and quiz answers name it. */
+                id: z.string(),
+                name: z.string(),
+                department: z.string(),
+                teaser: z.string(),
+                description: paragraphs,
+                archetype: z.string(),
+                /** The quiz result text. */
+                result: z.string(),
+                /** The team's answer in the quiz's bonus question. */
+                bonus: z.string(),
+              }),
+            )
+            .default([]),
+        }),
+      }),
+    }),
+
     /** A closing call to action, usually on a black band. */
     z.object({
       discriminant: z.literal('cta'),

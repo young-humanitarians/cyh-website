@@ -12,8 +12,8 @@ hero:
 # /get-involved-old, under Placeholders, while its content is moved over.
 # Three sections, each in the floating menu and in the header's Get
 # Involved menu (there labelled As a volunteer, As a partner, As a donor).
-# Their copy is still to come: each carries a visible "awaiting its new
-# text" line until it arrives.
+# Volunteer is the volunteer block (introduction, team quiz, team cards);
+# Partner and Donate still carry a visible "awaiting its new text" line.
 sideNav:
   - label: Volunteer
     anchor: volunteer
@@ -22,13 +22,305 @@ sideNav:
   - label: Donate
     anchor: donate
 sections:
-  - discriminant: text
+  - discriminant: volunteer
     value:
       anchor: volunteer
       theme: white
-      heading: Volunteer
+      heading: Volunteer with us
       body:
-        - This section is awaiting its new text.
+        - "Join a CYH team and put your skills into action while developing new ones."
+        - "Our CYH year runs from May to April, and applications are reviewed on a rolling basis. We encourage you to apply early, but we’re always glad to hear from you, whatever the time of year."
+      # The application button. Change href here once the application form exists.
+      apply:
+        label: Apply to join the next generation
+        href: mailto:info@young-humanitarians.ch
+        tier: primary
+      explore: "**Not sure which team to join?** [Take our quiz](#cyh-quiz) or [read more about the teams](#teams)."
+      quiz:
+        anchor: cyh-quiz
+        heading: Find your place in the CYH.
+        intro: "Everyone brings something different to the circle. Discover where your skills, interests, and curiosity could take you."
+        meta: "8 questions · 2 minutes · No wrong answers"
+        noscript: "The quiz needs JavaScript. You can still explore all fifteen teams below."
+        start: Find my team
+        next: Next question
+        finish: Discover my teams
+        back: Back
+        progress: "Question {n} of {total}"
+        exploreTeams: Explore all teams
+        questions:
+          - prompt: "Someone says, “I’ve got a slightly ambitious idea.” What’s your first instinct?"
+            options:
+              - label: "Get everyone together and brainstorm."
+                teams: ["cyh-lab", "programming", "internal-community"]
+              - label: "Work out what we need to make it happen."
+                teams: ["logistics", "inventory", "finance"]
+              - label: "Find someone who could help fund it."
+                teams: ["sponsoring-partnerships", "fundraising"]
+              - label: "Start imagining how it could look and feel."
+                teams: ["marketing-communications", "merch"]
+              - label: "Research the problem we’re trying to solve."
+                teams: ["programming", "skill-activation-impact-measurement"]
+              - label: "Figure out how to make the process smarter."
+                teams: ["organisational-infrastructure", "it-specialist", "cyh-lab"]
+          - prompt: "What’s your unofficial role in a group project?"
+            options:
+              - label: "The one who makes sure nobody feels left out."
+                teams: ["internal-community", "people-culture"]
+              - label: "The one who knows someone who knows someone."
+                teams: ["external-community", "sponsoring-partnerships", "fundraising"]
+              - label: "The one with the spreadsheet."
+                teams: ["finance", "inventory", "logistics"]
+              - label: "The one who makes everything look good."
+                teams: ["marketing-communications", "merch"]
+              - label: "The one asking, “But why are we doing it this way?”"
+                teams: ["skill-activation-impact-measurement", "cyh-lab", "programming"]
+              - label: "The one who quietly fixes things."
+                teams: ["organisational-infrastructure", "it-specialist", "inventory"]
+          - prompt: "What would you most like to learn this year?"
+            options:
+              - label: "Negotiating and building meaningful partnerships."
+                teams: ["sponsoring-partnerships", "fundraising", "external-community"]
+              - label: "Design, storytelling, and creative communication."
+                teams: ["marketing-communications", "merch"]
+              - label: "Facilitation and collaborative problem-solving."
+                teams: ["cyh-lab", "programming", "internal-community"]
+              - label: "Leadership, recruitment, and team development."
+                teams: ["people-culture", "internal-community"]
+              - label: "Technology, data, and digital systems."
+                teams: ["it-specialist", "organisational-infrastructure", "skill-activation-impact-measurement"]
+              - label: "Project planning and financial management."
+                teams: ["finance", "logistics", "inventory"]
+          - prompt: "What kind of working rhythm brings out the best in you?"
+            options:
+              - label: "Short bursts of intensity, working towards a big moment."
+                teams: ["logistics", "sponsoring-partnerships", "programming", "cyh-lab"]
+              - label: "Building something meaningful over months or even years."
+                teams: ["fundraising", "people-culture", "external-community", "organisational-infrastructure"]
+              - label: "A steady rhythm of manageable tasks each week."
+                teams: ["inventory", "finance", "it-specialist", "skill-activation-impact-measurement", "organisational-infrastructure"]
+              - label: "Variety — new challenges, new people, new projects."
+                teams: ["cyh-lab", "marketing-communications", "merch", "external-community", "internal-community"]
+          - prompt: "The Summit is tomorrow. Where would you most enjoy being?"
+            options:
+              - label: "Welcoming guests and making new connections."
+                teams: ["external-community", "internal-community", "sponsoring-partnerships"]
+              - label: "Behind the scenes, making sure everything is ready."
+                teams: ["logistics", "inventory"]
+              - label: "With the speakers, discussing their ideas."
+                teams: ["programming", "cyh-lab"]
+              - label: "Capturing the moments people will remember."
+                teams: ["marketing-communications", "merch"]
+              - label: "Making sure the technology and systems work."
+                teams: ["it-specialist", "organisational-infrastructure"]
+              - label: "Seeing whether everything we’ve planned is delivering value."
+                teams: ["skill-activation-impact-measurement", "finance", "fundraising"]
+          - prompt: "Which small victory would make your day?"
+            options:
+              - label: "Someone telling me they finally feel part of the community."
+                teams: ["internal-community", "people-culture"]
+              - label: "A promising conversation turning into a real partnership."
+                teams: ["sponsoring-partnerships", "fundraising", "external-community"]
+              - label: "A complicated process becoming beautifully simple."
+                teams: ["organisational-infrastructure", "it-specialist", "inventory"]
+              - label: "An idea becoming something people can see, touch, or experience."
+                teams: ["merch", "marketing-communications", "cyh-lab"]
+              - label: "Finding evidence that something we’ve done genuinely helped."
+                teams: ["skill-activation-impact-measurement", "programming"]
+              - label: "Making an ambitious project work within its constraints."
+                teams: ["finance", "logistics"]
+          - prompt: "You’ve got two uninterrupted hours. What sounds most satisfying?"
+            options:
+              - label: "A coffee with someone who brings a completely different perspective."
+                teams: ["external-community", "sponsoring-partnerships", "fundraising"]
+              - label: "Making something from scratch."
+                teams: ["merch", "marketing-communications", "cyh-lab"]
+              - label: "Getting a messy system properly organised."
+                teams: ["inventory", "organisational-infrastructure", "it-specialist"]
+              - label: "Exploring an interesting issue in depth."
+                teams: ["programming", "skill-activation-impact-measurement"]
+              - label: "Helping someone develop their ideas or confidence."
+                teams: ["people-culture", "internal-community"]
+              - label: "Working through a practical plan or budget."
+                teams: ["finance", "logistics"]
+          - prompt: "A year from now, what would you love to be able to say?"
+            options:
+              - label: "I helped create a community where people belong."
+                teams: ["internal-community", "people-culture", "external-community"]
+              - label: "I helped make something happen that seemed impossible."
+                teams: ["logistics", "sponsoring-partnerships", "inventory"]
+              - label: "I helped build something that will last beyond my time here."
+                teams: ["fundraising", "finance", "organisational-infrastructure", "it-specialist"]
+              - label: "I helped people see the world a little differently."
+                teams: ["marketing-communications", "programming", "merch"]
+              - label: "I helped turn people’s skills into real humanitarian impact."
+                teams: ["cyh-lab", "skill-activation-impact-measurement"]
+        bonus:
+          progress: "One last thing…"
+          heading: "You’re a bit of a multitalent."
+          intro: "A few different teams caught our attention. Fancy narrowing it down?"
+          prompt: "Which of these would give you the greatest sense of satisfaction?"
+          more: "Show more possibilities ({count})"
+          surprise: Surprise me instead
+        result:
+          primary: Your place in the circle
+          secondary: Another side of you
+          exploreTeam: "Explore {team}"
+          noteHeading: "Curiosity doesn’t fit in a box."
+          note: "This quiz is just a little inspiration. Explore all fifteen teams below and discover what speaks to you. The choice is yours."
+          exploreAll: Explore all teams
+          retake: Retake the quiz
+      teams:
+        anchor: teams
+        heading: The CYH Teams
+        intro: Fifteen teams across six departments.
+        initial: 6
+        showAll: See all teams
+        showFewer: Show fewer teams
+        close: Close
+        items:
+          - id: sponsoring-partnerships
+            name: "Sponsoring and Partnerships"
+            department: "Events Department"
+            teaser: "Build strategic partnerships and secure event sponsorships, helping bring the CYH’s activities to life and maintaining meaningful relationships with the organisations that make them possible."
+            description:
+              - "The Sponsoring and Partnerships team is dedicated to securing financial support and building strategic alliances for the CYH’s events. They focus on event sponsorships, ensuring that the CYH’s activities can be executed in a financially stable way, reaching as many people as possible. This team plays a crucial role in maintaining sponsor relationships and seeking new opportunities for sustainable growth and influence."
+            archetype: "The Connector"
+            result: "You enjoy bringing people and organisations together around a shared ambition. Help build the sponsorships and partnerships that make CYH events possible."
+            bonus: "Building relationships with sponsors to make a big CYH event possible."
+          - id: logistics
+            name: "Logistics"
+            department: "Events Department"
+            teaser: "Bring CYH events to life by coordinating venues, catering, equipment, and the countless details that turn an ambitious idea into a smoothly run experience."
+            description:
+              - "The Logistics Team ensures the smooth organisation of events such as the YHS, the Humanitarian Challenge, and the Humanitarian Enrichment. Their responsibilities include venue selection, coordinating food, beverages, and technical equipment. Volunteers in this team gain valuable skills in event planning and logistics while contributing to impactful humanitarian efforts."
+            archetype: "The Mastermind"
+            result: "You turn ambitious ideas into experiences that actually happen. You enjoy bringing all the moving pieces together and seeing the result come to life."
+            bonus: "Orchestrating an ambitious event and seeing it all come together."
+          - id: programming
+            name: "Programming"
+            department: "Events Department"
+            teaser: "Develop thought-provoking programmes for CYH events, bringing the voice of young people into conversations about humanitarian challenges and exploring topics that deserve more attention."
+            description:
+              - "The Programming team is responsible for developing and executing engaging content for CYH events. They work to create inspiring, thought-provoking experiences that reflect the voice of young people and address critical issues within the humanitarian sector. In the long term, the team aims to build the organisation’s strategy and explore underrepresented topics in the field."
+            archetype: "The Curator"
+            result: "You are curious about the world and enjoy creating experiences that challenge people to think differently. Help shape the conversations and content at CYH events."
+            bonus: "Developing thought-provoking event programmes around humanitarian issues."
+          - id: internal-community
+            name: "Internal Community"
+            department: "Community Department"
+            teaser: "Create spaces where CYH members feel connected and inspired, through internal gatherings, local meetups, and workshops that encourage a shared commitment to humanitarian values."
+            description:
+              - "The Internal Community Team focuses on building a strong, supportive, and connected environment within CYH. The team organises internal gatherings that bring members together beyond their day-to-day work, such as the annual Kick-off, Circle Days, and other internal events where the whole team can meet, reflect, and strengthen relationships across departments."
+              - "In addition, the team helps ensure that members stay connected even when they are based in different cities. This includes facilitating communication channels such as WhatsApp groups and encouraging local meetups and social gatherings in places where CYH members are active, such as Zürich, St. Gallen, New York, and other locations."
+              - "The team also creates spaces that allow members to engage more deeply with the values behind CYH’s mission. Formats such as the Unlock Your Inner Humanitarian workshop invite volunteers to reflect on their motivations, values, and ways of living humanitarian principles in their everyday lives. Through these initiatives, the Internal Community Team strengthens relationships, motivation, and a shared sense of purpose within the CYH community."
+            archetype: "The Circle Builder"
+            result: "You create spaces where people feel connected, valued, and part of something bigger. Bring volunteers together through gatherings, workshops, and local meetups."
+            bonus: "Creating gatherings that help CYH members feel connected and inspired."
+          - id: external-community
+            name: "External Community"
+            department: "Community Department"
+            teaser: "Build and nurture the wider CYH network, connecting with participants, alumni, and partners, and representing the CYH at conferences, community gatherings, and partner events."
+            description:
+              - "The External Community Team focuses on building and nurturing the wider CYH network. This includes maintaining relationships with participants, alumni, partners, and supporters who engage with CYH through events, programmes, or collaborations."
+              - "The team also works to ensure that CYH is visible and present in relevant external spaces. This includes coordinating CYH’s participation at conferences, partner events, and community gatherings, for example through marketplace stands or representation at events such as the International Cooperation Forum. By maintaining these connections and ensuring a strong presence in diverse settings, the team helps expand the reach of CYH and strengthen the link between the humanitarian world and the next generation."
+            archetype: "The Ambassador"
+            result: "You enjoy meeting new people, nurturing networks, and building bridges between communities. Help connect the CYH with its wider network and represent it in new spaces."
+            bonus: "Meeting people outside the CYH and nurturing its wider community."
+          - id: people-culture
+            name: "People and Culture"
+            department: "Operations Department"
+            teaser: "Help shape a strong, motivated volunteer team by supporting recruitment, onboarding, collaboration, and internal processes that make engagement meaningful and sustainable."
+            description:
+              - "The People and Culture team helps shape the future of the Circle of Young Humanitarians by building a strong and motivated team. This team focuses on recruiting new team members, strengthening collaboration, and improving internal processes so that our engagement remains meaningful and sustainable. The HR Team ensures the smooth recruitment, onboarding, and offboarding of volunteers. Working closely with the board and the directors, People and Culture helps turn commitment into ideas and impact. This team is ideal for people who want to actively shape a growing organisation and live humanitarian values through collective action."
+            archetype: "The People Person"
+            result: "You care about how people grow, collaborate, and find their place within an organisation. Help recruit and support volunteers throughout their CYH journey."
+            bonus: "Helping volunteers find their place, from recruitment to onboarding and beyond."
+          - id: organisational-infrastructure
+            name: "Organisational Infrastructure"
+            department: "Operations Department"
+            teaser: "Keep the CYH’s internal technology running smoothly, supporting the organisation’s IT and CRM systems and helping its infrastructure evolve as the community grows."
+            description:
+              - "The Organisational Infrastructure Team contains supporting functions for both IT and the CRM. They ensure the technical smooth running of the CYH as well as the development of the technological infrastructure as the CYH grows."
+            archetype: "The Systems Thinker"
+            result: "You enjoy making complicated things simpler and building systems that help everyone work better. Help develop the internal IT and CRM infrastructure as the CYH grows."
+            bonus: "Improving internal systems and making everyday processes run smoothly."
+          - id: inventory
+            name: "Inventory"
+            department: "Operations Department"
+            teaser: "Keep track of CYH materials and coordinate their storage, transport, and use, working across departments so teams have what they need for their activities."
+            description:
+              - "The Inventory Team ensures the systematic storage, transport, and use of all CYH materials, ensuring that all activities can be planned and executed. Volunteers within the Inventory Team will closely collaborate with all departments."
+            archetype: "The Organiser"
+            result: "You bring order to chaos and make sure people have the practical resources they need. Help manage the storage, transport, and use of CYH materials."
+            bonus: "Creating order behind the scenes so everyone has the materials they need."
+          - id: skill-activation-impact-measurement
+            name: "Skill Activation and Impact Measurement"
+            department: "Operations Department"
+            teaser: "Show what the CYH achieves by collecting impact stories, analysing data, and producing reports that connect the organisation’s activities with its wider humanitarian mission."
+            description:
+              - "The Skill Activation & Impact Measurement Team is in charge of measuring and displaying the impact of the CYH’s initiatives. They work in close collaboration with all departments to collect impact stories and record and illustrate them for external communication. They furthermore collect and interpret data, and produce reports to ensure that all of the CYH’s activities contribute to its overall mission."
+            archetype: "The Impact Detective"
+            result: "You want to understand what actually makes a difference. Help collect impact stories, interpret data, and show how the CYH contributes to its mission."
+            bonus: "Collecting stories and data to understand the impact of CYH initiatives."
+          - id: it-specialist
+            name: "IT Specialist"
+            department: "Operations Department"
+            teaser: "Help strengthen the CYH’s collaboration tools, CRM, and website so teams can work efficiently and securely. Experience with Microsoft 365 and Swiss data protection is expected."
+            description:
+              - "Supports the Circle of Young Humanitarians in strengthening our digital infrastructure. You will help improve our collaboration tools, CRM usage, and website, making sure our growing community can work efficiently and securely. You ought to have experience with M365 collaboration and Swiss data protection."
+            archetype: "The Digital Architect"
+            result: "You see opportunities to make technology work better for people. Help strengthen CYH’s collaboration tools, CRM, and website. This role calls for experience with Microsoft 365 collaboration and Swiss data protection."
+            bonus: "Improving the CYH’s digital tools and website using technical expertise."
+          - id: marketing-communications
+            name: "Marketing and Communications"
+            department: "External Communication Department"
+            teaser: "Bring the CYH’s message to life through storytelling, design, photography, and video, managing digital channels, newsletters, the website, and media outreach to engage wider audiences."
+            description:
+              - "The Marketing and Communications team is the voice of CYH, amplifying our message and promoting our events to reach and engage wider audiences in creative and innovative ways. The team manages our social media channels, keeps the website updated, prepares engaging newsletters, and supports media outreach. With strengths in storytelling, graphic design, photography, and video, the team combines creativity with strong organisational and communication skills. As the CYH’s megaphone, this team plays a key role in connecting the humanitarian world with the next generation."
+            archetype: "The Storyteller"
+            result: "You enjoy bringing ideas to life through words, images, and stories that connect people. Help amplify the CYH’s message through creative communication."
+            bonus: "Creating a visual identity or telling a compelling story through communications."
+          - id: merch
+            name: "Merch"
+            department: "External Communication Department"
+            teaser: "Turn creative ideas into tangible products that express the CYH’s identity, designing, launching, and promoting merchandise that brings its message to the wider community."
+            description:
+              - "The Merch Team is responsible for creating, launching, and promoting the merchandise. The team designs ideas for products, works on branding and visuals, and develops strategies to share and sell the merch within and beyond the community. By combining creativity with promotion, the team helps spread CYH’s message in a fun and visible way while strengthening the identity of the community."
+            archetype: "The Maker"
+            result: "You enjoy turning ideas into tangible, creative objects that people can connect with. Help design, launch, and promote CYH merchandise."
+            bonus: "Designing something tangible that people can take home."
+          - id: fundraising
+            name: "Fundraising"
+            department: "Acquisition Department"
+            teaser: "Secure the long-term funding that sustains the CYH’s programmes, building relationships with foundations, donors, and partners through grant applications, engagement, and fundraising initiatives."
+            description:
+              - "The Fundraising Team is responsible for securing the core financial resources that enable the Circle of Young Humanitarians (CYH) to grow its impact and sustain its programmes. The team develops and manages relationships with foundations, individual donors, and strategic partners, ensuring a diversified and stable funding base. Through grant applications, donor engagement, and targeted fundraising initiatives, the team identifies and pursues opportunities that align with the CYH’s mission and long-term goals."
+              - "In addition to fundraising strategy and donor outreach, the team manages the full donor journey—from initial contact to long-term relationship building. This includes organising fundraising events such as the Fundraising Dinner, maintaining donor communication, and ensuring transparency and accountability in reporting impact. By cultivating meaningful partnerships and demonstrating the CYH’s value, the Fundraising Team plays a key role in enabling the continued development of programmes, community initiatives, and innovation within the association."
+            archetype: "The Opportunity Maker"
+            result: "You see possibilities where others see limitations. You enjoy building meaningful relationships and turning shared ambitions into opportunities that sustain the CYH’s work."
+            bonus: "Building lasting relationships with donors and foundations to sustain CYH programmes."
+          - id: cyh-lab
+            name: "CYH Lab"
+            department: "Acquisition Department"
+            teaser: "Connect corporate expertise with humanitarian challenges through collaborative hackathon-style labs, building partnerships, designing co-creation experiences, and guiding teams towards practical solutions."
+            description:
+              - "The CYH Lab Team develops and delivers CYH’s hackathon-based co-creation programmes in collaboration with corporate partners and clients. The team identifies and maps potential partner organisations, builds relationships with companies interested in purpose-driven engagement, and designs Circle Lab experiences that connect corporate expertise with real challenges faced by the humanitarian sector or the CYH respectively. Working closely with CYH’s hackathon and innovation expert, the team prepares and structures each lab, translating social challenges into clear problem statements and meaningful collaboration formats."
+              - "In addition to partner outreach and programme design, the team facilitates the CYH Lab experience itself. Members continuously develop their own expertise in hackathon facilitation, co-creation methods, and collaborative innovation, enabling them to guide interdisciplinary teams through fast-paced problem-solving processes—from ideation to early prototypes. Through these labs, the team creates value both for participating companies—through purpose-driven team engagement and skill development—and for CYH, by generating innovative ideas, strategic insights, and practical solutions that strengthen the organisation’s initiatives and community impact."
+            archetype: "The Innovator"
+            result: "You thrive where different perspectives meet. Help design and facilitate collaborative labs that connect corporate expertise with real humanitarian challenges."
+            bonus: "Facilitating a lab where people work together on a real humanitarian challenge."
+          - id: finance
+            name: "Finance"
+            department: "Finance Department"
+            teaser: "Keep the CYH financially sustainable and accountable by supporting budgets, financial models, expense tracking, and planning, and advising leadership on the feasibility of new initiatives."
+            description:
+              - "The Finance function ensures the financial sustainability and responsible management of the Circle of Young Humanitarian’s resources. It oversees organisational budgeting, financial processes, and planning. In close collaboration with the Fundraising team, the Finance function supports the team directors in developing the budgets for each department, ensuring that spending remains aligned with the organisation’s overall financial framework. Additionally, the function maintains and regularly updates CYH’s financial models, tracks expenses across projects and teams, and provides financial oversight to ensure accuracy and accountability."
+              - "The Finance function also serves as a strategic partner to the leadership and board, advising on financial questions for strategic decisions, and the feasibility of new initiatives. Through strong collaboration with all departments, the Finance function plays a key role in enabling CYH’s programmes and ensuring that the organisation can operate responsibly while pursuing its long-term mission and impact."
+              - "As the CYH grows, the Finance function may expand to include additional support to assist with maintaining financial models, supporting the budgeting process across teams, and helping track expenses and financial data."
+            archetype: "The Strategist"
+            result: "You enjoy understanding the bigger picture and making sure ambitious ideas are financially sustainable. Help develop budgets, financial models, and sound financial planning."
+            bonus: "Developing budgets and financial plans that keep the organisation sustainable."
   - discriminant: text
     value:
       anchor: partner

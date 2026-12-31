@@ -26,6 +26,7 @@ import FactsBlock from '~/components/blocks/FactsBlock.astro';
 import SummitUpcomingBlock from '~/components/blocks/SummitUpcomingBlock.astro';
 import SummitEditionBlock from '~/components/blocks/SummitEditionBlock.astro';
 import PartnerHighlightBlock from '~/components/blocks/PartnerHighlightBlock.astro';
+import VolunteerBlock from '~/components/blocks/VolunteerBlock.astro';
 import { flattenSections, type StoredSection } from '~/lib/blocks';
 
 /**
@@ -68,6 +69,8 @@ const blocks = flattenSections(sections);
         return <CollectionBlock block={block} />;
       case 'donation':
         return <DonationBlock block={block} />;
+      case 'volunteer':
+        return <VolunteerBlock block={block} />;
       case 'cta':
         return <CtaBlock block={block} />;
       case 'pathways':

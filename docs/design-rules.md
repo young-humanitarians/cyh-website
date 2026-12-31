@@ -331,6 +331,14 @@ a 1200px page, 1700px, and an "On this page" sidebar beside the text.
   stages, closing statement and button are centred on the column's centre
   line. Everything else on the page keeps the single left edge; don't take
   this as licence to centre ordinary text sections.
+- **A second: the volunteer quiz** on Get Involved (`VolunteerBlock.astro`,
+  December 2026, from the owner's brief). Its start screen and results are
+  centred in a 44rem column on the #F7F7F7 band; the questions themselves
+  read left to right. The heading and intro of The CYH Teams below it are
+  centred too, at the owner's request. The same brief gives the team cards a #F7F7F7
+  background on hover, keyboard focus and when open, and the open card's
+  full-width description panel the same grey: the one place that grey
+  appears inside a section rather than as its whole background (§2).
 - **Section padding** (`--section-pad`) is 80px above and below each
   section on a laptop, 48px on a phone. Where the colour changes, both
   paddings show; where two sections of the same colour meet, the second

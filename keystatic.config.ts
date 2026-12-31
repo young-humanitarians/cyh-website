@@ -237,6 +237,7 @@ const sectionsField = fields.array(
         { label: 'Summit edition (Previous Editions)', value: 'summitEdition' },
         { label: 'Partnering, with past partners’ logos', value: 'partnerHighlight' },
         { label: 'Text with illustrations', value: 'narrative' },
+        { label: 'Volunteer (introduction, team quiz, team cards)', value: 'volunteer' },
         { label: 'Call to action', value: 'cta' },
       ],
       defaultValue: 'text',
@@ -1603,6 +1604,100 @@ const sectionsField = fields.array(
           },
         ),
         citations: citationsField(),
+      }),
+      volunteer: fields.object({
+        ...sectionBase,
+        body: paragraphArray(),
+        apply: fields.object(
+          { ...linkFields, tier: fields.select({ label: 'Button style', options: [{ label: 'Primary (filled)', value: 'primary' }], defaultValue: 'primary' }) },
+          { label: 'Application button', description: 'Change the link target here once the application form exists.' },
+        ),
+        explore: fields.text({
+          label: 'Line under the button',
+          description: 'e.g. **Not sure which team to join?** [Take our quiz](#cyh-quiz) or [read more about the teams](#teams).',
+          multiline: true,
+        }),
+        quiz: fields.object(
+          {
+            anchor: fields.text({ label: 'Anchor', defaultValue: 'cyh-quiz' }),
+            heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+            intro: fields.text({ label: 'Intro', multiline: true }),
+            meta: fields.text({ label: 'Small line under the start button', description: 'e.g. 8 questions · 2 minutes · No wrong answers' }),
+            noscript: fields.text({ label: 'Note when JavaScript is off', multiline: true }),
+            start: fields.text({ label: 'Start button' }),
+            next: fields.text({ label: 'Next button' }),
+            finish: fields.text({ label: 'Button after the last question' }),
+            back: fields.text({ label: 'Back button' }),
+            progress: fields.text({ label: 'Progress', description: '{n} and {total} are filled in, e.g. Question {n} of {total}' }),
+            exploreTeams: fields.text({ label: 'Link to the teams' }),
+            questions: fields.array(
+              fields.object({
+                prompt: fields.text({ label: 'Question', validation: { isRequired: true } }),
+                options: fields.array(
+                  fields.object({
+                    label: fields.text({ label: 'Answer', validation: { isRequired: true } }),
+                    teams: fields.array(fields.text({ label: 'Team id' }), {
+                      label: 'Teams it gives a point to',
+                      description: 'The ids from the team cards below, e.g. logistics.',
+                      itemLabel: (props) => props.value || 'Team id',
+                    }),
+                  }),
+                  { label: 'Answers', itemLabel: (props) => props.fields.label.value || 'Answer' },
+                ),
+              }),
+              { label: 'Questions', itemLabel: (props) => props.fields.prompt.value || 'Question' },
+            ),
+            bonus: fields.object(
+              {
+                progress: fields.text({ label: 'Progress line' }),
+                heading: fields.text({ label: 'Heading' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                prompt: fields.text({ label: 'Question' }),
+                more: fields.text({ label: 'Show more', description: '{count} is filled in.' }),
+                surprise: fields.text({ label: 'Skip button' }),
+              },
+              { label: 'Bonus question', description: 'Asked only when several teams score close together. Its answers are the teams’ “Bonus answer” fields.' },
+            ),
+            result: fields.object(
+              {
+                primary: fields.text({ label: 'Small line above the first result' }),
+                secondary: fields.text({ label: 'Small line above the second result' }),
+                exploreTeam: fields.text({ label: 'Team button', description: '{team} is filled in.' }),
+                noteHeading: fields.text({ label: 'Closing heading' }),
+                note: fields.text({ label: 'Closing text', multiline: true }),
+                exploreAll: fields.text({ label: 'Button to all teams' }),
+                retake: fields.text({ label: 'Retake' }),
+              },
+              { label: 'Results' },
+            ),
+          },
+          { label: 'Quiz' },
+        ),
+        teams: fields.object(
+          {
+            anchor: fields.text({ label: 'Anchor', defaultValue: 'teams' }),
+            heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+            intro: fields.text({ label: 'Intro', multiline: true }),
+            initial: fields.integer({ label: 'Cards shown before “See all teams”', defaultValue: 6 }),
+            showAll: fields.text({ label: 'See all button' }),
+            showFewer: fields.text({ label: 'Show fewer button' }),
+            close: fields.text({ label: 'Close button' }),
+            items: fields.array(
+              fields.object({
+                id: fields.text({ label: 'Id', description: 'Short and stable: the card is #team-<id>, and quiz answers name it.', validation: { isRequired: true } }),
+                name: fields.text({ label: 'Team', validation: { isRequired: true } }),
+                department: fields.text({ label: 'Department' }),
+                teaser: fields.text({ label: 'Short description on the card', multiline: true }),
+                description: paragraphArray('Full description'),
+                archetype: fields.text({ label: 'Quiz result title', description: 'e.g. The Connector' }),
+                result: fields.text({ label: 'Quiz result text', multiline: true }),
+                bonus: fields.text({ label: 'Bonus answer', multiline: true }),
+              }),
+              { label: 'Teams', itemLabel: (props) => props.fields.name.value || 'Team' },
+            ),
+          },
+          { label: 'Teams' },
+        ),
       }),
       cta: fields.object({
         ...sectionBase,

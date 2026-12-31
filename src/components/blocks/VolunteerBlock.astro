@@ -1,0 +1,1073 @@
+---
+import Section from '~/components/Section.astro';
+import ArrowDown from '~/components/ArrowDown.astro';
+import ArrowRight from '~/components/ArrowRight.astro';
+import { inline } from '~/lib/inline';
+import { href } from '~/lib/urls';
+import { getSiteSettings } from '~/lib/site';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * Volunteering on Get Involved, in three sections:
+ *
+ * 1. The introduction with the application button (its link is in the
+ *    content, so the future application form replaces it in one place) and
+ *    a line pointing to the quiz and the teams.
+ * 2. "Find your place in the CYH.", an optional quiz on a #F7F7F7 band. It
+ *    runs entirely in the browser: answers are kept in memory only, never
+ *    stored, sent, put in the URL or counted. One point per team named by
+ *    the chosen answer; exact ties are broken by an order shuffled once per
+ *    attempt. When several teams score close together it asks one bonus
+ *    question (see bonusCandidates below). It ends with two teams, each
+ *    linking to its card.
+ * 3. The teams as cards: the first few, then "See all teams". "Read more"
+ *    opens one full-width panel under the card's row with the full
+ *    description. Without JavaScript every card shows, each with its full
+ *    description in a native disclosure.
+ *
+ * The quiz draws its HTML in the script, so its styles are global but all
+ * sit under .vol. Brief: the owner's volunteer quiz handoff (December 2026).
+ */
+interface Props {
+  block: Block<'volunteer'>;
+}
+
+const { block } = Astro.props;
+const { theme, anchor, heading, intro, body, apply, explore, quiz, teams } = block;
+const settings = await getSiteSettings();
+const readMore = settings.ui.readMore;
+const readLess = settings.ui.readLess;
+
+// Only what the script needs; the full descriptions stay in the cards.
+const data = {
+  questions: quiz.questions,
+  teams: teams.items.map(({ id, name, archetype, result, bonus }) => ({ id, name, archetype, result, bonus })),
+  text: {
+    heading: quiz.heading,
+    intro: quiz.intro ?? '',
+    meta: quiz.meta ?? '',
+    start: quiz.start,
+    next: quiz.next,
+    finish: quiz.finish,
+    back: quiz.back,
+    progress: quiz.progress,
+    exploreTeams: quiz.exploreTeams,
+    bonus: quiz.bonus,
+    result: quiz.result,
+  },
+  teamsAnchor: teams.anchor,
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<div class="vol" data-volunteer data-initial={teams.initial} data-read-more={readMore} data-read-less={readLess} data-show-all={teams.showAll} data-show-fewer={teams.showFewer}>
+  <Section theme={theme} anchor={anchor} heading={heading} intro={intro}>
+    <div class="vol__intro">
+      {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+      {
+        apply && (
+          <p class="vol__apply">
+            <a class="button" href={href(apply.href)}>{apply.label}</a>
+          </p>
+        )
+      }
+      {explore && <p class="vol__explore" set:html={inline(explore)} />}
+    </div>
+  </Section>
+
+  <section class="section vq-band" data-theme="light" id={quiz.anchor} aria-labelledby={`${quiz.anchor}-heading`}>
+    <div class="wrap">
+      <div class="vq" data-quiz>
+        <div class="vq__intro">
+          <h2 id={`${quiz.anchor}-heading`} class="vq__title" data-stage-heading tabindex="-1">{quiz.heading}</h2>
+          {quiz.intro && <p class="vq__lead" set:html={inline(quiz.intro)} />}
+          <button type="button" class="button" data-action="start" hidden><ArrowRight text={quiz.start} /></button>
+          {quiz.meta && <p class="vq__fine" data-js-only hidden>{quiz.meta}</p>}
+          {quiz.noscript && <noscript><p>{quiz.noscript}</p></noscript>}
+          <a class="vq__text" href={`#${teams.anchor}`} data-team-jump><ArrowDown text={quiz.exploreTeams} /></a>
+        </div>
+      </div>
+      <script is:inline type="application/json" data-quiz-data set:html={json} />
+    </div>
+  </section>
+
+  <Section theme="white" anchor={teams.anchor} heading={teams.heading} intro={teams.intro}>
+    <ul class="vt" id={`${teams.anchor}-list`} data-teams>
+      {
+        teams.items.map((team) => (
+          <li class="vt__card" id={`team-${team.id}`}>
+            <div class="vt__summary">
+              <p class="vt__dept">{team.department}</p>
+              <h3 class="vt__name" id={`team-${team.id}-name`} tabindex="-1">{team.name}</h3>
+              <p class="vt__teaser">{team.teaser}</p>
+              <button
+                class="vt__toggle"
+                type="button"
+                hidden
+                aria-expanded="false"
+                aria-controls={`${teams.anchor}-panel`}
+                aria-describedby={`team-${team.id}-name`}
+              >
+                <span class="vt__toggle-label">{readMore}</span>
+                <span class="vt__icon" aria-hidden="true" />
+              </button>
+            </div>
+            <details class="vt__full">
+              <summary>{readMore}</summary>
+              <div class="vt__desc">
+                {team.description.map((paragraph) => <p set:html={inline(paragraph)} />)}
+              </div>
+            </details>
+          </li>
+        ))
+      }
+      <li class="vt__panel" id={`${teams.anchor}-panel`} hidden>
+        <section aria-labelledby={`${teams.anchor}-panel-title`}>
+          <div class="vt__panel-head">
+            <div>
+              <p class="vt__dept" data-panel-dept />
+              <h3 class="vt__panel-title" id={`${teams.anchor}-panel-title`} tabindex="-1" />
+            </div>
+            <button type="button" class="vt__close" data-panel-close>
+              {teams.close}<span class="vt__x" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="vt__panel-copy" data-panel-copy />
+        </section>
+      </li>
+    </ul>
+    <p class="vt__more">
+      <button type="button" class="button button--secondary" data-teams-toggle hidden aria-controls={`${teams.anchor}-list`} aria-expanded="false" />
+    </p>
+  </Section>
+</div>
+
+<script>
+  /*
+   * Drawn arrows to match ArrowRight and ArrowDown (never typed → or ↓).
+   * The label's last word and the arrow stay together so it cannot wrap alone.
+   */
+  const PATHS = {
+    right: 'M2.5 8h11M9 3.5 13.5 8 9 12.5',
+    left: 'M13.5 8h-11M7 3.5 2.5 8 7 12.5',
+    down: 'M8 2.5v11M3.5 9 8 13.5 12.5 9',
+    up: 'M8 13.5v-11M3.5 7 8 2.5 12.5 7',
+  } as const;
+  type Dir = keyof typeof PATHS;
+
+  const esc = (value: unknown) =>
+    String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+  const svg = (dir: Dir) =>
+    `<svg class="vol__arrow${dir === 'left' ? ' vol__arrow--lead' : ''}" viewBox="0 0 16 16" width="0.9em" height="0.9em" aria-hidden="true" focusable="false"><path d="${PATHS[dir]}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/></svg>`;
+
+  function withArrow(label: string, dir: Dir): string {
+    const words = label.trim().split(/\s+/);
+    if (dir === 'left') {
+      const first = words.shift() ?? '';
+      return `<span><span class="vol__nowrap">${svg(dir)}${esc(first)}</span>${words.length ? ' ' + esc(words.join(' ')) : ''}</span>`;
+    }
+    const last = words.pop() ?? '';
+    return `<span>${words.length ? esc(words.join(' ')) + ' ' : ''}<span class="vol__nowrap">${esc(last)}${svg(dir)}</span></span>`;
+  }
+
+  // ------------------------------------------------------------- scoring
+
+  type Option = { label: string; teams: string[] };
+  type Question = { prompt: string; options: Option[] };
+  type Team = { id: string; name: string; archetype: string; result: string; bonus: string };
+  type Points = Record<string, number>;
+
+  /** One point for each team the chosen answer names. */
+  function scoreQuiz(questions: Question[], teams: Team[], answers: number[]): Points {
+    const points: Points = Object.fromEntries(teams.map((team) => [team.id, 0]));
+    questions.forEach((question, i) => {
+      const option = question.options[answers[i] ?? -1];
+      if (option) for (const id of new Set(option.teams)) if (id in points) points[id] = (points[id] ?? 0) + 1;
+    });
+    return points;
+  }
+
+  function shuffled<T>(items: T[]): T[] {
+    const list = [...items];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j] as T, list[i] as T];
+    }
+    return list;
+  }
+
+  /** Highest first; the shuffled tie order settles exact ties only (sort is stable). */
+  const rankTeams = (points: Points, tieOrder: string[]) =>
+    [...tieOrder].sort((a, b) => (points[b] ?? 0) - (points[a] ?? 0));
+
+  /**
+   * If three or more teams are within one point of the leader, offer them
+   * all. Otherwise offer a bonus only if second place is shared by enough
+   * teams to make three or more candidates.
+   */
+  function bonusCandidates(points: Points, ranking: string[]): string[] {
+    const lead = points[ranking[0] ?? ''] ?? 0;
+    const nearLeader = ranking.filter((id) => (points[id] ?? 0) >= Math.max(1, lead - 1));
+    if (nearLeader.length >= 3) return nearLeader;
+    const second = points[ranking[1] ?? ''] ?? 0;
+    const tiedForSecond = ranking.filter((id) => (points[id] ?? 0) >= Math.max(1, second));
+    return tiedForSecond.length >= 3 ? tiedForSecond : [];
+  }
+
+  /** The bonus pick comes first, then the strongest remaining team. */
+  const resultTeams = (ranking: string[], pick: string | null): string[] =>
+    pick === null ? ranking.slice(0, 2) : [pick, ranking.find((id) => id !== pick) ?? ''];
+
+  // ---------------------------------------------------------- team cards
+
+  type TeamsApi = { jumpTo: (card: HTMLElement) => void; showAll: () => void };
+
+  function setUpTeams(root: HTMLElement): TeamsApi | null {
+    const grid = root.querySelector<HTMLElement>('[data-teams]');
+    const panel = root.querySelector<HTMLElement>('.vt__panel');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-teams-toggle]');
+    if (!grid || !panel || !toggle) return null;
+    const cards = [...grid.querySelectorAll<HTMLElement>('.vt__card')];
+    const panelTitle = panel.querySelector<HTMLElement>('.vt__panel-title')!;
+    const panelDept = panel.querySelector<HTMLElement>('[data-panel-dept]')!;
+    const panelCopy = panel.querySelector<HTMLElement>('[data-panel-copy]')!;
+    const close = panel.querySelector<HTMLButtonElement>('[data-panel-close]')!;
+    const initial = Number(root.dataset.initial) || 6;
+    const { readMore = '', readLess = '', showAll = '', showFewer = '' } = root.dataset;
+    let active: HTMLElement | null = null;
+    let all = false;
+
+    const button = (card: HTMLElement) => card.querySelector<HTMLButtonElement>('.vt__toggle')!;
+
+    function setOpen(card: HTMLElement, open: boolean) {
+      const b = button(card);
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('.vt__toggle-label')!.textContent = open ? readLess : readMore;
+      card.classList.toggle('is-open', open);
+    }
+
+    /** After the last card of the open card's row, whatever the column count. */
+    function placePanel(card: HTMLElement) {
+      const columns = getComputedStyle(grid!).gridTemplateColumns.trim().split(/\s+/).length || 1;
+      const shown = cards.filter((c) => !c.hidden);
+      const index = shown.indexOf(card);
+      const last = shown[Math.min(shown.length - 1, Math.floor(index / columns) * columns + columns - 1)];
+      if (last && panel!.previousElementSibling !== last) last.after(panel!);
+    }
+
+    function closeTeam(restoreFocus = false) {
+      if (!active) return;
+      const previous = active;
+      setOpen(previous, false);
+      panel!.hidden = true;
+      active = null;
+      if (restoreFocus) button(previous).focus();
+    }
+
+    function setAll(visible: boolean) {
+      all = visible;
+      if (!visible && active && cards.indexOf(active) >= initial) closeTeam();
+      cards.forEach((card, i) => (card.hidden = !visible && i >= initial));
+      toggle!.setAttribute('aria-expanded', String(visible));
+      toggle!.innerHTML = withArrow(visible ? showFewer : showAll, visible ? 'up' : 'down');
+      if (active) placePanel(active);
+    }
+
+    function openTeam(card: HTMLElement, focus = false) {
+      if (card.hidden) setAll(true);
+      if (active !== card) {
+        closeTeam();
+        active = card;
+        setOpen(card, true);
+        panelTitle.textContent = card.querySelector('.vt__name')!.textContent;
+        panelDept.textContent = card.querySelector('.vt__dept')!.textContent;
+        panelCopy.replaceChildren(...[...card.querySelectorAll('.vt__desc > *')].map((n) => n.cloneNode(true)));
+        placePanel(card);
+        panel!.hidden = false;
+      }
+      if (focus) {
+        panelTitle.focus({ preventScroll: true });
+        panel!.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+
+    cards.forEach((card) => {
+      button(card).hidden = false;
+      card.querySelector<HTMLElement>('.vt__full')!.hidden = true;
+      button(card).addEventListener('click', () => (active === card ? closeTeam(true) : openTeam(card, true)));
+    });
+    grid.classList.add('is-enhanced');
+    if (cards.length > initial) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        setAll(!all);
+        if (!all) toggle.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+    }
+    setAll(false);
+    close.addEventListener('click', () => closeTeam(true));
+    grid.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && active) {
+        event.preventDefault();
+        closeTeam(true);
+      }
+    });
+    window.addEventListener('resize', () => active && placePanel(active));
+
+    // A link straight to a team that is folded away shows the whole list.
+    function revealAnchored() {
+      const target = location.hash.startsWith('#team-') ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (target && cards.includes(target) && target.hidden) {
+        setAll(true);
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+    window.addEventListener('hashchange', revealAnchored);
+    revealAnchored();
+
+    return {
+      jumpTo: (card) => openTeam(card, true),
+      showAll: () => {
+        closeTeam();
+        setAll(true);
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------- quiz
+
+  function setUpQuiz(root: HTMLElement, teamsApi: TeamsApi | null) {
+    const view = root.querySelector<HTMLElement>('[data-quiz]');
+    const source = root.querySelector('[data-quiz-data]');
+    if (!view || !source?.textContent) return;
+    const data = JSON.parse(source.textContent) as {
+      questions: Question[];
+      teams: Team[];
+      text: Record<string, string> & {
+        bonus: Record<string, string>;
+        result: Record<string, string>;
+      };
+      teamsAnchor: string;
+    };
+    const { questions, teams, text } = data;
+    const byId = Object.fromEntries(teams.map((t) => [t.id, t]));
+    const N = questions.length;
+    const headingId = view.querySelector('[data-stage-heading]')?.id ?? '';
+    const band = view.closest<HTMLElement>('section')!;
+    const fill = (template: string, values: Record<string, string | number>) =>
+      template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+
+    // Quiz state lives here only, for this page view.
+    let step = -1;
+    let answers: number[] = [];
+    let pick: string | null = null;
+    let more = false;
+    let tieOrder = shuffled(teams.map((t) => t.id));
+    let candidates: string[] = [];
+    let results: string[] = [];
+
+    const ranking = () => {
+      const points = scoreQuiz(questions, teams, answers);
+      return { points, order: rankTeams(points, tieOrder) };
+    };
+
+    const progress = (label: string, value: number) =>
+      `<div class="vq__progress"><p>${esc(label)}</p><div class="vq__track" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${value}" aria-valuetext="${esc(label)}"><div class="vq__fill" style="inline-size:${(value / N) * 100}%"></div></div></div>`;
+    const radio = (label: string, value: string | number, checked: boolean, group: string) =>
+      `<label class="vq__option"><input type="radio" name="${group}" value="${esc(value)}"${checked ? ' checked' : ''}><span>${esc(label)}</span></label>`;
+    const teamLink = (label: string, id: string, primary = false) =>
+      `<a class="button${primary ? '' : ' button--secondary'}" href="#${esc(id)}" data-team-jump>${withArrow(label, 'down')}</a>`;
+    const back = `<button type="button" class="vq__text" data-action="back">${withArrow(text.back, 'left')}</button>`;
+
+    function render(focus = false) {
+      if (step < 0) {
+        view!.innerHTML =
+          `<div class="vq__intro"><h2 id="${headingId}" class="vq__title" data-stage-heading tabindex="-1">${esc(text.heading)}</h2>` +
+          (text.intro ? `<p class="vq__lead">${esc(text.intro)}</p>` : '') +
+          `<button type="button" class="button" data-action="start">${withArrow(text.start, 'right')}</button>` +
+          (text.meta ? `<p class="vq__fine">${esc(text.meta)}</p>` : '') +
+          `<a class="vq__text" href="#${esc(data.teamsAnchor)}" data-team-jump>${withArrow(text.exploreTeams, 'down')}</a></div>`;
+      } else if (step < N) {
+        const q = questions[step]!;
+        const selected = answers[step];
+        const label = fill(text.progress, { n: step + 1, total: N });
+        view!.innerHTML =
+          `<div class="vq__stage">${progress(label, step + 1)}` +
+          `<h2 id="${headingId}" class="vq__question" data-stage-heading tabindex="-1">${esc(q.prompt)}</h2>` +
+          `<fieldset aria-labelledby="${headingId}"><div class="vq__options">` +
+          q.options.map((o, i) => radio(o.label, i, i === selected, 'vq-answer')).join('') +
+          `</div></fieldset><div class="vq__actions">${back}` +
+          `<button type="button" class="button" data-action="next"${selected === undefined ? ' disabled' : ''}>${withArrow(step === N - 1 ? text.finish : text.next, 'right')}</button></div></div>`;
+      } else if (step === N) {
+        const b = text.bonus;
+        const shown = more ? candidates : candidates.slice(0, 6);
+        view!.innerHTML =
+          `<div class="vq__stage">${progress(b.progress ?? '', N)}` +
+          `<h2 id="${headingId}" class="vq__question" data-stage-heading tabindex="-1">${esc(b.heading)}</h2>` +
+          (b.intro ? `<p class="vq__bonus-intro">${esc(b.intro)}</p>` : '') +
+          `<fieldset aria-labelledby="${headingId}-bonus"><p id="${headingId}-bonus" class="vq__bonus-prompt">${esc(b.prompt)}</p><div class="vq__options">` +
+          shown.map((id) => radio(byId[id]!.bonus, id, id === pick, 'vq-bonus')).join('') +
+          `</div></fieldset>` +
+          (!more && candidates.length > 6
+            ? `<button type="button" class="vq__text vq__more" data-action="more">${esc(fill(b.more ?? '', { count: candidates.length - 6 }))}</button>`
+            : '') +
+          `<div class="vq__bonus-actions"><button type="button" class="button" data-action="finish-bonus"${pick === null ? ' disabled' : ''}>${withArrow(text.finish, 'right')}</button>` +
+          `<button type="button" class="vq__text" data-action="surprise">${esc(b.surprise)}</button></div>${back}</div>`;
+      } else {
+        const r = text.result;
+        const [first, second] = results.map((id) => byId[id]!);
+        if (!first || !second) return;
+        view!.innerHTML =
+          `<div class="vq__result">` +
+          `<div class="vq__result-main"><p class="eyebrow">${esc(r.primary)}</p>` +
+          `<h2 id="${headingId}" class="vq__archetype" data-stage-heading tabindex="-1">${esc(first.archetype)}.</h2>` +
+          `<p class="vq__team">${esc(first.name)}</p><p>${esc(first.result)}</p>${teamLink(fill(r.exploreTeam ?? '', { team: first.name }), 'team-' + first.id)}</div>` +
+          `<div class="vq__result-second"><p class="eyebrow">${esc(r.secondary)}</p>` +
+          `<h3 class="vq__archetype vq__archetype--second">${esc(second.archetype)}.</h3>` +
+          `<p class="vq__team">${esc(second.name)}</p><p>${esc(second.result)}</p>${teamLink(fill(r.exploreTeam ?? '', { team: second.name }), 'team-' + second.id)}</div>` +
+          `<div class="vq__result-note"><h3 class="vq__note-title">${esc(r.noteHeading)}</h3>` +
+          (r.note ? `<p>${esc(r.note)}</p>` : '') +
+          `${teamLink(r.exploreAll ?? '', data.teamsAnchor, true)}<button type="button" class="vq__text" data-action="retake">${esc(r.retake)}</button></div></div>`;
+      }
+      if (focus) {
+        // Move focus to the new stage; scroll only if the band's top has left the screen.
+        view!.querySelector<HTMLElement>('[data-stage-heading]')?.focus({ preventScroll: true });
+        const top = band.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight - 100) band.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+
+    function showResults(preference: string | null = null) {
+      results = resultTeams(ranking().order, preference);
+      step = N + 1;
+      render(true);
+    }
+
+    function startBonus() {
+      const { points, order } = ranking();
+      candidates = shuffled(bonusCandidates(points, order));
+      more = false;
+      pick = null;
+      if (candidates.length) {
+        step = N;
+        render(true);
+      } else showResults();
+    }
+
+    function record(event: Event) {
+      const input = event.target as HTMLInputElement;
+      if (input.name === 'vq-answer' && step >= 0 && step < N) {
+        answers[step] = Number(input.value);
+        view!.querySelector<HTMLButtonElement>('[data-action="next"]')?.removeAttribute('disabled');
+      } else if (input.name === 'vq-bonus' && step === N) {
+        pick = input.value;
+        view!.querySelector<HTMLButtonElement>('[data-action="finish-bonus"]')?.removeAttribute('disabled');
+      }
+    }
+    view.addEventListener('change', record);
+
+    view.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const control = target.closest<HTMLElement>('[data-action]');
+      if (control) {
+        const action = control.dataset.action;
+        if (action === 'start') {
+          step = 0;
+          render(true);
+        } else if (action === 'next' && step >= 0 && step < N) {
+          if (answers[step] === undefined) return;
+          if (step === N - 1) startBonus();
+          else {
+            step++;
+            render(true);
+          }
+        } else if (action === 'finish-bonus' && step === N) {
+          if (pick !== null && candidates.includes(pick)) showResults(pick);
+        } else if (action === 'back') {
+          step--;
+          render(true);
+        } else if (action === 'surprise') {
+          showResults();
+        } else if (action === 'retake') {
+          step = -1;
+          answers = [];
+          pick = null;
+          more = false;
+          candidates = [];
+          results = [];
+          tieOrder = shuffled(teams.map((t) => t.id));
+          render(true);
+        } else if (action === 'more') {
+          const firstNew = candidates[6];
+          more = true;
+          render();
+          view!.querySelector<HTMLInputElement>(`input[value="${firstNew}"]`)?.focus();
+        }
+        return;
+      }
+      const jump = target.closest<HTMLAnchorElement>('a[data-team-jump]');
+      if (!jump || !teamsApi) return;
+      const destination = document.getElementById(jump.hash.slice(1));
+      if (!destination) return;
+      event.preventDefault();
+      // Nothing about the quiz goes into the URL.
+      if (destination.classList.contains('vt__card')) {
+        teamsApi.jumpTo(destination);
+      } else {
+        teamsApi.showAll();
+        destination.scrollIntoView({ block: 'start', behavior: 'instant' });
+        const heading = destination.querySelector<HTMLElement>('h2');
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      }
+    });
+
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-volunteer]').forEach((root) => {
+    setUpQuiz(root, setUpTeams(root));
+  });
+</script>
+
+<style is:global>
+  /* Everything here sits under .vol: the quiz is drawn by the script, so
+     Astro's scoped styles would not reach it. */
+  .vol [hidden] {
+    display: none !important;
+  }
+
+  .vol__nowrap {
+    white-space: nowrap;
+  }
+
+  /* A margin, not a space, before the arrow, so an underline stops at the word. */
+  .vol__arrow {
+    display: inline-block;
+    flex: none;
+    vertical-align: -0.08em;
+    margin-inline-start: 0.3em;
+  }
+
+  .vol__arrow--lead {
+    margin-inline: 0 0.3em;
+  }
+
+  /* -- introduction */
+  .vol__intro > * + * {
+    margin-block-start: var(--s-4);
+  }
+
+  .vol__intro .vol__apply {
+    margin-block-start: var(--s-6);
+  }
+
+  .vol__intro .vol__explore {
+    margin-block-start: var(--s-5);
+  }
+
+  .vol__explore a {
+    color: var(--c-fg);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .vol__explore a:hover,
+  .vol__explore a:focus-visible {
+    color: var(--c-red);
+  }
+
+  .vol__explore strong {
+    font-weight: 500;
+  }
+
+  /* -- quiz */
+  .vq {
+    max-inline-size: 44rem;
+    margin-inline: auto;
+    scroll-margin-block-start: 6rem;
+  }
+
+  .vq h2:focus,
+  .vq h3:focus {
+    outline: none;
+  }
+
+  .vq__intro {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-5);
+    text-align: center;
+  }
+
+  .vq__title {
+    font-size: var(--t-h2);
+  }
+
+  .vq__lead {
+    font-size: var(--t-lg);
+    max-inline-size: 36rem;
+  }
+
+  .vq__intro .button {
+    margin-block-start: var(--s-2);
+  }
+
+  .vq__fine {
+    font-size: var(--t-sm);
+    margin-block-start: calc(-1 * var(--s-2));
+  }
+
+  /* Quiet text buttons: Back, Surprise me instead, Retake, Explore all teams. */
+  .vq__text {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--t-body);
+    color: var(--c-fg);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .vq__text:hover,
+  .vq__text:focus-visible {
+    color: var(--c-red);
+  }
+
+  .vq__progress {
+    margin-block-end: var(--s-6);
+    font-size: var(--t-sm);
+    font-weight: 500;
+  }
+
+  .vq__track {
+    block-size: 4px;
+    margin-block-start: var(--s-2);
+    border-radius: 4px;
+    background: var(--c-white);
+    overflow: hidden;
+  }
+
+  .vq__fill {
+    block-size: 100%;
+    background: var(--c-red);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vq__fill {
+      transition-property: inline-size;
+      transition-duration: 200ms;
+      transition-timing-function: ease;
+    }
+  }
+
+  .vq__question {
+    font-size: var(--t-h4);
+    margin-block-end: var(--s-5);
+  }
+
+  .vq fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+  }
+
+  .vq__options {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .vq__option {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-block-size: 3.25rem;
+    padding: var(--s-3) var(--s-4);
+    background: var(--c-white);
+    border: 1px solid var(--c-fg);
+    border-radius: var(--radius);
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .vq__option:hover {
+      border-color: var(--c-red);
+    }
+  }
+
+  .vq__option:has(input:checked) {
+    border-color: var(--c-red);
+    box-shadow: inset 0 0 0 1px var(--c-red);
+  }
+
+  .vq__option:has(input:focus-visible) {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 3px;
+  }
+
+  .vq__option input {
+    flex: 0 0 1.25rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--c-red);
+    cursor: pointer;
+  }
+
+  .vq__option input:focus-visible {
+    outline: none;
+  }
+
+  .vq__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+    margin-block-start: var(--s-5);
+  }
+
+  /* Until an answer is chosen, the button is outlined instead of red. */
+  .vq .button:disabled {
+    background: transparent;
+    color: var(--c-fg);
+    border-color: var(--c-fg);
+    border-width: 1px;
+    cursor: not-allowed;
+  }
+
+  .vq__bonus-intro {
+    margin-block-end: var(--s-5);
+  }
+
+  .vq__bonus-prompt {
+    font-weight: 500;
+    margin-block-end: var(--s-4);
+  }
+
+  .vq__more {
+    margin-block-start: var(--s-2);
+  }
+
+  .vq__bonus-actions {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-1);
+    margin-block: var(--s-5) var(--s-2);
+  }
+
+  .vq__bonus-actions .button {
+    inline-size: 100%;
+  }
+
+  /* Results: centred, as the brief asks. */
+  .vq__result {
+    max-inline-size: 40rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .vq__result-main,
+  .vq__result-second,
+  .vq__result-note {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+  }
+
+  .vq__result-main {
+    padding-block-end: var(--s-6);
+  }
+
+  .vq__result-second {
+    padding-block: var(--s-6);
+    border-block: 1px solid var(--c-rule);
+  }
+
+  .vq__result-note {
+    padding-block-start: var(--s-6);
+  }
+
+  .vq__result .button {
+    margin-block-start: var(--s-2);
+    max-inline-size: 100%;
+  }
+
+  .vq__archetype {
+    font-size: var(--t-h2);
+  }
+
+  .vq__archetype--second {
+    font-size: var(--t-h3);
+  }
+
+  .vq__team {
+    font-weight: 500;
+    font-size: var(--t-lg);
+    color: var(--c-accent);
+  }
+
+  .vq__note-title {
+    font-size: var(--t-h4);
+  }
+
+  /* -- team cards */
+  /* The teams' heading and intro: centred and a size smaller, at the owner's request. */
+  .vol section:has(> .wrap > .vt) .section__head {
+    text-align: center;
+    margin-block-end: var(--s-6);
+  }
+
+  .vol section:has(> .wrap > .vt) .section__head .title-lg {
+    font-size: var(--t-h3);
+    max-width: none;
+  }
+
+  .vol section:has(> .wrap > .vt) .section__head .lead {
+    font-size: var(--t-body);
+  }
+
+  .vt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 37.5rem) {
+    .vt {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+  }
+
+  @media (min-width: 56.25rem) {
+    .vt {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .vt__card {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: var(--s-5);
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius);
+    background: var(--c-white);
+    scroll-margin-block-start: 6rem;
+    transition-property: background-color;
+    transition-duration: 150ms;
+  }
+
+  /* Roughly square once the script has folded the descriptions away. A
+     minimum, not a fixed height: cards in a row stretch to match, and grow
+     if the text (or the text size) needs more room. */
+  @media (min-width: 37.5rem) {
+    .vt.is-enhanced .vt__card {
+      min-block-size: 19rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .vt__card:hover {
+      background: hsl(0 0% 96.86%);
+    }
+  }
+
+  .vt__card:focus-within,
+  .vt__card.is-open {
+    background: hsl(0 0% 96.86%);
+  }
+
+  .vt__card.is-open,
+  .vt__card:target {
+    border-color: var(--c-red);
+    box-shadow: inset 0 0 0 1px var(--c-red);
+  }
+
+  .vt__summary {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .vt__dept {
+    margin: 0;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--c-accent);
+  }
+
+  .vt__name,
+  .vt__panel-title {
+    font-size: var(--t-lg);
+    line-height: 1.25;
+  }
+
+  .vt__panel-title {
+    font-size: var(--t-h4);
+  }
+
+  .vt__name:focus,
+  .vt__panel-title:focus {
+    outline: none;
+  }
+
+  .vt__teaser {
+    margin-block-end: var(--s-4);
+    font-size: var(--t-base);
+    line-height: 1.6;
+  }
+
+  .vt__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    margin-block-start: auto;
+    padding: var(--s-3) 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--c-rule);
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    color: var(--c-fg);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .vt__toggle:hover,
+  .vt__toggle[aria-expanded='true'] {
+    color: var(--c-red);
+  }
+
+  /* Plus in a circle; the vertical stroke goes when open, leaving a minus. */
+  .vt__icon {
+    position: relative;
+    flex: 0 0 1.4rem;
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    border: 1.5px solid var(--c-red);
+    border-radius: 50%;
+  }
+
+  .vt__icon::before,
+  .vt__icon::after,
+  .vt__x::before,
+  .vt__x::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    inline-size: 0.65rem;
+    block-size: 1.5px;
+    background: var(--c-red);
+    translate: -50% -50%;
+  }
+
+  .vt__icon::after {
+    rotate: 90deg;
+  }
+
+  .vt__toggle[aria-expanded='true'] .vt__icon::after {
+    display: none;
+  }
+
+  .vt__full summary {
+    font-weight: 500;
+    color: var(--c-red);
+    cursor: pointer;
+  }
+
+  .vt__desc,
+  .vt__panel-copy {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .vt__full .vt__desc {
+    margin-block-start: var(--s-3);
+  }
+
+  .vt__panel {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    padding: clamp(1.4rem, 4vw, 2.4rem);
+    border: 1px solid var(--c-rule);
+    border-block-start: 2px solid var(--c-red);
+    border-radius: var(--radius);
+    background: hsl(0 0% 96.86%);
+    scroll-margin-block-start: 6rem;
+  }
+
+  .vt__panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s-4);
+    margin-block-end: var(--s-5);
+  }
+
+  .vt__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--s-2);
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--t-sm);
+    color: var(--c-fg);
+    cursor: pointer;
+  }
+
+  .vt__close:hover,
+  .vt__close:focus-visible {
+    color: var(--c-red);
+  }
+
+  .vt__x {
+    position: relative;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .vt__x::before,
+  .vt__x::after {
+    inline-size: 1rem;
+    background: currentColor;
+    rotate: 45deg;
+  }
+
+  .vt__x::after {
+    rotate: -45deg;
+  }
+
+  .vt__more {
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--s-6);
+  }
+
+  .vt__more:has(> [hidden]) {
+    display: none;
+  }
+</style>
