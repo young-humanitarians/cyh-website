@@ -19,6 +19,10 @@ import type { ImageMetadata } from 'astro';
  *
  * `hover="colour"` (the Summit page's past partners) shows each logo in its
  * own colours while the pointer is over it, rather than only darkening it.
+ *
+ * A logo with an `href` links to the organisation's website in a new tab.
+ * Its colours then also show on keyboard focus, so the change is not
+ * hover-only (§11).
  */
 interface Logo {
   name: string;
@@ -26,6 +30,7 @@ interface Logo {
   width: number;
   tone: 'grey' | 'black';
   newRow: boolean;
+  href?: string | undefined;
 }
 
 interface Props {
@@ -54,16 +59,34 @@ for (const logo of logos) {
                 class:list={['logo-cloud__mark', logo.tone === 'black' && 'logo-cloud__mark--black']}
                 style={`--w: ${logo.width}px`}
               >
-                {logo.image ? (
-                  <Image
-                    src={logo.image}
-                    alt={logo.name}
-                    widths={[logo.width, logo.width * 2]}
-                    sizes={`${logo.width}px`}
-                    loading="lazy"
-                  />
+                {logo.href ? (
+                  <a class="logo-cloud__link" href={logo.href} target="_blank" rel="noopener">
+                    {logo.image ? (
+                      <Image
+                        src={logo.image}
+                        alt={logo.name}
+                        widths={[logo.width, logo.width * 2]}
+                        sizes={`${logo.width}px`}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span class="logo-cloud__name">{logo.name}</span>
+                    )}
+                  </a>
                 ) : (
-                  <span class="logo-cloud__name">{logo.name}</span>
+                  <>
+                    {logo.image ? (
+                      <Image
+                        src={logo.image}
+                        alt={logo.name}
+                        widths={[logo.width, logo.width * 2]}
+                        sizes={`${logo.width}px`}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span class="logo-cloud__name">{logo.name}</span>
+                    )}
+                  </>
                 )}
               </li>
             ))}
@@ -136,6 +159,18 @@ for (const logo of logos) {
     transition-property: opacity, filter;
   }
 
+  .logo-cloud__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .logo-cloud__link:focus-visible :global(img) {
+    opacity: 0.95;
+  }
+
+  .logo-cloud--colour .logo-cloud__link:focus-visible :global(img),
   .logo-cloud--colour .logo-cloud__mark:hover :global(img) {
     filter: none;
     mix-blend-mode: normal;

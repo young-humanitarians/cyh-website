@@ -148,6 +148,8 @@ const cloudLogo = ({ image }: SchemaContext) =>
     tone: z.enum(['grey', 'black']).default('grey'),
     /** Start a new row with this logo. */
     newRow: z.boolean().default(false),
+    /** The organisation's website; the logo links there when set. */
+    href: optionalText,
   });
 
 /**

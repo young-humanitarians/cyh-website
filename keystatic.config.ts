@@ -153,6 +153,10 @@ const cloudLogos = (nameLabel: string, nameDescription: string) =>
         defaultValue: 'grey',
       }),
       newRow: fields.checkbox({ label: 'Start a new row with this logo' }),
+      href: fields.text({
+        label: 'Website',
+        description: 'Optional. A full https:// address; the logo links there, opening in a new tab.',
+      }),
     }),
     { label: 'Logos', itemLabel: (props) => props.fields.name.value || 'Logo' },
   );
