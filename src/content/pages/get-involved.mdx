@@ -13,7 +13,9 @@ hero:
 # Three sections, each in the floating menu and in the header's Get
 # Involved menu (there labelled As a volunteer, As a partner, As a donor).
 # Volunteer is the volunteer block (introduction, team quiz, team cards);
-# Donate still carries a visible "awaiting its new text" line.
+# Donate still carries a visible "awaiting its new text" line, with placeholder
+# payment buttons (Twint, PayPal, Apple Pay, Google Pay) that link to #donate
+# until the real payment links exist.
 sideNav:
   - label: Volunteer
     anchor: volunteer
@@ -361,4 +363,17 @@ sections:
       heading: Donate
       body:
         - This section is awaiting its new text.
+      actions:
+        - label: Twint
+          href: "#donate"
+          tier: primary
+        - label: PayPal
+          href: "#donate"
+          tier: primary
+        - label: Apple Pay
+          href: "#donate"
+          tier: primary
+        - label: Google Pay
+          href: "#donate"
+          tier: primary
 ---

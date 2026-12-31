@@ -6,6 +6,8 @@ import { inline } from '~/lib/inline';
 import { href } from '~/lib/urls';
 import { getSiteSettings } from '~/lib/site';
 import type { Block } from '~/lib/blocks';
+import quizArtSvg from '~/assets/animations/cyh-quiz-intro.svg?raw';
+import quizArtDrawing from '~/assets/animations/cyh-quiz-intro-drawing.png';
 
 /**
  * Volunteering on Get Involved, in three sections:
@@ -37,6 +39,9 @@ const { theme, anchor, heading, intro, body, apply, explore, quiz, teams } = blo
 const settings = await getSiteSettings();
 const readMore = settings.ui.readMore;
 const readLess = settings.ui.readLess;
+// The quiz illustration, inlined so its own animation runs and can be replayed;
+// its drawing is served as a file rather than embedded in every page.
+const quizArt = quizArtSvg.replace('cyh-quiz-intro-drawing.png', quizArtDrawing.src);
 
 // Only what the script needs; the full descriptions stay in the cards.
 const data = {
@@ -81,6 +86,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         <div class="vq__intro">
           <h2 id={`${quiz.anchor}-heading`} class="vq__title" data-stage-heading tabindex="-1">{quiz.heading}</h2>
           {quiz.intro && <p class="vq__lead" set:html={inline(quiz.intro)} />}
+          <div class="vq__art" data-quiz-art set:html={quizArt} />
           <button type="button" class="button" data-action="start" hidden><ArrowRight text={quiz.start} /></button>
           {quiz.meta && <p class="vq__fine" data-js-only hidden>{quiz.meta}</p>}
           {quiz.noscript && <noscript><p>{quiz.noscript}</p></noscript>}
@@ -341,6 +347,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     const view = root.querySelector<HTMLElement>('[data-quiz]');
     const source = root.querySelector('[data-quiz-data]');
     if (!view || !source?.textContent) return;
+    // The landing illustration is kept as one node and put back into each
+    // redrawn landing screen. It plays when it comes into view, and again
+    // only after it has fully left the viewport (no loop while visible).
+    const art = view.querySelector<HTMLElement>('[data-quiz-art]');
+    const artSvg = art?.querySelector('svg');
+    if (artSvg && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      new IntersectionObserver((entries) => {
+        for (const entry of entries) artSvg.classList.toggle('qi-rest', !entry.isIntersecting);
+      }).observe(art!);
+    }
     const data = JSON.parse(source.textContent) as {
       questions: Question[];
       teams: Team[];
@@ -388,6 +404,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
           `<button type="button" class="button" data-action="start">${withArrow(text.start, 'right')}</button>` +
           (text.meta ? `<p class="vq__fine">${esc(text.meta)}</p>` : '') +
           `<a class="vq__text" href="#${esc(data.teamsAnchor)}" data-team-jump>${withArrow(text.exploreTeams, 'down')}</a></div>`;
+        if (art) view!.querySelector('[data-action="start"]')?.before(art);
       } else if (step < N) {
         const q = questions[step]!;
         const selected = answers[step];
@@ -614,6 +631,18 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   .vq__intro .button {
     margin-block-start: var(--s-2);
+  }
+
+  .vol .vq__art svg {
+    display: block;
+    inline-size: 220px;
+    block-size: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .vol .vq__art svg {
+      inline-size: 260px;
+    }
   }
 
   .vq__fine {
