@@ -233,7 +233,7 @@ const sectionsField = fields.array(
         { label: 'Media logos (“Featured in”)', value: 'press' },
         { label: 'Partners side by side', value: 'partnerColumns' },
         { label: 'Key facts (date, venue, theme)', value: 'facts' },
-        { label: 'Summit edition (Previous Editions)', value: 'summitEdition' },
+        { label: 'Summit edition (Past Editions)', value: 'summitEdition' },
         { label: 'Partnering, with past partners’ logos', value: 'partnerHighlight' },
         { label: 'Text with illustrations', value: 'narrative' },
         { label: 'Call to action', value: 'cta' },

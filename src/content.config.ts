@@ -863,7 +863,7 @@ const block = ({ image }: SchemaContext) =>
     }),
 
     /**
-     * One edition of the Young Humanitarian Summit on the Previous Editions
+     * One edition of the Young Humanitarian Summit on the Past Editions
      * page: the title, its theme, dates and place, an introduction beside a
      * photo, and five subsections that open one by one (speakers, programme,
      * recap video, photo gallery, partners). The subsections' content is
