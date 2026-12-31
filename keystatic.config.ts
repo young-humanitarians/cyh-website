@@ -874,6 +874,29 @@ const sectionsField = fields.array(
             itemLabel: (props) => props.fields.name.value || 'Speaker',
           },
         ),
+        recap: fields.object(
+          {
+            title: fields.text({
+              label: 'Video title',
+              description: 'For screen readers, e.g. Young Humanitarian Summit 2026 — Recap Video.',
+            }),
+            video: fields.text({
+              label: 'Video file',
+              description: 'e.g. /videos/yhs-2026-recap.webm, from public/videos/. When set, it replaces the embed below.',
+            }),
+            videoFallback: fields.text({
+              label: 'Fallback video file (MP4)',
+              description: 'Needed when the video file is a WebM in AV1: older Safari cannot play those.',
+            }),
+            embed: fields.url({
+              label: 'Embedded player',
+              description: 'Until there is a video file: the embed address of the hosted video, e.g. https://www.linkedin.com/embed/feed/update/…',
+            }),
+            link: fields.url({ label: 'Link to the video', description: 'Where the video is hosted, e.g. the LinkedIn post.' }),
+            linkLabel: fields.text({ label: 'Link text', description: 'e.g. Watch on LinkedIn.' }),
+          },
+          { label: 'Recap Video', description: 'Leave empty and the subsection says it is still to come.' },
+        ),
       }),
 
       facts: fields.object({

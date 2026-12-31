@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Placeholder from '~/components/Placeholder.astro';
 import SpeakerCarousel from '~/components/SpeakerCarousel.astro';
+import RecapVideo from '~/components/RecapVideo.astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
 import type { Block } from '~/lib/blocks';
@@ -16,8 +17,9 @@ import type { Block } from '~/lib/blocks';
  * other, so they work with keyboard and touch without script, and look like
  * the CYH Lab's rows (InitiativeBlock.astro). Their names come from `ui` in
  * site.yaml. Speakers & Moderators shows the edition's `speakers` as a
- * portrait row (SpeakerCarousel.astro) once any are listed. The rest
- * (workshop cards, recap video, photo gallery, partner logos) is added
+ * portrait row (SpeakerCarousel.astro) once any are listed, and Recap Video
+ * the edition's `recap` (RecapVideo.astro). The rest (workshop cards, photo
+ * gallery, partner logos) is added
  * edition by edition; until then each says it is still to come.
  *
  * Editions follow each other newest first, on white, with a rule between
@@ -29,7 +31,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { theme, anchor, heading, subheading, meta, body, image, imageAlt, placeholder, speakers } = block;
+const { theme, anchor, heading, subheading, meta, body, image, imageAlt, placeholder, speakers, recap } = block;
 const { ui } = await getSiteSettings();
 const headingId = anchor ? `${anchor}-heading` : undefined;
 const zoomId = `${anchor ?? 'edition'}-photo`;
@@ -116,6 +118,8 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
               <div class="edition__row-body">
                 {key === 'speakers' && speakers.length > 0 ? (
                   <SpeakerCarousel speakers={speakers} label={title} />
+                ) : key === 'video' && (recap?.video || recap?.embed || recap?.link) ? (
+                  <RecapVideo {...recap} />
                 ) : (
                   <p class="edition__empty">{ui.editionEmpty}</p>
                 )}

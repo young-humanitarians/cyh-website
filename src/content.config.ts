@@ -894,6 +894,23 @@ const block = ({ image }: SchemaContext) =>
             }),
           )
           .default([]),
+        /**
+         * Recap Video. A video file in public/videos/ (`video`, with an MP4
+         * `videoFallback` for a WebM in AV1) takes precedence; until there is
+         * one, `embed` shows a hosted player (e.g. LinkedIn) and `link` opens
+         * the video where it is hosted.
+         */
+        recap: z
+          .object({
+            title: optionalText,
+            video: optionalText,
+            videoFallback: optionalText,
+            /* Keystatic saves an empty URL field as null. */
+            embed: z.preprocess((value) => (value === '' || value === null ? undefined : value), z.string().optional()),
+            link: z.preprocess((value) => (value === '' || value === null ? undefined : value), z.string().optional()),
+            linkLabel: optionalText,
+          })
+          .optional(),
       }),
     }),
 

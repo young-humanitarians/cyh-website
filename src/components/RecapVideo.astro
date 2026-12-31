@@ -1,0 +1,119 @@
+---
+import ArrowUpRight from '~/components/ArrowUpRight.astro';
+import { href } from '~/lib/urls';
+
+/**
+ * A Summit edition's recap video (Previous Editions page, Recap Video).
+ *
+ * With a `video` file from public/videos/ it plays from the site itself,
+ * with native controls, never autoplaying. Until there is one, `embed` shows
+ * the hosted player (for 2026, the LinkedIn post), and `link` opens the
+ * video where it is hosted; the link is also the fallback when a browser
+ * blocks the embed or runs without JavaScript.
+ *
+ * As with the YouTube videos (VideoEmbed.astro), nothing is requested from
+ * the host until the reader asks for it: the player is kept in a <template>
+ * and only put on the page once it comes into view, i.e. once its
+ * subsection has been opened. It doesn't autoplay.
+ *
+ * Centred, at most 504px wide (LinkedIn's embed size), keeping that shape on
+ * narrower screens.
+ */
+interface Props {
+  title?: string | undefined;
+  video?: string | undefined;
+  videoFallback?: string | undefined;
+  embed?: string | undefined;
+  link?: string | undefined;
+  linkLabel?: string | undefined;
+}
+
+const { title, video, videoFallback, embed, link, linkLabel } = Astro.props;
+const type = (file: string) => (file.endsWith('.webm') ? 'video/webm' : 'video/mp4');
+---
+
+<div class="recap" data-recap>
+  {
+    video ? (
+      <video class="recap__video" controls preload="metadata" playsinline aria-label={title}>
+        <source src={href(video)} type={type(video)} />
+        {videoFallback && <source src={href(videoFallback)} type={type(videoFallback)} />}
+      </video>
+    ) : (
+      embed && (
+        <div class="recap__frame" data-recap-frame>
+          <template data-recap-player>
+            <iframe src={embed} width="504" height="399" title={title} allowfullscreen />
+          </template>
+        </div>
+      )
+    )
+  }
+  {
+    link && !video && (
+      <a class="recap__link" href={link} target="_blank" rel="noopener noreferrer">
+        {linkLabel ?? link}
+        <ArrowUpRight />
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .recap {
+    width: 100%;
+    max-width: 504px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .recap__frame,
+  .recap__video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 504 / 399;
+  }
+
+  .recap__frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .recap__video {
+    aspect-ratio: auto;
+    background: var(--c-black);
+  }
+
+  /* The site's text links: red, 500, underlined on hover. */
+  .recap__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-block-start: var(--s-4);
+    color: var(--c-link);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .recap__link:hover {
+    color: var(--c-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>
+
+<script>
+  /* Put each hosted player on the page once it comes into view. */
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const frame = entry.target as HTMLElement;
+      const player = frame.querySelector<HTMLTemplateElement>('[data-recap-player]');
+      if (player) frame.replaceChildren(player.content.cloneNode(true));
+      observer.unobserve(frame);
+    }
+  });
+  document.querySelectorAll('[data-recap-frame]').forEach((frame) => observer.observe(frame));
+</script>
