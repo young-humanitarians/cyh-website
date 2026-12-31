@@ -9,7 +9,10 @@ import { getSiteSettings } from '~/lib/site';
  * and as wide as its shape makes it, the one shown centred with the edges
  * of its neighbours either side, a plain red arrow outside the row on each
  * side, and a count below. The row slides smoothly when an arrow is pressed
- * (instantly with reduced motion), and also scrolls by swipe or trackpad.
+ * (instantly with reduced motion), and also scrolls by swipe or trackpad,
+ * or by dragging it with a mouse, after which it settles on the photo
+ * nearest the middle (or the next one, after a long enough drag). A drag
+ * doesn't open the photo it started on.
  * Clicking a photo opens it whole in a pop-up with arrows of its own, where
  * photos fade into each other.
  *
@@ -140,6 +143,58 @@ const fill = (text: string, n: number) => text.replace('{n}', String(n)).replace
     );
     show(0);
 
+    // Click and drag with a mouse to scroll; touch and pen scroll natively.
+    // Snapping is off while dragging, so the row follows the pointer.
+    const DRAG_THRESHOLD = 6;
+    const DRAG_TO_NEXT = 40;
+    let pressed = false;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let dragStartAt = 0;
+    slides.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || total < 2) return;
+      pressed = true;
+      dragging = false;
+      dragStartX = event.clientX;
+      dragStartScroll = slides.scrollLeft;
+      dragStartAt = at();
+    });
+    slides.addEventListener('pointermove', (event) => {
+      if (!pressed) return;
+      const dx = event.clientX - dragStartX;
+      if (!dragging && Math.abs(dx) < DRAG_THRESHOLD) return;
+      if (!dragging) {
+        dragging = true;
+        slides.setPointerCapture(event.pointerId);
+        root.classList.add('is-dragging');
+      }
+      slides.scrollLeft = dragStartScroll - dx;
+    });
+    const endDrag = (event: PointerEvent) => {
+      if (dragging) {
+        root.classList.remove('is-dragging');
+        const dx = event.clientX - dragStartX;
+        const nearest = at();
+        // A long drag that hasn't reached the next photo's middle still moves one on.
+        go(nearest === dragStartAt && Math.abs(dx) >= DRAG_TO_NEXT ? dragStartAt + (dx < 0 ? 1 : -1) : nearest);
+        // The click that ends a drag (it comes right after pointerup) doesn't
+        // open the photo under the pointer; any later click does.
+        slides.addEventListener('click', swallow, { capture: true });
+        window.setTimeout(() => slides.removeEventListener('click', swallow, { capture: true }), 0);
+      }
+      pressed = false;
+      dragging = false;
+    };
+    const swallow = (click: Event) => {
+      click.stopPropagation();
+      click.preventDefault();
+    };
+    slides.addEventListener('pointerup', endDrag);
+    slides.addEventListener('pointercancel', endDrag);
+    // Stop the browser dragging the photo itself.
+    slides.addEventListener('dragstart', (event) => event.preventDefault());
+
     // -- the enlarged photo --
     const zoom = root.querySelector<HTMLDialogElement>('[data-pc-zoom]')!;
     const zoomImg = zoom.querySelector<HTMLImageElement>('[data-pc-zoom-img]')!;
@@ -210,6 +265,16 @@ const fill = (text: string, n: number) => text.replace('{n}', String(n)).replace
    * position: relative so the photos' offsets, which the script uses to
    * centre them, count from the row.
    */
+  .pc.is-dragging .pc__slides {
+    scroll-snap-type: none;
+  }
+
+  .pc.is-dragging .pc__slides,
+  .pc.is-dragging .pc__slides * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
   .pc__slides {
     grid-column: 2;
     position: relative;
