@@ -202,9 +202,19 @@ const subsections = [
   }
 
   /* A credit under the Photo Gallery, small, as under the Past Events photos. */
+  /* Lined up with the left edge of the photo row, past the arrow
+     (PhotoCarousel.astro: a 2.75rem arrow and a --s-1 gap); on phones the
+     arrows sit below the row, so it starts at the edge. */
   .edition__credit {
     margin: var(--s-3) 0 0;
+    padding-inline-start: calc(2.75rem + var(--s-1));
     font-size: var(--t-sm);
+  }
+
+  @media (max-width: 30rem) {
+    .edition__credit {
+      padding-inline-start: 0;
+    }
   }
 
   /* -- the five subsections, as the CYH Lab's rows -- */
