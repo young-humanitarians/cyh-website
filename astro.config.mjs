@@ -128,12 +128,11 @@ export default defineConfig({
     {
       // Body face, matching the live site. Weight 300 is the default body
       // weight; 400 is the meta weight; 500 is the button and emphasis
-      // weight. 600 is for one thing only, Summit in the main menu, at the
-      // owner's request. See docs/design-rules.md §4 and §6.
+      // weight. See docs/design-rules.md §4 and §6.
       provider: fontProviders.google(),
       name: 'Poppins',
       cssVariable: '--font-body',
-      weights: [300, 400, 500, 600],
+      weights: [300, 400, 500],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['Segoe UI', 'Helvetica Neue', 'Arial', 'sans-serif'],

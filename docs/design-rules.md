@@ -185,9 +185,6 @@ Notes that matter:
 
 - **Body weight is 300 (Light), not 400.** Poppins 300 at 1.8 line height is
   what gives the site its airy feel. Loading only 400+ changes the design.
-- **One exception, Poppins 600:** "Summit" in the main menu, which the owner
-  wanted to stand out more than 500 allows (December 2026). The weight is
-  loaded for that label alone; use 500 for emphasis everywhere else.
 - **Heading line height is 1.4 and tracking is 0.** Headings are *not* tight.
   Do not apply negative letter-spacing.
 - `acumin-pro` is served via Adobe Fonts (Typekit kit `xCg1Gr1ce00…`), licensed
