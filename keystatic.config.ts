@@ -1952,6 +1952,7 @@ export default config({
               description:
                 'Leave empty for a folder that only opens a sub-menu. With a sub-menu as well, the label links to the page and the sub-menu opens beside it.',
             }),
+            bold: fields.checkbox({ label: 'Bold', description: 'Set this label in the heavier weight, to make it stand out in the menu.' }),
             children: fields.array(
               fields.object({
                 ...linkFields,

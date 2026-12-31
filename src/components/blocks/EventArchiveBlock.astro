@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Section from '~/components/Section.astro';
 import { inline } from '~/lib/inline';
+import { href, isExternal } from '~/lib/urls';
 import { getSiteSettings } from '~/lib/site';
 import { archiveEvents } from '~/lib/events';
 import type { Block } from '~/lib/blocks';
@@ -135,7 +136,11 @@ const yearOf = (title: string) => title.match(/(\d{4})\s*$/)?.[1] ?? '';
               <h3 class="ea__title">{event.title}</h3>
               {event.summary && <p class="ea__summary" set:html={inline(event.summary)} />}
               {event.editionUrl ? (
-                <a class="ea__more" href={event.editionUrl} target="_blank" rel="noopener">
+                <a
+                  class="ea__more"
+                  href={href(event.editionUrl)}
+                  {...(isExternal(event.editionUrl) ? { target: '_blank', rel: 'noopener' } : {})}
+                >
                   {editionLabel.replace('{year}', yearOf(event.title))}
                 </a>
               ) : (
@@ -378,7 +383,7 @@ const yearOf = (title: string) => title.match(/(\d{4})\s*$/)?.[1] ?? '';
 
   .ea__filter:hover {
     border-color: var(--c-red);
-    color: var(--c-red-dark);
+    color: var(--c-red);
   }
 
   .ea__filter[aria-pressed='true'] {

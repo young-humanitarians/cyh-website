@@ -64,7 +64,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
                    * opens on hover or focus as a folder's does.
                    */
                   <a
-                    class="site-nav__link"
+                    class:list={['site-nav__link', item.bold && 'site-nav__link--bold']}
                     href={href(item.href)}
                     aria-current={isCurrent(path, item.href) ? 'page' : undefined}
                     data-active={active ? '' : undefined}
@@ -80,7 +80,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
                    */
                   <button
                     type="button"
-                    class="site-nav__link site-nav__folder"
+                    class:list={['site-nav__link', 'site-nav__folder', item.bold && 'site-nav__link--bold']}
                     data-active={active ? '' : undefined}
                     data-nav-folder
                   >
@@ -296,6 +296,12 @@ const { navigation, ui, siteName, logoAlt } = settings;
   .site-nav__link {
     font-size: var(--t-body);
     padding-block: var(--s-2);
+  }
+
+  /* A label marked bold in the menu settings (Summit): 500, the
+     heaviest weight the rule book allows. */
+  .site-nav__link--bold {
+    font-weight: 500;
   }
 
   .site-nav__sublink {

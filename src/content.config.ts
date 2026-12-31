@@ -1401,6 +1401,8 @@ const settings = defineCollection({
       z.object({
         label: z.string(),
         href: optionalText,
+        /** Set the label in the heavier weight (Summit). */
+        bold: z.boolean().default(false),
         /** Sub-menu entries; each can list its own sections (anchor links), shown indented. */
         children: z
           .array(link.extend({ children: z.array(link).default([]) }))

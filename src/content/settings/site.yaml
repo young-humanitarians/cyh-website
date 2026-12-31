@@ -42,9 +42,26 @@ navigation:
             href: /initiatives-new#events
           - label: Past Events
             href: /initiatives-new#past-events
+  # The new Summit pages. /summit and the five /summit-<year> pages keep
+  # their routes, under Placeholders, while these are written (December
+  # 2026).
   - label: Summit
-    href: /summit
-    children: []
+    href: /summit-new
+    bold: true
+    children:
+      - label: Young Humanitarian Summit 2027
+        href: /summit-new
+      - label: Previous Editions
+        href: /previous-editions
+        children:
+          - label: '2026'
+            href: /previous-editions#summit-2026
+          - label: '2025'
+            href: /previous-editions#summit-2025
+          - label: '2024'
+            href: /previous-editions#summit-2024
+          - label: '2023'
+            href: /previous-editions#summit-2023
   - label: Impact
     href: /impact
     children: []
@@ -96,18 +113,20 @@ navigation:
             href: /humanitarian-wayfinder
           - label: Podcast (old)
             href: /podcast
-      - label: Summit by year
-        href: /summit-2027
+      - label: Old Summit pages
+        href: /summit
         children:
-          - label: Summit 2027
+          - label: Summit (old)
+            href: /summit
+          - label: Summit 2027 (old)
             href: /summit-2027
-          - label: Summit 2026
+          - label: Summit 2026 (old)
             href: /summit-2026
-          - label: Summit 2025
+          - label: Summit 2025 (old)
             href: /summit-2025
-          - label: Summit 2024
+          - label: Summit 2024 (old)
             href: /summit-2024
-          - label: Summit 2023
+          - label: Summit 2023 (old)
             href: /summit-2023
 
 social:
