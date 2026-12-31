@@ -14,8 +14,10 @@ hero:
 # Involved menu (there labelled As a volunteer, As a partner, As a donor).
 # Volunteer is the volunteer block (introduction, team quiz, team cards);
 # Donate still carries a visible "awaiting its new text" line, with placeholder
-# payment buttons (Twint, PayPal, Apple Pay, Google Pay) that link to #donate
-# until the real payment links exist.
+# payment buttons (Twint, PayPal, Apple Pay, Google Pay), shown as their
+# official logos, that link to #donate until the real payment links exist.
+# Apple and Google allow their marks only where the method is accepted:
+# link them (or remove them) before this page goes live.
 sideNav:
   - label: Volunteer
     anchor: volunteer
@@ -330,7 +332,7 @@ sections:
       heading: Partner with us
       items:
         - heading: "As a Summit partner"
-          image: ../../assets/pages/get-involved/cyh-partner-summit-partner.webp
+          image: ../../assets/pages/get-involved/cyh-partner-summit.webp
           text: "Help bring the next generation and the humanitarian world together at the Young Humanitarian Summit."
           link:
             label: "Read more about the Summit"
@@ -367,13 +369,17 @@ sections:
         - label: Twint
           href: "#donate"
           tier: primary
+          logo: /images/logos/payments/twint.svg
         - label: PayPal
           href: "#donate"
           tier: primary
+          logo: /images/logos/payments/paypal.svg
         - label: Apple Pay
           href: "#donate"
           tier: primary
+          logo: /images/logos/payments/apple-pay.svg
         - label: Google Pay
           href: "#donate"
           tier: primary
+          logo: /images/logos/payments/google-pay.svg
 ---

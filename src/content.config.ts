@@ -40,6 +40,12 @@ const action = z.object({
   label: z.string(),
   href: z.string(),
   tier: actionTier,
+  /**
+   * A logo shown in place of the label, in its own colours (e.g. a payment
+   * method's official mark): a path under public/images/logos/. The label
+   * becomes its alt text. See ActionRow.astro.
+   */
+  logo: z.preprocess((value) => (value === '' || value === null ? undefined : value), z.string().optional()),
 });
 
 /**

@@ -39,6 +39,13 @@ const actionArray = (label = 'Buttons') =>
         ],
         defaultValue: 'primary',
       }),
+      logo: fields.image({
+        label: 'Logo (optional)',
+        description:
+          'Shows this logo in its own colours instead of the button, e.g. a payment method’s official mark. The link text becomes its description for screen readers. SVG works best.',
+        directory: 'public/images/logos',
+        publicPath: '/images/logos/',
+      }),
     }),
     { label, itemLabel: (props) => props.fields.label.value || 'Button' },
   );

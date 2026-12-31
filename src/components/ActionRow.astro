@@ -39,6 +39,15 @@ const TIER_CLASS = {
         // mailto: and tel: hand off to another app; a new tab would be left empty.
         // A #section link stays on this page.
         const external = isExternal(action.href) && !/^(mailto|tel):|^#/i.test(action.href);
+        // A logo button: the logo alone, in its own colours, all at one height.
+        const logo = 'logo' in action && typeof action.logo === 'string' ? action.logo : undefined;
+        if (logo) {
+          return (
+            <a class="logo-button" href={href(action.href)} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+              <img src={href(logo)} alt={action.label} />
+            </a>
+          );
+        }
         return (
           <a
             class:list={['button', TIER_CLASS[tier]]}
@@ -63,5 +72,23 @@ const TIER_CLASS = {
 <style>
   .button-row--center {
     justify-content: center;
+  }
+
+  /* Logos (e.g. payment marks) share one height; each keeps its own width. */
+  .logo-button {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+  }
+
+  .logo-button img {
+    display: block;
+    block-size: 2.5rem;
+    inline-size: auto;
+  }
+
+  .logo-button:focus-visible {
+    outline: 2px solid var(--c-fg);
+    outline-offset: 4px;
   }
 </style>
