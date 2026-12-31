@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import Section from '~/components/Section.astro';
+import { inline } from '~/lib/inline';
+import { href } from '~/lib/urls';
+import type { Block } from '~/lib/blocks';
+
+/**
+ * Routes: equal, borderless columns, each a heading, a drawing about 120px
+ * high, a short text, an optional text link and a button. On wider screens
+ * the columns share their rows (subgrid), so headings, drawings and buttons
+ * line up across them even when one column has no link; on phones they stack
+ * and the empty rows go away. Brief: the owner's Partner section handoff
+ * (December 2026).
+ */
+interface Props {
+  block: Block<'routes'>;
+}
+
+const { block } = Astro.props;
+const { theme, anchor, heading, intro, items } = block;
+---
+
+<Section theme={theme} anchor={anchor} heading={heading} intro={intro}>
+  <ul class="routes" role="list">
+    {items.map((item) => (
+      <li class="routes__item">
+        <h3 class="routes__heading">{item.heading}</h3>
+        <div class="routes__art">
+          {item.image && (
+            <Image src={item.image} alt={item.alt ?? ''} widths={[160, 320]} sizes="160px" class="routes__img" />
+          )}
+        </div>
+        <p class="routes__text" set:html={item.text ? inline(item.text) : ''} />
+        <p class="routes__link">
+          {item.link?.label && item.link.href && <a href={href(item.link.href)}>{item.link.label}</a>}
+        </p>
+        <div class="routes__action">
+          {item.action?.label && item.action.href && (
+            <a class="button" href={href(item.action.href)}>{item.action.label}</a>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .routes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .routes__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-4);
+    text-align: center;
+  }
+
+  .routes__heading {
+    margin: 0;
+    font-size: var(--t-h4);
+  }
+
+  .routes__img {
+    display: block;
+    block-size: 120px;
+    inline-size: auto;
+  }
+
+  .routes__text,
+  .routes__link {
+    margin: 0;
+  }
+
+  /* An empty slot only holds a row open on wider screens. */
+  .routes__text:empty,
+  .routes__link:empty,
+  .routes__action:empty,
+  .routes__art:empty {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .routes {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: var(--s-7);
+      row-gap: 0;
+    }
+
+    .routes__item {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      align-items: start;
+      justify-items: center;
+      row-gap: var(--s-4);
+    }
+
+    .routes__text:empty,
+    .routes__link:empty,
+    .routes__action:empty,
+    .routes__art:empty {
+      display: block;
+    }
+
+    .routes__text {
+      max-inline-size: 22rem;
+    }
+
+    .routes__action {
+      align-self: end;
+      margin-block-start: var(--s-3);
+    }
+  }
+</style>

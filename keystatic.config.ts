@@ -237,6 +237,7 @@ const sectionsField = fields.array(
         { label: 'Summit edition (Previous Editions)', value: 'summitEdition' },
         { label: 'Partnering, with past partners’ logos', value: 'partnerHighlight' },
         { label: 'Text with illustrations', value: 'narrative' },
+        { label: 'Routes (columns with drawing, text, link and button)', value: 'routes' },
         { label: 'Volunteer (introduction, team quiz, team cards)', value: 'volunteer' },
         { label: 'Call to action', value: 'cta' },
       ],
@@ -1605,6 +1606,35 @@ const sectionsField = fields.array(
         ),
         citations: citationsField(),
       }),
+      routes: fields.object({
+        ...sectionBase,
+        items: fields.array(
+          fields.object({
+            heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+            image: fields.image({
+              label: 'Illustration',
+              description: 'A transparent drawing, shown about 120px high between the heading and the text.',
+              directory: 'src/assets/pages',
+              publicPath: '../../assets/pages/',
+            }),
+            alt: fields.text({ label: 'Illustration alt text', description: 'Leave empty if the drawing only decorates the heading.' }),
+            text: fields.text({ label: 'Text', multiline: true }),
+            link: fields.object(
+              {
+                label: fields.text({ label: 'Link text' }),
+                href: fields.text({ label: 'Link target', description: 'e.g. /summit-new or /initiatives-new#cyh-lab.' }),
+              },
+              { label: 'Text link (optional)', description: 'Leave both empty for no link.' },
+            ),
+            action: fields.object(
+              { ...linkFields, tier: fields.select({ label: 'Button style', options: [{ label: 'Primary (filled)', value: 'primary' }], defaultValue: 'primary' }) },
+              { label: 'Button', description: 'For an email with a subject: mailto:info@young-humanitarians.ch?subject=Your%20subject' },
+            ),
+          }),
+          { label: 'Columns', itemLabel: (props) => props.fields.heading.value || 'Column' },
+        ),
+      }),
+
       volunteer: fields.object({
         ...sectionBase,
         body: paragraphArray(),

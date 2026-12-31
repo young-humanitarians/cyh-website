@@ -1269,6 +1269,31 @@ const block = ({ image }: SchemaContext) =>
      * expandable cards. Three sections in one block, because the quiz's
      * results open the cards. See VolunteerBlock.astro.
      */
+    /**
+     * Routes: equal columns, each a heading, a small illustration, a short
+     * text, an optional text link and a button. Borderless and centred; the
+     * Partner section of Get Involved. See RoutesBlock.astro.
+     */
+    z.object({
+      discriminant: z.literal('routes'),
+      value: z.object({
+        ...blockBase,
+        items: z
+          .array(
+            z.object({
+              heading: z.string(),
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              /** Alt text; leave empty when the drawing only decorates the heading. */
+              alt: optionalText,
+              text: optionalText,
+              link: z.object({ label: z.string(), href: z.string() }).optional(),
+              action: action.optional(),
+            }),
+          )
+          .default([]),
+      }),
+    }),
+
     z.object({
       discriminant: z.literal('volunteer'),
       value: z.object({

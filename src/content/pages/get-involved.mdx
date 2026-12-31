@@ -13,7 +13,7 @@ hero:
 # Three sections, each in the floating menu and in the header's Get
 # Involved menu (there labelled As a volunteer, As a partner, As a donor).
 # Volunteer is the volunteer block (introduction, team quiz, team cards);
-# Partner and Donate still carry a visible "awaiting its new text" line.
+# Donate still carries a visible "awaiting its new text" line.
 sideNav:
   - label: Volunteer
     anchor: volunteer
@@ -321,13 +321,39 @@ sections:
             archetype: "The Strategist"
             result: "You enjoy understanding the bigger picture and making sure ambitious ideas are financially sustainable. Help develop budgets, financial models, and sound financial planning."
             bonus: "Developing budgets and financial plans that keep the organisation sustainable."
-  - discriminant: text
+  - discriminant: routes
     value:
       anchor: partner
       theme: light
-      heading: Partner
-      body:
-        - This section is awaiting its new text.
+      heading: Partner with us
+      items:
+        - heading: "As a Summit partner"
+          image: ../../assets/pages/get-involved/cyh-partner-summit-partner.webp
+          text: "Help bring the next generation and the humanitarian world together at the Young Humanitarian Summit."
+          link:
+            label: "Read more about the Summit"
+            href: "/summit-new"
+          action:
+            label: "Become a partner"
+            href: "mailto:info@young-humanitarians.ch?subject=Young%20Humanitarian%20Summit%20partnership%20enquiry"
+            tier: primary
+        - heading: "On a CYH Lab"
+          image: ../../assets/pages/get-involved/cyh-partner-cyh-lab.webp
+          text: "Activate your organisation\u2019s expertise to help address real humanitarian challenges."
+          link:
+            label: "Read more about the CYH Lab"
+            href: "/initiatives-new#cyh-lab"
+          action:
+            label: "Discuss a CYH Lab"
+            href: "mailto:info@young-humanitarians.ch?subject=CYH%20Lab%20partnership%20enquiry"
+            tier: primary
+        - heading: "In a new way"
+          image: ../../assets/pages/get-involved/cyh-partner-new-way.webp
+          text: "Have something else in mind? Let\u2019s explore what we could achieve together."
+          action:
+            label: "Get in touch"
+            href: "mailto:info@young-humanitarians.ch?subject=Exploring%20a%20partnership%20with%20the%20CYH"
+            tier: primary
   - discriminant: text
     value:
       anchor: donate
