@@ -151,18 +151,60 @@ const linkItems = links?.items ?? [];
     peopleItems.length > 0 && (
       <div class="initiative__people">
         {people?.heading && <h3 class="title-sm">{people.heading}</h3>}
-        <ul class="initiative__people-list" role="list">
-          {peopleItems.map((person) => (
-            <li class="initiative__person">
-              {person.photo && (
-                <Image src={person.photo} alt="" widths={widthsFor(person.photo, [74])} sizes="74px" loading="lazy" />
-              )}
-              <span>
-                <strong>{person.name}</strong>
-                {person.role && <span class="initiative__role">{person.role}</span>}
-              </span>
-            </li>
-          ))}
+        <ul class="initiative__people-list" role="list" data-bio-list>
+          {peopleItems.map((person, index) => {
+            const bioId = `${anchor ?? 'initiative'}-bio-${index + 1}`;
+            const portrait = person.photo && (
+              <Image src={person.photo} alt="" widths={widthsFor(person.photo, [74])} sizes="74px" loading="lazy" />
+            );
+            return (
+              <li class="initiative__person" data-bio={person.bio ? '' : undefined}>
+                {person.bio && portrait ? (
+                  <span class="initiative__portrait" data-bio-trigger>
+                    {portrait}
+                  </span>
+                ) : (
+                  portrait
+                )}
+                <span>
+                  <strong>
+                    {person.bio ? (
+                      <button
+                        type="button"
+                        class="initiative__name"
+                        aria-expanded="false"
+                        aria-controls={bioId}
+                        data-bio-trigger
+                      >
+                        {person.name}
+                      </button>
+                    ) : (
+                      person.name
+                    )}
+                  </strong>
+                  {person.role && <span class="initiative__role">{person.role}</span>}
+                </span>
+                {person.bio && (
+                  <div class="initiative__bio" id={bioId}>
+                    {person.photo && (
+                      <Image
+                        class="initiative__bio-photo"
+                        src={person.photo}
+                        alt=""
+                        widths={widthsFor(person.photo, [64, 128])}
+                        sizes="64px"
+                        loading="lazy"
+                      />
+                    )}
+                    <div>
+                      <strong class="initiative__bio-name">{person.name}</strong>
+                      <p set:html={inline(person.bio)} />
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     )
@@ -200,6 +242,84 @@ const linkItems = links?.items ?? [];
     )
   }
 </Section>
+
+<script>
+  // Lecturer biographies: see the .initiative__bio rules above.
+  const MARGIN = 16;
+  document.querySelectorAll<HTMLElement>('[data-bio-list]').forEach((list) => {
+    const people = [...list.querySelectorAll<HTMLElement>('[data-bio]')];
+    if (people.length === 0) return;
+    list.setAttribute('data-js', '');
+    let timer: number | undefined;
+
+    const place = (person: HTMLElement) => {
+      const bio = person.querySelector<HTMLElement>('.initiative__bio');
+      if (!bio) return;
+      bio.style.insetInlineStart = '0px';
+      bio.removeAttribute('data-place');
+      const row = person.getBoundingClientRect();
+      const width = bio.offsetWidth;
+      const height = bio.offsetHeight;
+      const viewport = document.documentElement.clientWidth;
+      let x = 0;
+      if (row.left + x + width > viewport - MARGIN) x = viewport - MARGIN - width - row.left;
+      if (row.left + x < MARGIN) x = MARGIN - row.left;
+      bio.style.insetInlineStart = `${x}px`;
+      const below = window.innerHeight - row.bottom;
+      if (below < height + MARGIN && row.top > height + MARGIN) bio.setAttribute('data-place', 'above');
+    };
+
+    const close = (person: HTMLElement) => {
+      person.removeAttribute('data-open');
+      person.removeAttribute('data-pinned');
+      person.querySelector('.initiative__name')?.setAttribute('aria-expanded', 'false');
+    };
+
+    const open = (person: HTMLElement, pinned: boolean) => {
+      window.clearTimeout(timer);
+      people.forEach((other) => other !== person && close(other));
+      place(person);
+      person.setAttribute('data-open', '');
+      if (pinned) person.setAttribute('data-pinned', '');
+      person.querySelector('.initiative__name')?.setAttribute('aria-expanded', 'true');
+    };
+
+    people.forEach((person) => {
+      person.querySelectorAll('[data-bio-trigger]').forEach((trigger) => {
+        trigger.addEventListener('pointerenter', (event) => {
+          if ((event as PointerEvent).pointerType === 'mouse') open(person, false);
+        });
+        trigger.addEventListener('click', () => {
+          if (person.hasAttribute('data-pinned')) close(person);
+          else open(person, true);
+        });
+      });
+      person.addEventListener('pointerenter', () => window.clearTimeout(timer));
+      person.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'mouse' || person.hasAttribute('data-pinned')) return;
+        timer = window.setTimeout(() => close(person), 200);
+      });
+      person.querySelector('.initiative__name')?.addEventListener('focus', () => {
+        if (!person.hasAttribute('data-open')) open(person, false);
+      });
+      person.addEventListener('focusout', (event) => {
+        if (!person.contains(event.relatedTarget as Node | null)) close(person);
+      });
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      people.forEach((person) => {
+        if (person.hasAttribute('data-open') && !person.contains(event.target as Node)) close(person);
+      });
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') people.forEach(close);
+    });
+    window.addEventListener('resize', () => {
+      people.forEach((person) => person.hasAttribute('data-open') && place(person));
+    });
+  });
+</script>
 
 <style>
   .initiative {
@@ -447,6 +567,90 @@ const linkItems = links?.items ?? [];
 
   .initiative__role {
     display: block;
+  }
+
+  /*
+   * Biographies (HSG lecturers): the name, underlined with dots, and the
+   * portrait open the same small window. Hover and keyboard focus show it;
+   * a tap or click keeps it open until a second tap, a tap elsewhere or
+   * Escape. The script below places it inside the viewport. Without the
+   * script, hover and focus still show it.
+   */
+  .initiative__person[data-bio] {
+    position: relative;
+  }
+
+  .initiative__portrait {
+    display: block;
+    flex-shrink: 0;
+    line-height: 0;
+    cursor: pointer;
+  }
+
+  .initiative__name {
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .initiative__bio {
+    position: absolute;
+    inset-block-start: calc(100% + var(--s-2));
+    inset-inline-start: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    width: min(380px, calc(100vw - 2rem));
+    padding: var(--s-5);
+    background: var(--c-bg);
+    color: var(--c-fg);
+    border-radius: var(--radius);
+    /* The owner asked for a subtle shadow here (December 2026). */
+    box-shadow: 0 4px 20px rgb(0 0 0 / 0.14);
+    font-size: var(--t-sm);
+    font-weight: 300;
+    line-height: 1.6;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 100ms ease,
+      visibility 100ms ease;
+  }
+
+  .initiative__bio[data-place='above'] {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + var(--s-2));
+  }
+
+  .initiative__people-list:not([data-js]) .initiative__person[data-bio]:is(:hover, :focus-within) .initiative__bio,
+  .initiative__person[data-open] .initiative__bio {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .initiative__person .initiative__bio-photo {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .initiative__bio-name {
+    display: block;
+    font-weight: 500;
+  }
+
+  .initiative__bio p {
+    margin: var(--s-1) 0 0;
   }
 
   @media (min-width: 48rem) {

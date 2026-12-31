@@ -622,6 +622,10 @@ plain monochrome glyphs.
   in a white frame with a soft black shadow (`rgb(0 0 0 / 0.18)`, the one soft
   shadow on the site). They are shown whole, never cropped, and each opens
   larger in a pop-up on click or keyboard. Keep it to this place.
+- **A second soft shadow, at the owner's request (December 2026):** the
+  biography windows of the HSG lecturers on the Initiatives page
+  (`.initiative__bio` in `InitiativeBlock.astro`), `0 4px 20px
+  rgb(0 0 0 / 0.14)`. Keep it to those windows.
 - Images are presented **uncropped and unfiltered** — no duotone, no red
   overlay, no rounded corners on photos.
 - Event thumbnails are **1:1 square**.

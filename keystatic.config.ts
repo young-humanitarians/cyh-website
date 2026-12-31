@@ -550,6 +550,11 @@ const sectionsField = fields.array(
                   directory: 'src/assets/pages',
                   publicPath: '../../assets/pages/',
                 }),
+                bio: fields.text({
+                  label: 'Short biography',
+                  description: 'Optional. A few sentences that open in a small window from the name and the portrait.',
+                  multiline: true,
+                }),
               }),
               { label: 'People', itemLabel: (props) => props.fields.name.value || 'Person' },
             ),

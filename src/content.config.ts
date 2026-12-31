@@ -589,7 +589,15 @@ const block = ({ image }: SchemaContext) =>
           .object({
             heading: optionalText,
             items: z
-              .array(z.object({ name: z.string(), role: optionalText, photo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()) }))
+              .array(
+                z.object({
+                  name: z.string(),
+                  role: optionalText,
+                  photo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+                  /** A short biography, opened from the name and the portrait. */
+                  bio: optionalText,
+                }),
+              )
               .default([]),
           })
           .optional(),
