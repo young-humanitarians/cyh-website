@@ -146,7 +146,7 @@ social:
 newsletter:
   heading: Stay connected.
   description: >-
-    Our newsletter brings you stories of skills in action, upcoming events and Summit updates.
+    Our newsletter brings you stories of skills in action, upcoming events, and Summit updates.
   emailLabel: Email address
   placeholder: Your email address
   buttonLabel: Subscribe
@@ -195,7 +195,7 @@ ui:
   playVideo: Play video
   chartTotal: total
   chartRanges: Chart date range
-  chartExplore: Move your pointer, tap or use left and right arrow keys to explore years.
+  chartExplore: Move your pointer, tap, or use left and right arrow keys to explore years.
   journeyPrevious: Previous step
   journeyNext: Next step
   journeyStep: "{from} to {to}"
@@ -233,7 +233,7 @@ ui:
   logoCarouselPlay: Play the partner logos
   source: Source
   directorySearch: Search the directory
-  directorySearchPlaceholder: Search by name, role or keyword…
+  directorySearchPlaceholder: Search by name, role, or keyword…
   directoryFilterBy: Filter by
   directoryDepartment: Department
   directoryTeam: Team
