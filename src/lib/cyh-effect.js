@@ -6,7 +6,7 @@
  * (cyh-effect.js), unchanged in its camera, brush rendering, timing,
  * registration, colour matching and viewer. Do not tune it here: the
  * registration figures and panel coordinates are measured against the eight
- * supplied images, byte for byte, in src/assets/pages/theory-of-change-new/
+ * supplied images, byte for byte, in src/assets/pages/theory-of-change/
  * cyh-effect/, and the timing was signed off.
  *
  * Adapted for the site in three ways only:

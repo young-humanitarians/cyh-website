@@ -519,12 +519,14 @@ an anchor link closes the menu.
 
 The old pages are out of the menu but keep their routes while the new ones
 are written: the old About pages (`/about-us`, `/team`, `/advisory-board`,
-`/partnerships`, `/theory-of-change`), the old Initiatives pages
+`/partnerships`, `/theory-of-change-old`), the old Initiatives pages
 (`/initiatives` and its five subpages), `/support` (now "As a donor") and
 the Summit years (`/summit-2023` to `/summit-2027`). The new Initiatives
-page is `/initiatives-new` and the new Theory of Change `/theory-of-change-new`,
-until the old ones are retired. Retire nothing until the owner has
-reviewed the new pages.
+page is `/initiatives-new` until the old one is retired. The new Theory
+of Change has taken over `/theory-of-change`; the old one moved to
+`/theory-of-change-old`, its photos to
+`src/assets/pages/theory-of-change-old/`. Retire nothing until the owner
+has reviewed the new pages.
 
 **Section menu.** A long page made of distinct sections (Who We Are, the
 new Initiatives page) can list them (`SectionNav.astro`, the page's
@@ -970,7 +972,7 @@ are the directory's arrow buttons. Without JavaScript every step is listed
 under the stages, and the arrows and hint are hidden. The drawings beside
 the mechanism names are the site's existing Humanitarian Lens and Skill
 Activation icons, cropped close
-(`src/assets/pages/theory-of-change-new/humanitarian-lens.png`,
+(`src/assets/pages/theory-of-change/humanitarian-lens.png`,
 `skill-activation.png`).
 
 **The CYH Effect** on Theory of Change (`EffectBlock.astro`, engine in
@@ -994,7 +996,7 @@ parts of §2 and §4. Don't bring it into line without asking the owner:
 - Its controls are the handoff's: Arial, 12–13px, greys `#555`, `#303030`,
   `#cecece`, `#dedede`, `#ccc`, `#333`, small shadows, a 4px radius. The
   formula's rule is `#dedede`. The viewer has a translucent dark backdrop.
-- The eight images in `src/assets/pages/theory-of-change-new/cyh-effect/`
+- The eight images in `src/assets/pages/theory-of-change/cyh-effect/`
   are served byte for byte (`.src`, never `<Image>`). The engine's
   registration is measured against them, and the canvas reads their pixels.
   Only the four formula icons are chosen in Keystatic; the animation's

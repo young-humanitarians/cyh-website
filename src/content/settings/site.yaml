@@ -23,10 +23,10 @@ navigation:
   # out of the menu, but every one of their pages keeps its route while the
   # new pages are written (December 2026).
   - label: What We Do
-    href: /theory-of-change-new
+    href: /theory-of-change
     children:
       - label: Theory of Change
-        href: /theory-of-change-new
+        href: /theory-of-change
       - label: Initiatives
         href: /initiatives-new
         children:
@@ -87,7 +87,7 @@ navigation:
           - label: Who we are (old)
             href: /about-us
           - label: Theory of Change (old)
-            href: /theory-of-change
+            href: /theory-of-change-old
           - label: Team (old)
             href: /team
           - label: Advisory Board (old)
