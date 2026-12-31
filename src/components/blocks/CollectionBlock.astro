@@ -1,4 +1,6 @@
 ---
+import ArrowRight from '~/components/ArrowRight.astro';
+import ArrowDown from '~/components/ArrowDown.astro';
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
 import ActionRow from '~/components/ActionRow.astro';
@@ -200,7 +202,7 @@ const showPlaceholder =
             <p class="list__links">
               {report.data.file && (
                 <a href={withBase(report.data.file)}>
-                  PDF<span aria-hidden="true"> ↓</span>
+                  PDF&nbsp;<ArrowDown />
                 </a>
               )}
               {report.data.webHref && (
@@ -211,7 +213,7 @@ const showPlaceholder =
                     : {})}
                 >
                   {settings.ui.readMore}
-                  <span aria-hidden="true"> →</span>
+                  &nbsp;<ArrowRight />
                 </a>
               )}
             </p>
@@ -236,7 +238,7 @@ const showPlaceholder =
                   <span set:html={inline(initiative.data.summary)} />
                   <span class="flip__more">
                     {settings.ui.readMore}
-                    <span aria-hidden="true"> →</span>
+                    &nbsp;<ArrowRight />
                   </span>
                 </span>
               </span>

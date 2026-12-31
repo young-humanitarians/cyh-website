@@ -1,4 +1,5 @@
 ---
+import ArrowRight from '~/components/ArrowRight.astro';
 import { Image } from 'astro:assets';
 import Section from '~/components/Section.astro';
 import Placeholder from '~/components/Placeholder.astro';
@@ -356,7 +357,7 @@ const endsInActions =
                       {steps.map((step) => (
                         <div class="jr__step" data-jr-step>
                           <h4 class="jr__title">
-                            {step.from} <span aria-hidden="true">→</span>
+                            {step.from} <ArrowRight />
                             <span class="visually-hidden">to</span> {step.to}
                           </h4>
                           <div class="jr__explain">

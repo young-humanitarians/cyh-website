@@ -1,4 +1,5 @@
 ---
+import ArrowRight from '~/components/ArrowRight.astro';
 import Section from '~/components/Section.astro';
 import LogoCloud from '~/components/LogoCloud.astro';
 import Placeholder from '~/components/Placeholder.astro';
@@ -46,7 +47,7 @@ const linkAttrs = (target: string) =>
           {links.map((link) => (
             <li>
               <a href={href(link.href)} {...linkAttrs(link.href)}>
-                {link.label}&nbsp;<span aria-hidden="true">→</span>
+                {link.label}&nbsp;<ArrowRight />
               </a>
             </li>
           ))}

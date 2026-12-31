@@ -1,4 +1,5 @@
 ---
+import ArrowRight from '~/components/ArrowRight.astro';
 import LogoCloud from '~/components/LogoCloud.astro';
 import { href, isExternal } from '~/lib/urls';
 import { inline } from '~/lib/inline';
@@ -42,7 +43,7 @@ const linkAttrs = link && isExternal(link.href) ? { target: '_blank', rel: 'noop
       hasLink && link && (
         <p class="press__more">
           <a href={isExternal(link.href) ? link.href : href(link.href)} {...linkAttrs}>
-            {link.label} <span aria-hidden="true">→</span>
+            {link.label}&nbsp;<ArrowRight />
           </a>
         </p>
       )
