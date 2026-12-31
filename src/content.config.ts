@@ -925,7 +925,27 @@ const block = ({ image }: SchemaContext) =>
               description: optionalText,
               image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
               imageAlt: optionalText,
+              /** `contain` shows the whole image (artwork with text, collages) instead of cropping it to 4:3. */
+              imageFit: z.enum(['cover', 'contain']).default('cover'),
               format: z.enum(['in-person', 'online']).optional(),
+            }),
+          )
+          .default([]),
+        /**
+         * Evening Events: special events beside the workshops (a screening,
+         * a performance), shown as the same cards under their own heading in
+         * Programme & Workshops. `subtitle` is what and when, e.g.
+         * "Film screening and Q&A · Friday, 21 March 2025".
+         */
+        events: z
+          .array(
+            z.object({
+              title: z.string(),
+              subtitle: optionalText,
+              description: optionalText,
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              imageAlt: optionalText,
+              imageFit: z.enum(['cover', 'contain']).default('cover'),
             }),
           )
           .default([]),
@@ -1680,6 +1700,8 @@ const settings = defineCollection({
       /** The five subsections of a Summit edition (SummitEditionBlock). */
       editionSpeakers: z.string(),
       editionProgramme: z.string(),
+      /** Heading over an edition's evening events, inside Programme & Workshops. */
+      editionEvents: z.string(),
       editionVideo: z.string(),
       editionGallery: z.string(),
       editionPartners: z.string(),

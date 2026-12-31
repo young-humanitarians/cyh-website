@@ -40,6 +40,16 @@ workshops would know.
 | `src/assets/pages/previous-editions/workshops/fighting-the-emerging-no-truth-era.webp` | Fighting The Emerging No-Truth Era | Not recorded (illustration) | Not recorded | Old site | 2026-12-31 |
 | `src/assets/pages/previous-editions/workshops/who-cares-for-the-carers.webp` | Who Cares for the Carers? | Not recorded (looks like stock) | Not recorded | Old site | 2026-12-31 |
 | `src/assets/pages/previous-editions/workshops/building-bridges-through-cultural-activities.webp` | Building Bridges Through Cultural Activities | Not recorded | Not recorded | Old site | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/bridging-generations-for-impact.webp` | Bridging Generations for Impact (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/map-for-impact.webp` | Map for Impact (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/dialogues-on-humanity.webp` | Dialogues On Humanity (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/from-knowledge-to-action.webp` | From Knowledge to Action (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/from-barriers-to-bridges.webp` | From Barriers to Bridges (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/inner-change-for-outer-action.webp` | Inner Change for Outer Action (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/imagining-home-in-war-and-peace.webp` | Imagining Home in War and Peace (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/workshops/learning-across-fractures.webp` | Learning Across Fractures for Planetary Reconciliation (YHS 2025 workshop) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/events/we-dare-to-dream.webp` | We Dare to Dream (YHS 2025 evening event, collage) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/previous-editions/events/malaika.webp` | Malaika (YHS 2025 evening event, collage) | Not recorded | Not recorded | Old site (summit-2025), supplied by the owner | 2026-12-31 |
 
 ### YHS 2026 speakers
 

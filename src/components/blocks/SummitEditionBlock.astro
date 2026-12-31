@@ -22,7 +22,7 @@ import type { Block } from '~/lib/blocks';
  * site.yaml. Speakers & Moderators shows the edition's `speakers` as a
  * portrait row (SpeakerCarousel.astro) once any are listed, and Recap Video
  * the edition's `recap` (RecapVideo.astro), and Programme & Workshops its
- * `workshops` and `programmeLinks` (WorkshopGallery.astro). The rest (photo
+ * `workshops`, `events` and `programmeLinks` (WorkshopGallery.astro). The rest (photo
  * gallery, partner logos) is added
  * edition by edition; until then each says it is still to come.
  *
@@ -35,7 +35,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, programmeLinks, galleryFolder, galleryCredit, partners } = block;
+const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, events, programmeLinks, galleryFolder, galleryCredit, partners } = block;
 const { ui } = await getSiteSettings();
 const headingId = anchor ? `${anchor}-heading` : undefined;
 
@@ -100,8 +100,8 @@ const subsections = [
               <div class="edition__row-body">
                 {key === 'speakers' && speakers.length > 0 ? (
                   <SpeakerCarousel speakers={speakers} label={title} />
-                ) : key === 'programme' && (workshops.length > 0 || programmeLinks.length > 0) ? (
-                  <WorkshopGallery workshops={workshops} links={programmeLinks} />
+                ) : key === 'programme' && (workshops.length > 0 || events.length > 0 || programmeLinks.length > 0) ? (
+                  <WorkshopGallery workshops={workshops} events={events} eventsHeading={ui.editionEvents} links={programmeLinks} />
                 ) : key === 'gallery' && gallery.length > 0 ? (
                   <>
                     <PhotoCarousel photos={gallery} />

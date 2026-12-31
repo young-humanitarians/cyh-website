@@ -910,6 +910,15 @@ const sectionsField = fields.array(
               publicPath: '../../assets/pages/previous-editions/workshops/',
             }),
             imageAlt: fields.text({ label: 'Image description', description: 'What the image shows, for screen readers.' }),
+            imageFit: fields.select({
+              label: 'Image fit',
+              description: 'Crop to fit fills the 4:3 frame. Show whole keeps artwork with text, or a collage, uncropped.',
+              options: [
+                { label: 'Crop to fit', value: 'cover' },
+                { label: 'Show whole', value: 'contain' },
+              ],
+              defaultValue: 'cover',
+            }),
             format: fields.select({
               label: 'Format',
               description: 'For reference only; the cards are not grouped by it.',
@@ -924,6 +933,33 @@ const sectionsField = fields.array(
             label: 'Programme & Workshops',
             description: 'One card per workshop, in this order. Leave empty and the subsection says it is still to come.',
             itemLabel: (props) => props.fields.title.value || 'Workshop',
+          },
+        ),
+        events: fields.array(
+          fields.object({
+            title: fields.text({ label: 'Title', description: 'e.g. We Dare to Dream.' }),
+            subtitle: fields.text({ label: 'What and when', description: 'e.g. Film screening and Q&A · Friday, 21 March 2025.' }),
+            description: fields.text({ label: 'Description', multiline: true }),
+            image: fields.image({
+              label: 'Image',
+              directory: 'src/assets/pages/previous-editions/events',
+              publicPath: '../../assets/pages/previous-editions/events/',
+            }),
+            imageAlt: fields.text({ label: 'Image description', description: 'What the image shows, for screen readers.' }),
+            imageFit: fields.select({
+              label: 'Image fit',
+              description: 'Crop to fit fills the 4:3 frame. Show whole keeps artwork with text, or a collage, uncropped.',
+              options: [
+                { label: 'Crop to fit', value: 'cover' },
+                { label: 'Show whole', value: 'contain' },
+              ],
+              defaultValue: 'cover',
+            }),
+          }),
+          {
+            label: 'Evening Events',
+            description: 'Special events such as a screening or a performance. Shown under the workshops, under their own heading.',
+            itemLabel: (props) => props.fields.title.value || 'Event',
           },
         ),
         programmeLinks: fields.array(
@@ -2303,6 +2339,7 @@ export default config({
             enlargePhoto: fields.text({ label: 'Photos: enlarge (read out, not shown)' }),
             editionSpeakers: fields.text({ label: 'Summit edition: speakers subsection' }),
             editionProgramme: fields.text({ label: 'Summit edition: programme subsection' }),
+            editionEvents: fields.text({ label: 'Summit edition: evening events heading' }),
             editionVideo: fields.text({ label: 'Summit edition: video subsection' }),
             editionGallery: fields.text({ label: 'Summit edition: photo subsection' }),
             editionPartners: fields.text({ label: 'Summit edition: partners subsection' }),

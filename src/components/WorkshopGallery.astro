@@ -23,7 +23,13 @@ import { href } from '~/lib/urls';
  * own order; below 40rem an open card puts its image above the text.
  *
  * The images are content but sit inside the card's control, whose name is
- * the title and facilitator, so they carry no alt text there.
+ * the title and facilitator, so they carry no alt text there. An image set
+ * to `imageFit: contain` (artwork with text, a collage) is shown whole in
+ * the 4:3 frame instead of being cropped to fill it.
+ *
+ * An edition's evening events (a screening, a performance) follow the
+ * workshops as the same cards, under their own heading; their `subtitle`
+ * (what and when) takes the facilitator's place.
  */
 interface Props {
   workshops: {
@@ -32,11 +38,28 @@ interface Props {
     description?: string | undefined;
     image?: ImageMetadata | undefined;
     imageAlt?: string | undefined;
+    imageFit?: 'cover' | 'contain' | undefined;
   }[];
+  events?: {
+    title: string;
+    subtitle?: string | undefined;
+    description?: string | undefined;
+    image?: ImageMetadata | undefined;
+    imageAlt?: string | undefined;
+    imageFit?: 'cover' | 'contain' | undefined;
+  }[];
+  /** Heading over the events, e.g. "Evening Events". */
+  eventsHeading?: string | undefined;
   links?: { label: string; href: string }[];
 }
 
-const { workshops, links = [] } = Astro.props;
+const { workshops, events = [], eventsHeading, links = [] } = Astro.props;
+
+/** Workshops first, then the events under their heading; empty groups are left out. */
+const groups = [
+  { heading: undefined, cards: workshops },
+  { heading: eventsHeading, cards: events.map(({ subtitle, ...event }) => ({ ...event, facilitator: subtitle })) },
+].filter((group) => group.cards.length > 0);
 
 /** Responsive widths up to the image's own, which is always included. */
 const widthsFor = (img: { width: number }, candidates: number[]) => [
@@ -47,13 +70,15 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
 
 <div class="workshops">
   {
-    workshops.length > 0 && (
+    groups.map((group) => (
+      <>
+      {group.heading && <h3 class="workshops__heading">{group.heading}</h3>}
       <div class="workshops__cards">
-        {workshops.map((workshop) => (
+        {group.cards.map((workshop) => (
           <details class="workshop">
             <summary>
               <span class="workshop__layout">
-                <span class="workshop__thumb">
+                <span class={workshop.imageFit === 'contain' ? 'workshop__thumb workshop__thumb--whole' : 'workshop__thumb'}>
                   {workshop.image && (
                     <Image
                       src={workshop.image}
@@ -79,7 +104,8 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
           </details>
         ))}
       </div>
-    )
+      </>
+    ))
   }
 
   {
@@ -161,6 +187,10 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .workshop__thumb--whole :global(img) {
+    object-fit: contain;
   }
 
   .workshop__heading {
@@ -253,6 +283,15 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
     font-size: var(--t-base);
     line-height: 1.68;
     overflow-wrap: break-word;
+  }
+
+  /* -- evening events -- */
+
+  .workshops__heading {
+    margin: var(--s-6) 0 var(--s-4);
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: 1.3;
   }
 
   /* -- programme downloads -- */
