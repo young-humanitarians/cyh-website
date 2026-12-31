@@ -234,6 +234,7 @@ ui:
   editionGallery: Photo Gallery
   editionPartners: Partners & Supporters
   editionEmpty: Still to come.
+  editionPhotoToCome: Photo to be selected
   closePhoto: Close photo
   logoCarouselPause: Pause the partner logos
   logoCarouselPlay: Play the partner logos

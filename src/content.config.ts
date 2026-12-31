@@ -879,8 +879,23 @@ const block = ({ image }: SchemaContext) =>
         /** Dates and place, e.g. "27–29 March 2026 · Geneva & online". */
         meta: optionalText,
         body: paragraphs,
-        image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
-        imageAlt: optionalText,
+        /**
+         * Up to three photos beside the introduction, shown as prints
+         * (EditionPostcards.astro). Each is cropped to 4:3 around its focal
+         * point (percent from the left and from the top); an entry without
+         * an image shows a marked gap until a photo is chosen.
+         */
+        photos: z
+          .array(
+            z.object({
+              image: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              alt: optionalText,
+              focusX: z.number().int().min(0).max(100).nullish().transform((v) => v ?? 50),
+              focusY: z.number().int().min(0).max(100).nullish().transform((v) => v ?? 50),
+            }),
+          )
+          .max(3)
+          .default([]),
         /**
          * Speakers & Moderators, in the order shown. Roles are as they were
          * at that edition and are not updated later.
@@ -1646,6 +1661,8 @@ const settings = defineCollection({
       editionPartners: z.string(),
       /** Shown in a subsection whose content has not been added yet. */
       editionEmpty: z.string(),
+      /** A print beside an edition's introduction whose photo is not chosen yet. */
+      editionPhotoToCome: z.string(),
       closePhoto: z.string(),
       /** The partner logo carousel on Who We Are. */
       logoCarouselPause: z.string(),

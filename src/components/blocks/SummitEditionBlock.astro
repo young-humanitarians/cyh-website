@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import Placeholder from '~/components/Placeholder.astro';
+import EditionPostcards from '~/components/EditionPostcards.astro';
 import SpeakerCarousel from '~/components/SpeakerCarousel.astro';
 import RecapVideo from '~/components/RecapVideo.astro';
 import WorkshopGallery from '~/components/WorkshopGallery.astro';
@@ -26,17 +25,16 @@ import type { Block } from '~/lib/blocks';
  *
  * Editions follow each other newest first, on white, with a rule between
  * them. Text and photo sit side by side on wide screens and stack on narrow
- * ones; where no photo is chosen yet, `placeholder` stands in its place.
+ * ones. The photos are laid out as prints by EditionPostcards.astro.
  */
 interface Props {
   block: Block<'summitEdition'>;
 }
 
 const { block } = Astro.props;
-const { theme, anchor, heading, subheading, meta, body, image, imageAlt, placeholder, speakers, recap, workshops, programmeLinks } = block;
+const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, programmeLinks } = block;
 const { ui } = await getSiteSettings();
 const headingId = anchor ? `${anchor}-heading` : undefined;
-const zoomId = `${anchor ?? 'edition'}-photo`;
 
 const subsections = [
   { key: 'speakers', title: ui.editionSpeakers },
@@ -47,10 +45,6 @@ const subsections = [
 ];
 
 /** Responsive widths up to the image's own, which is always included. */
-const widthsFor = (img: { width: number }, candidates: number[]) => [
-  ...candidates.filter((w) => w < img.width),
-  img.width,
-];
 ---
 
 <section
@@ -61,54 +55,24 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
 >
   <div class="wrap">
     <div class="edition__inner">
-      <header class="edition__head">
-        {heading && <h2 id={headingId} class="title-lg">{heading}</h2>}
-        {subheading && <p class="edition__theme" set:html={inline(subheading)} />}
-        {meta && <p class="edition__meta" set:html={inline(meta)} />}
-      </header>
+      {heading && <h2 id={headingId} class="title-lg edition__title">{heading}</h2>}
 
       <div class="edition__intro">
-        <div class="edition__text">
-          {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
-        </div>
-        <div class="edition__media">
+        <div class="edition__body">
           {
-            image ? (
-              <>
-                <button
-                  type="button"
-                  class="edition__zoom"
-                  aria-label={imageAlt ? `${ui.enlargePhoto}: ${imageAlt}` : ui.enlargePhoto}
-                  data-zoom-open={zoomId}
-                >
-                  <Image
-                    src={image}
-                    alt=""
-                    widths={widthsFor(image, [480, 720, 960, 1440])}
-                    sizes="(min-width: 62rem) 24rem, 92vw"
-                    loading="lazy"
-                  />
-                </button>
-                <dialog class="edition__dialog" aria-label={imageAlt ?? ''} data-zoom-dialog={zoomId}>
-                  <form method="dialog" class="edition__dialog-bar">
-                    <button class="edition__dialog-close" aria-label={ui.closePhoto}>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </form>
-                  <Image
-                    src={image}
-                    alt=""
-                    widths={widthsFor(image, [960, 1440, 1920])}
-                    sizes="92vw"
-                    loading="lazy"
-                    class="edition__dialog-photo"
-                  />
-                </dialog>
-              </>
-            ) : (
-              placeholder && <Placeholder text={placeholder} />
+            (subheading || meta) && (
+              <div class="edition__head">
+                {subheading && <p class="edition__theme" set:html={inline(subheading)} />}
+                {meta && <p class="edition__meta" set:html={inline(meta)} />}
+              </div>
             )
           }
+          <div class="edition__text">
+            {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
+          </div>
+        </div>
+        <div class="edition__media">
+          <EditionPostcards photos={photos} id={`${anchor ?? 'edition'}-photo`} />
         </div>
       </div>
 
@@ -152,8 +116,16 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
     max-width: var(--measure);
   }
 
+  .edition__title {
+    margin: 0;
+  }
+
   .edition__head > * {
     margin: 0;
+  }
+
+  .edition__head + .edition__text {
+    margin-block-start: var(--s-6);
   }
 
   .edition__head > * + * {
@@ -174,7 +146,7 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
   .edition__intro {
     display: grid;
     gap: var(--s-6);
-    margin-block-start: var(--s-6);
+    margin-block-start: var(--s-3);
   }
 
   @media (min-width: 62rem) {
@@ -182,6 +154,15 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       gap: var(--s-7);
       align-items: start;
+    }
+
+    /*
+     * Runs from the theme line to the last line of the introduction; the
+     * prints are sized to fill that height.
+     */
+    .edition__media {
+      align-self: stretch;
+      min-height: 12rem;
     }
   }
 
@@ -198,74 +179,6 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
     .edition__text p {
       text-align: justify;
     }
-  }
-
-  .edition__media :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-  }
-
-  /*
-   * The photo opens larger in a modal <dialog>, as on the Initiatives page
-   * (InitiativeBlock.astro): Escape, the close button or a click outside
-   * closes it, and focus returns to the photo. The large version loads only
-   * when opened.
-   */
-  .edition__zoom {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: zoom-in;
-  }
-
-  .edition__zoom:focus-visible {
-    outline: 2px solid var(--c-accent);
-    outline-offset: 3px;
-  }
-
-  .edition__dialog {
-    max-width: 92vw;
-    max-height: 92vh;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    overflow: visible;
-  }
-
-  .edition__dialog::backdrop {
-    background: rgb(0 0 0 / 0.85);
-  }
-
-  .edition__dialog-bar {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .edition__dialog-close {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--c-white);
-    font-size: 2rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .edition__dialog-close:focus-visible {
-    outline: 2px solid var(--c-white);
-    outline-offset: 2px;
-  }
-
-  .edition__media .edition__dialog-photo {
-    width: auto;
-    max-width: 92vw;
-    max-height: calc(92vh - 2.75rem);
   }
 
   /* -- the five subsections, as the CYH Lab's rows -- */
@@ -330,16 +243,3 @@ const widthsFor = (img: { width: number }, candidates: number[]) => [
     font-size: var(--t-sm);
   }
 </style>
-
-<script>
-  // Photos that open larger: see the .edition__zoom rules above.
-  document.querySelectorAll<HTMLButtonElement>('.edition [data-zoom-open]').forEach((button) => {
-    const dialog = document.querySelector<HTMLDialogElement>(`[data-zoom-dialog="${button.dataset.zoomOpen}"]`);
-    if (!dialog) return;
-    button.addEventListener('click', () => dialog.showModal());
-    // A click on the backdrop lands on the dialog itself, not its contents.
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  });
-</script>

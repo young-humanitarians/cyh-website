@@ -1,0 +1,296 @@
+---
+import { Image } from 'astro:assets';
+import { getSiteSettings } from '~/lib/site';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * The photos beside a Summit edition's introduction on Previous Editions,
+ * laid out as prints on a table: up to three, each in a thin white border
+ * with a very faint shadow, tilted 3–4° in alternating directions and
+ * offset from each other (an owner-approved exception, §9 of the rule book).
+ *
+ * - 3 photos: staggered down the column, overlapping slightly.
+ * - 2 photos: larger, one high on the left and one low on the right.
+ * - 1 photo: on its own, with the same treatment.
+ *
+ * On wide screens they fill the column beside the text, from the theme line
+ * to the last line of the introduction (container query units), so they
+ * never make the section taller. Below 62rem they sit in a compact fan, 4:3,
+ * under the text.
+ *
+ * Each print is a crop of its photo centred on `focusX`/`focusY` (percent
+ * from the left and from the top). Clicking it opens the whole,
+ * uncropped photo in a pop-up. A slot without a photo yet shows a marked
+ * gap, so a missing photo is not mistaken for a layout fault.
+ */
+interface Photo {
+  image?: ImageMetadata;
+  alt?: string;
+  focusX: number;
+  focusY: number;
+}
+
+interface Props {
+  photos: Photo[];
+  /** Prefix for the pop-ups' ids; unique on the page. */
+  id: string;
+}
+
+const { id } = Astro.props;
+const photos = Astro.props.photos.slice(0, 3);
+const { ui } = await getSiteSettings();
+
+const widthsFor = (img: { width: number }, candidates: number[]) => [
+  ...candidates.filter((w) => w < img.width),
+  img.width,
+];
+---
+
+{
+  photos.length > 0 && (
+    <div class="postcards" data-count={photos.length}>
+      <div class="postcards__group">
+        {photos.map((photo, i) => (
+          <div class="postcard" style={`--fx: ${photo.focusX}%; --fy: ${photo.focusY}%`}>
+            {photo.image ? (
+              <>
+                <button
+                  type="button"
+                  class="postcard__open"
+                  aria-label={photo.alt ? `${ui.enlargePhoto}: ${photo.alt}` : ui.enlargePhoto}
+                  data-postcard-open={`${id}-${i}`}
+                >
+                  <Image
+                    src={photo.image}
+                    alt=""
+                    widths={widthsFor(photo.image, [360, 540, 720, 960])}
+                    sizes="(min-width: 62rem) 20rem, 50vw"
+                    loading="lazy"
+                  />
+                </button>
+                <dialog class="postcard__dialog" aria-label={photo.alt ?? ''} data-postcard-dialog={`${id}-${i}`}>
+                  <form method="dialog" class="postcard__bar">
+                    <button class="postcard__close" aria-label={ui.closePhoto}>
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  </form>
+                  <Image
+                    src={photo.image}
+                    alt=""
+                    widths={widthsFor(photo.image, [960, 1440, 1920])}
+                    sizes="92vw"
+                    loading="lazy"
+                    class="postcard__large"
+                  />
+                </dialog>
+              </>
+            ) : (
+              <p class="postcard__gap">
+                <span class="postcard__tag">To add</span>
+                <span>{ui.editionPhotoToCome}</span>
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<style>
+  /* -- the prints themselves -- */
+
+  .postcard {
+    box-sizing: border-box;
+    padding: 0.4rem;
+    background: var(--c-white);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 6px 16px rgb(0 0 0 / 0.06);
+  }
+
+  .postcard__open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .postcard__open:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 0.4rem;
+  }
+
+  .postcard__open :global(img),
+  .postcard__gap {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .postcard__open :global(img) {
+    height: auto;
+    object-fit: cover;
+    object-position: var(--fx) var(--fy);
+  }
+
+  .postcard__gap {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    margin: 0;
+    padding: var(--s-3);
+    border: 1px dashed var(--c-accent);
+    font-size: var(--t-sm);
+    text-align: center;
+  }
+
+  .postcard__tag {
+    padding: 0 var(--s-2);
+    background: var(--c-red);
+    color: var(--c-white);
+  }
+
+  /* Tilts alternate; later prints lie on top of earlier ones. */
+  .postcard:nth-child(1) { rotate: -4deg; z-index: 1; }
+  .postcard:nth-child(2) { rotate: 3.5deg; z-index: 2; }
+  .postcard:nth-child(3) { rotate: -3deg; z-index: 3; }
+  [data-count='2'] .postcard:nth-child(1) { rotate: -3deg; }
+  [data-count='2'] .postcard:nth-child(2) { rotate: 4deg; }
+  [data-count='1'] .postcard { rotate: -3deg; }
+
+  /* -- narrow screens: a compact fan under the text -- */
+
+  .postcards__group {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: var(--s-3) var(--s-3) var(--s-4);
+  }
+
+  .postcards .postcard {
+    flex: none;
+    position: relative;
+  }
+
+  [data-count='3'] .postcard { width: min(40%, 15rem); }
+  [data-count='3'] .postcard + .postcard { margin-inline-start: -8%; }
+  [data-count='3'] .postcard:nth-child(2) { margin-block-start: var(--s-5); }
+  [data-count='2'] .postcard { width: min(52%, 19rem); }
+  [data-count='2'] .postcard + .postcard { margin-inline-start: -10%; margin-block-start: var(--s-6); }
+  [data-count='1'] .postcard { width: min(82%, 26rem); }
+
+  /*
+   * -- wide screens: prints arranged down the column --
+   *
+   * The column runs from the edition's theme line to the last line of its
+   * introduction (SummitEditionBlock stretches it) and becomes a size
+   * container. The first print starts at its top and the last ends at its
+   * bottom: --ch is a print's height, chosen so neighbours overlap by about
+   * a quarter, and --cw its width, kept between square and 3:2. The crop
+   * follows the print's shape, around the photo's focal point.
+   */
+  @media (min-width: 62rem) {
+    .postcards {
+      container-type: size;
+      position: relative;
+      height: 100%;
+    }
+
+    .postcards__group {
+      display: block;
+      position: absolute;
+      inset: 0.6rem 0; /* room for the tilted corners */
+      padding: 0;
+      --H: calc(100cqh - 1.2rem);
+    }
+
+    .postcards .postcard {
+      position: absolute;
+      width: var(--cw);
+      height: var(--ch);
+      margin: 0;
+    }
+
+    .postcards .postcard__open,
+    .postcards .postcard__open :global(img),
+    .postcards .postcard__gap {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    [data-count='3'] .postcards__group { --ch: calc(var(--H) * 0.4); --cw: clamp(min(var(--ch), 78cqw), 76cqw, var(--ch) * 1.5); }
+    [data-count='3'] .postcard:nth-child(1) { top: 0; left: 0; }
+    [data-count='3'] .postcard:nth-child(2) { top: calc(50% - var(--ch) / 2); right: 2%; }
+    [data-count='3'] .postcard:nth-child(3) { bottom: 0; left: 10%; }
+
+    [data-count='2'] .postcards__group { --ch: calc(var(--H) * 0.58); --cw: clamp(min(var(--ch), 88cqw), 84cqw, var(--ch) * 1.5); }
+    [data-count='2'] .postcard:nth-child(1) { top: 0; left: 0; }
+    [data-count='2'] .postcard:nth-child(2) { bottom: 0; right: 2%; }
+
+    [data-count='1'] .postcards__group { --ch: var(--H); --cw: min(92cqw, var(--ch) * 1.5); }
+    [data-count='1'] .postcard { top: 0; left: calc(50% - var(--cw) / 2); }
+  }
+
+  /* -- the pop-up, as on the Initiatives page -- */
+
+  .postcard__dialog {
+    max-width: 92vw;
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .postcard__dialog::backdrop {
+    background: rgb(0 0 0 / 0.85);
+  }
+
+  .postcard__bar {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .postcard__close {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-white);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .postcard__close:focus-visible {
+    outline: 2px solid var(--c-white);
+    outline-offset: 2px;
+  }
+
+  .postcard__dialog :global(.postcard__large) {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 92vw;
+    max-height: calc(92vh - 2.75rem);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-postcard-open]').forEach((button) => {
+    const dialog = document.querySelector<HTMLDialogElement>(`[data-postcard-dialog="${button.dataset.postcardOpen}"]`);
+    if (!dialog) return;
+    button.addEventListener('click', () => dialog.showModal());
+    // A click on the backdrop lands on the dialog itself, not its contents.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>

@@ -846,13 +846,33 @@ const sectionsField = fields.array(
         subheading: fields.text({ label: 'Theme', description: 'Shown under the title, e.g. The Future of Humanitarianism.' }),
         meta: fields.text({ label: 'Dates and place', description: 'e.g. 27–29 March 2026 · Geneva & online.' }),
         body: paragraphArray('Introduction'),
-        image: fields.image({
-          label: 'Photo beside the introduction',
-          description: 'Leave empty until a photo is chosen; the section says it is still to add.',
-          directory: 'src/assets/pages',
-          publicPath: '../../assets/pages/',
-        }),
-        imageAlt: fields.text({ label: 'Photo description', description: 'What the photo shows, for screen readers.' }),
+        photos: fields.array(
+          fields.object({
+            image: fields.image({
+              label: 'Photo',
+              description: 'Leave empty until a photo is chosen; the print shows that it is still to add.',
+              directory: 'src/assets/pages/previous-editions',
+              publicPath: '../../assets/pages/previous-editions/',
+            }),
+            alt: fields.text({ label: 'Photo description', description: 'What the photo shows, for screen readers.' }),
+            focusX: fields.integer({
+              label: 'Crop: across (%)',
+              description: 'The print shows a 4:3 crop around this point. 0 is the left edge, 100 the right; 50 if left empty.',
+              validation: { min: 0, max: 100 },
+            }),
+            focusY: fields.integer({
+              label: 'Crop: down (%)',
+              description: '0 is the top of the photo, 100 the bottom; 50 if left empty.',
+              validation: { min: 0, max: 100 },
+            }),
+          }),
+          {
+            label: 'Photos beside the introduction',
+            description: 'Up to three, shown as tilted prints: three staggered, two larger, or one on its own. Click opens the whole photo.',
+            itemLabel: (props) => props.fields.alt.value || 'Photo',
+            validation: { length: { max: 3 } },
+          },
+        ),
         speakers: fields.array(
           fields.object({
             name: fields.text({ label: 'Name' }),
@@ -2252,6 +2272,7 @@ export default config({
             editionGallery: fields.text({ label: 'Summit edition: photo subsection' }),
             editionPartners: fields.text({ label: 'Summit edition: partners subsection' }),
             editionEmpty: fields.text({ label: 'Summit edition: subsection not filled yet' }),
+            editionPhotoToCome: fields.text({ label: 'Summit edition: photo not chosen yet' }),
             closePhoto: fields.text({ label: 'Photos: close the enlarged photo' }),
             logoCarouselPause: fields.text({ label: 'Partner logos: pause (read out, not shown)' }),
             logoCarouselPlay: fields.text({ label: 'Partner logos: play (read out, not shown)' }),

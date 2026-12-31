@@ -630,6 +630,17 @@ plain monochrome glyphs.
   in a white frame with a soft black shadow (`rgb(0 0 0 / 0.18)`, the one soft
   shadow on the site). They are shown whole, never cropped, and each opens
   larger in a pop-up on click or keyboard. Keep it to this place.
+- **One exception to plain presentation and to "uncropped": the edition
+  photos on Previous Editions** (`EditionPostcards.astro`), at the project
+  owner's request in December 2026. Beside each Summit edition's
+  introduction, up to three photos lie as prints: three staggered, two
+  larger, or one alone. On wide screens they fill the column from the theme
+  line to the last line of the introduction. Each sits in a thin white border with a very faint
+  shadow (`0 1px 2px rgb(0 0 0 / 0.08), 0 6px 16px rgb(0 0 0 / 0.06)`),
+  tilted 3–4° in alternating directions, and shows a crop (between square
+  and 3:2 to fit the column; 4:3 on phones) around a focal point set per
+  photo; a click opens the whole, uncropped photo. No captions,
+  perforations or other decoration. Keep it to that column.
 - **A second soft shadow, at the owner's request (December 2026):** the
   biography windows of the HSG lecturers on the Initiatives page
   (`.initiative__bio` in `InitiativeBlock.astro`), `0 4px 20px
