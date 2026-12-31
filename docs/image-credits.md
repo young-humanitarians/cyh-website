@@ -137,6 +137,7 @@ Christina Chi Zhang use their 2026 portraits (listed above).
 | `src/assets/pages/previous-editions/speakers/christine-maier.webp` | Christine Maier, YHS 2025 speaker | Not recorded | Not recorded | Lucerne Dialogue speaker page (credited "ZVG") | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/maphrida-wehrli.webp` | Maphrida Wehrli, YHS 2025 speaker | Not recorded | Not recorded | maphrida.com | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/julia-steinberger.webp` | Julia Steinberger, YHS 2025 speaker | Not recorded | Not recorded | Building Bridges speaker page | 2026-12-31 |
+| `src/assets/pages/get-involved/get-involved-hero.jpg` | Get Involved page hero (Young Humanitarian Summit 2026) | Yarima Stark (https://www.yarimastark.ch/) | Not recorded | Supplied by the owner | 2026-12-31 |
 
 ### YHS 2024 speakers
 

@@ -65,16 +65,18 @@ navigation:
   - label: Impact
     href: /impact
     children: []
+  # The new Get Involved page; the old one is under Placeholders. The
+  # labels stay "As a …" at the owner's request, whatever the sections are
+  # called on the page.
   - label: Get Involved
     href: /get-involved
     children:
       - label: As a volunteer
-        href: /get-involved#join
+        href: /get-involved#volunteer
       - label: As a partner
         href: /get-involved#partner
-      # Get Involved has no donor section; the donation page is Support.
       - label: As a donor
-        href: /support
+        href: /get-involved#donate
   # Temporary: every old page, for comparison while the new pages are
   # written (December 2026). The owner reads them for content, so they must
   # stay reachable from the menu. Remove this entry, and only then the
@@ -113,6 +115,8 @@ navigation:
             href: /humanitarian-wayfinder
           - label: Podcast (old)
             href: /podcast
+      - label: Get Involved (old)
+        href: /get-involved-old
       - label: Old Summit pages
         href: /summit
         children:
