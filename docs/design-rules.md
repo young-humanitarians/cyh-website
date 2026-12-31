@@ -70,9 +70,13 @@ off-white, it is plain white. Do not introduce one.
 - **Red is for accent only**: primary buttons, links, active navigation state.
   It is never a text colour for body copy and never a large background fill
   outside a deliberate `bright` section (§3).
-- **Links use `#B10000`** (dark accent) on white. `#ED000C` on white is
-  4.56:1 — it passes WCAG AA for normal text, but only just; `#B10000` gives
-  7.32:1 and is the safer default for anything text-sized.
+- **Links and other text-sized red use `#ED000C`**, on white and on
+  `#F7F7F7` alike. The project owner decided this in December 2026: bright
+  red is the default, and the dark accent `#B10000` appears only where the
+  owner has asked for it, currently the initials that stand in for a missing
+  photo in the Meet the CYH directory. Do not reach for `#B10000` as a
+  contrast fix or a hover shade without asking. (`#ED000C` on white is
+  4.56:1, which passes WCAG AA for normal text.)
 
 ### When a design calls for "a colour per category"
 
@@ -93,7 +97,7 @@ fill, weight and border, not hue.
 | White on black | 21:1 | Maximum |
 | Black on `#F7F7F7` | 19.6:1 | Maximum, in practice |
 | `#B10000` on `#F7F7F7` | 6.8:1 | AA normal text comfortably |
-| `#ED000C` on `#F7F7F7` | 4.3:1 | **Fails AA for normal text** — on a light section, text-sized red (links, eyebrows) must be `#B10000`; red stays fine as a button fill |
+| `#ED000C` on `#F7F7F7` | 4.3:1 | Below AA for normal text; used anyway at the owner's decision (see the link rule above) |
 
 **One known exception:** the person's title in an opened Meet the CYH
 profile (`.dir__profile-title` in `TeamDirectory.astro`) is `#ED000C` on

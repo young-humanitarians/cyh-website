@@ -19,7 +19,9 @@
    */
   --c-bg: var(--c-white);
   --c-fg: var(--c-black);
-  --c-link: var(--c-red-dark);
+  /* Bright red, as the owner asked (December 2026): the dark red is kept
+     for the places they named, not used by default. */
+  --c-link: var(--c-red);
   --c-link-hover: var(--c-red);
   --c-accent: var(--c-red);
   --c-rule: var(--c-black);
@@ -115,13 +117,12 @@
 /* Section colour themes: `white` (the default), `light`, `black`, `bright`. */
 
 /*
- * The #F7F7F7 band (design-rules §2, §3). Text and buttons stay as on white;
- * red text drops to #B10000 for contrast, and a secondary button gets a white
- * fill so it does not look washed out (§6).
+ * The #F7F7F7 band (design-rules §2, §3). Text, links and buttons stay as
+ * on white, red included (the owner accepts bright red on the grey), and a
+ * secondary button gets a white fill so it does not look washed out (§6).
  */
 [data-theme='light'] {
   --c-bg: hsl(0 0% 96.86%);
-  --c-link-hover: var(--c-red-dark);
   background: var(--c-bg);
   color: var(--c-fg);
 }
