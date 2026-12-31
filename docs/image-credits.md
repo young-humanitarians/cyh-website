@@ -142,3 +142,12 @@ own photography; the others (`…Final.jpg`) appear to have been supplied by
 the speakers. Photographers are not recorded. Jessica Eberhart uses her
 2025 portrait. Dominik Stillhart and Susanne Biedenkopf have separate 2024
 files (`-2024`), because their 2026 portraits are different photographs.
+
+### YHS 2023 speakers
+
+Portraits of the YHS 2023 speakers and moderators (Previous Editions page,
+2023, Speakers & Moderators), supplied by the owner on 31 December 2026.
+They are the CYH's own studio portraits from the old site's 2023 page
+(circleofyounghumanitarians.ch/summit-2023-2), in colour, resized and
+cropped to 720 × 900 with no other editing. The photographer is not
+recorded. Three are joint portraits of two people each.
