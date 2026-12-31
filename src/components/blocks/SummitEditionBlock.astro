@@ -4,6 +4,7 @@ import SpeakerCarousel from '~/components/SpeakerCarousel.astro';
 import RecapVideo from '~/components/RecapVideo.astro';
 import WorkshopGallery from '~/components/WorkshopGallery.astro';
 import PhotoCarousel from '~/components/PhotoCarousel.astro';
+import EditionPartners from '~/components/EditionPartners.astro';
 import type { ImageMetadata } from 'astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
@@ -34,7 +35,7 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, programmeLinks, galleryFolder, galleryCredit } = block;
+const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, programmeLinks, galleryFolder, galleryCredit, partners } = block;
 const { ui } = await getSiteSettings();
 const headingId = anchor ? `${anchor}-heading` : undefined;
 
@@ -106,6 +107,8 @@ const subsections = [
                     <PhotoCarousel photos={gallery} />
                     {galleryCredit && <p class="edition__credit" set:html={inline(galleryCredit)} />}
                   </>
+                ) : key === 'partners' && partners.length > 0 ? (
+                  <EditionPartners partners={partners} label={heading ? `${heading}: ${title}` : title} />
                 ) : key === 'video' && (recap?.video || recap?.embed || recap?.link) ? (
                   <RecapVideo {...recap} />
                 ) : (

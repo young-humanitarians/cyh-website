@@ -1,0 +1,203 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * Partners & Supporters of a Summit edition (Previous Editions page): one
+ * continuous cloud of logos, in the content's order, each in a box of the
+ * same size so long lists read evenly. Six to a row on wide screens, then
+ * four, then three on phones.
+ *
+ * Like the Summit page's past partners (LogoCloud, hover="colour"), the logos
+ * are an owner-approved exception to "logos in their own colours" (design
+ * rules §9): greyscale until the pointer is over one or it has keyboard
+ * focus, then in its own colours. Each logo links to the partner's website,
+ * so the colour also shows on focus and is never hover-only (§11).
+ * `tone: light` darkens a pale logo so it stays legible in greyscale.
+ */
+interface Partner {
+  name: string;
+  logo?: ImageMetadata | undefined;
+  href?: string | undefined;
+  tone: 'normal' | 'light';
+}
+
+interface Props {
+  partners: Partner[];
+  label: string;
+}
+
+const { partners, label } = Astro.props;
+
+/*
+ * No logo left alone on the last row, where it would look singled out.
+ * When a row of `columns` would leave one logo over, the last two rows
+ * share their logos evenly instead (seven at six a row: 4 + 3). A break,
+ * shown only at that width, ends the second-last row early.
+ */
+const breakpoints = [6, 4, 3];
+const n = partners.length;
+const breaksAfter = new Map<number, number[]>();
+for (const columns of breakpoints) {
+  if (n > columns && n % columns === 1) {
+    const at = n - (columns + 1) + Math.ceil((columns + 1) / 2);
+    breaksAfter.set(at, [...(breaksAfter.get(at) ?? []), columns]);
+  }
+}
+---
+
+<ul class="partners" role="list" aria-label={label}>
+  {
+    partners.map((partner, i) => {
+      const mark = partner.logo ? (
+        <Image
+          src={partner.logo}
+          alt={partner.name}
+          widths={[Math.min(240, partner.logo.width), Math.min(480, partner.logo.width)]}
+          sizes="10rem"
+          loading="lazy"
+        />
+      ) : (
+        <span class="partners__name">{partner.name}</span>
+      );
+      const breaks = breaksAfter.get(i) ?? [];
+      return (
+        <>
+        {breaks.map((columns) => (
+          <li class={`partners__break partners__break--${columns}`} aria-hidden="true" />
+        ))}
+        <li class:list={['partners__item', partner.tone === 'light' && 'partners__item--light']}>
+          {partner.href ? (
+            <a class="partners__mark" href={partner.href} target="_blank" rel="noopener" title={partner.name}>
+              {mark}
+            </a>
+          ) : (
+            <span class="partners__mark">{mark}</span>
+          )}
+        </li>
+        </>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .partners {
+    --columns: 6;
+    --gap-x: 1.25rem;
+    --gap-y: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--gap-y) var(--gap-x);
+    margin: 0;
+    padding: var(--s-2) 0 var(--s-3);
+    list-style: none;
+  }
+
+  .partners__item {
+    flex: 0 0 calc((100% - (var(--columns) - 1) * var(--gap-x)) / var(--columns));
+    min-width: 0;
+  }
+
+  /* A zero-height line that forces a new row; its own row's gap is taken
+     back so the spacing stays even. Each shows only at its column count. */
+  .partners__break {
+    display: none;
+    flex: 0 0 100%;
+    height: 0;
+    margin-block-start: calc(-1 * var(--gap-y));
+  }
+
+  .partners__break--6 {
+    display: block;
+  }
+
+  .partners__mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 5.9rem;
+    padding: 0.5rem 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .partners__mark :global(img) {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 4.9rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.86;
+    transition: filter 220ms ease, opacity 220ms ease;
+  }
+
+  .partners__item--light .partners__mark :global(img) {
+    filter: grayscale(1) brightness(0.72);
+  }
+
+  a.partners__mark:hover :global(img),
+  a.partners__mark:focus-visible :global(img) {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* Until a logo file is added, the name stands in. */
+  .partners__name {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  @media (max-width: 56rem) {
+    .partners {
+      --columns: 4;
+      --gap-x: 1.05rem;
+      --gap-y: 0.95rem;
+    }
+
+    .partners__break--6 {
+      display: none;
+    }
+
+    .partners__break--4 {
+      display: block;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .partners {
+      --columns: 3;
+      --gap-x: 0.8rem;
+      --gap-y: 0.6rem;
+    }
+
+    .partners__break--4 {
+      display: none;
+    }
+
+    .partners__break--3 {
+      display: block;
+    }
+
+    .partners__mark {
+      height: 4.9rem;
+      padding: 0.45rem 0.1rem;
+    }
+
+    .partners__mark :global(img) {
+      max-height: 4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .partners__mark :global(img) {
+      transition: none;
+    }
+  }
+</style>

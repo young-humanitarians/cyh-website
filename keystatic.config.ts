@@ -946,6 +946,32 @@ const sectionsField = fields.array(
           label: 'Photo gallery credit',
           description: 'A small line under the gallery, e.g. Photos by [Yarima Stark](https://www.yarimastark.ch/).',
         }),
+        partners: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Name', description: 'The organisation, as it should be read out, e.g. Médecins Sans Frontières (MSF).' }),
+            logo: fields.image({
+              label: 'Logo',
+              description: 'Ideally a transparent WebP or PNG. Shown in greyscale until hovered or focused. Leave empty and the name is shown instead.',
+              directory: 'src/assets/pages/previous-editions/partners',
+              publicPath: '../../assets/pages/previous-editions/partners/',
+            }),
+            href: fields.text({ label: 'Website', description: 'Opens in a new tab, e.g. https://www.msf.ch/' }),
+            tone: fields.select({
+              label: 'Tone',
+              description: 'Choose Light for a pale logo (e.g. a pastel wordmark), so it is darkened enough to read in greyscale.',
+              options: [
+                { label: 'Normal', value: 'normal' },
+                { label: 'Light', value: 'light' },
+              ],
+              defaultValue: 'normal',
+            }),
+          }),
+          {
+            label: 'Partners & Supporters',
+            description: 'One logo per partner, in this order. Leave empty and the subsection says it is still to come.',
+            itemLabel: (props) => props.fields.name.value || 'Partner',
+          },
+        ),
         recap: fields.object(
           {
             title: fields.text({

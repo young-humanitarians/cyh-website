@@ -939,6 +939,22 @@ const block = ({ image }: SchemaContext) =>
         /** A small line under the gallery, e.g. the photographer. Inline markdown, links included. */
         galleryCredit: optionalText,
         /**
+         * Partners & Supporters: one logo per partner, in this order, each
+         * linking to the partner's website. Shown in greyscale until hovered
+         * or focused. `tone: light` darkens a pale logo (e.g. a pastel
+         * wordmark) so it stays legible in greyscale.
+         */
+        partners: z
+          .array(
+            z.object({
+              name: z.string(),
+              logo: z.preprocess((value) => (value === '' ? undefined : value), image().optional()),
+              href: optionalText,
+              tone: z.enum(['normal', 'light']).default('normal'),
+            }),
+          )
+          .default([]),
+        /**
          * Recap Video. A video file in public/videos/ (`video`, with an MP4
          * `videoFallback` for a WebM in AV1) takes precedence; until there is
          * one, `embed` shows a hosted player (e.g. LinkedIn) and `link` opens
