@@ -186,12 +186,14 @@ const subsections = [
 
 <style>
   /* One rule between editions, inside the reading column, and no doubled
-     padding where two editions meet. */
-  .edition + .edition {
+     padding where two editions meet. `~`, not `+`: the build places this
+     component's script right after the first edition, so the second one
+     does not directly follow it. */
+  .edition ~ .edition {
     padding-block-start: 0;
   }
 
-  .edition + .edition .edition__inner {
+  .edition ~ .edition .edition__inner {
     padding-block-start: var(--section-pad);
     border-block-start: 1px solid var(--c-rule);
   }
