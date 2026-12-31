@@ -68,3 +68,44 @@ the page as well, at the owner's request.
 | `src/assets/pages/previous-editions/speakers/vanina-farber.webp` | Vanina Farber, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/brent-lemon.webp` | Brent Lemon, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/speakers/yasmin-ullah.webp` | Yasmin Ullah, YHS 2026 speaker | Not recorded | Not recorded | Supplied by the owner | 2026-12-31 |
+
+### YHS 2025 speakers
+
+Portraits of the YHS 2025 speakers and moderators (Previous Editions page,
+2025, Speakers & Moderators), supplied by the owner on 31 December 2026 with
+their backgrounds replaced by flat #E5E5E5. They were gathered with ChatGPT,
+and most come from other organisations' websites, not from the CYH: the
+sources below are taken from its research notes and were not checked, and
+some photos were swapped after those notes were written. Nobody has cleared
+these photos for reuse yet; the owner chose to publish them as supplied. The
+2025 summit's own portraits were by Beat Mumenthaler. Zoya Miari and
+Christina Chi Zhang use their 2026 portraits (listed above).
+
+| Photo | Used for | Photographer | Licence | Source | Added |
+| --- | --- | --- | --- | --- | --- |
+| `src/assets/pages/previous-editions/speakers/patricia-danzi.webp` | Patricia Danzi, YHS 2025 speaker | Not recorded | Not recorded | CYH 2025 photo (old site, summit-2025) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/gilles-carbonnier.webp` | Gilles Carbonnier, YHS 2025 speaker | Not recorded | Not recorded | UN-Habitat World Urban Forum speaker page | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/luzia-tschirky.webp` | Luzia Tschirky, YHS 2025 speaker | Not recorded | Not recorded | SRF press release (2022) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/waad-al-kateab.webp` | Waad al-Kateab, YHS 2025 speaker | Not recorded | Not recorded | Alaraby (video still) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/carlos-alvarez-pereira.webp` | Carlos Álvarez Pereira, YHS 2025 speaker | Not recorded | Not recorded | Club of Rome member page | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/karen-tse.webp` | Karen Tse, YHS 2025 speaker | Not recorded | Not recorded | Ashoka Visionary Program | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/joelle-germanier.webp` | Joëlle Germanier, YHS 2025 speaker | Not recorded | Not recorded | Geneva Peace Forum speaker page | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/sean-binder.webp` | Seán Binder, YHS 2025 speaker | Not recorded | Not recorded | Red Lion Chambers profile | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/jurg-kesselring.webp` | Jürg Kesselring, YHS 2025 speaker | Not recorded | Not recorded | Osthessen News (2023) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/marie-ursula-kind.webp` | Marie-Ursula Kind, YHS 2025 speaker | Not recorded | Not recorded | theologiestudium.ch profile | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/issam-naime.webp` | Issam Naime, YHS 2025 speaker | Not recorded | Not recorded | CYH 2025 photo (old site, summit-2025), black and white | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/ana-cuenca.webp` | Ana Cuenca, YHS 2025 speaker | Not recorded | Not recorded | Not recorded; colour version of unknown origin | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/francis-cheneval.webp` | Francis Cheneval, YHS 2025 speaker | Not recorded | Not recorded | Institute for Global Negotiation board page | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/frederic-ham.webp` | Frédéric Ham, YHS 2025 speaker | Not recorded | Not recorded | Not recorded; colour version of unknown origin | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/leslie-jessen.webp` | Leslie Jessen, YHS 2025 speaker | Not recorded | Not recorded | Not recorded; colour version of unknown origin | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/romain-zappella.webp` | Romain Zappella, YHS 2025 speaker | Not recorded | Not recorded | Copy of his Advisory Board portrait (CYH) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/florence-fischer.webp` | Florence Fischer, YHS 2025 speaker | Not recorded | Not recorded | SRF press photo (2023); notes name SRF/Gian Vaitl | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/catherine-thommen.webp` | Catherine Thommen, YHS 2025 speaker | Not recorded | Not recorded | SRF press photo | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/jessica-eberhart.webp` | Jessica Eberhart, YHS 2025 speaker | Not recorded | Not recorded | CYH 2025 photo (old site, summit-2025) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/matthias-bachmann.webp` | Matthias Bachmann, YHS 2025 speaker | Not recorded | Not recorded | V4 Public Health Conference 2026 speaker page | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/saman-soltani.webp` | Saman Soltani, YHS 2025 speaker | Not recorded | Not recorded | Olympics.com video cover (Paris 2024) | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/fiona-terry.webp` | Fiona Terry, YHS 2025 speaker | Not recorded | Not recorded | ICRC Humanitarian Law & Policy blog | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/lukas-barfuss.webp` | Lukas Bärfuss, YHS 2025 speaker | Not recorded | Not recorded | Rowohlt author page; notes name Lea Meienberg | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/christine-maier.webp` | Christine Maier, YHS 2025 speaker | Not recorded | Not recorded | Lucerne Dialogue speaker page (credited "ZVG") | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/maphrida-wehrli.webp` | Maphrida Wehrli, YHS 2025 speaker | Not recorded | Not recorded | maphrida.com | 2026-12-31 |
+| `src/assets/pages/previous-editions/speakers/julia-steinberger.webp` | Julia Steinberger, YHS 2025 speaker | Not recorded | Not recorded | Building Bridges speaker page | 2026-12-31 |
