@@ -16,6 +16,9 @@ import { href } from '~/lib/urls';
  * and only put on the page once it comes into view, i.e. once its
  * subsection has been opened. It doesn't autoplay.
  *
+ * Only one recap plays at a time: starting one stops the others, and
+ * closing a subsection stops its player. None starts by itself.
+ *
  * Centred, at most 504px wide (LinkedIn's embed size), keeping that shape on
  * narrower screens.
  */
@@ -105,15 +108,65 @@ const type = (file: string) => (file.endsWith('.webm') ? 'video/webm' : 'video/m
 </style>
 
 <script>
-  /* Put each hosted player on the page once it comes into view. */
+  /*
+   * Recap players: one at a time, stopped when their subsection closes, and
+   * never started by the page itself (the <video> has no autoplay, and the
+   * LinkedIn frame is not allowed to autoplay).
+   *
+   * A hosted (LinkedIn) player is put on the page only once it comes into
+   * view, from its <template>. It is another site's page, so it can't be
+   * paused from here: stopping it removes the frame, and a fresh, stopped
+   * one comes back the next time it is in view. It doesn't tell us when it
+   * starts either, so a click into it (the window loses focus to the frame)
+   * counts as starting it.
+   */
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-recap-frame]')];
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('[data-recap] video')];
+  /** Frames the reader has clicked into since they were last put on the page. */
+  const active = new Set<HTMLElement>();
+
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const frame = entry.target as HTMLElement;
       const player = frame.querySelector<HTMLTemplateElement>('[data-recap-player]');
-      if (player) frame.replaceChildren(player.content.cloneNode(true));
+      if (player && !frame.querySelector('iframe')) frame.append(player.content.cloneNode(true));
       observer.unobserve(frame);
     }
   });
-  document.querySelectorAll('[data-recap-frame]').forEach((frame) => observer.observe(frame));
+  frames.forEach((frame) => observer.observe(frame));
+
+  function stopFrame(frame: HTMLElement) {
+    if (!active.delete(frame)) return;
+    frame.querySelector('iframe')?.remove();
+    observer.observe(frame);
+  }
+
+  /** Stops every recap player except `keep`. */
+  function stopOthers(keep?: Element) {
+    videos.forEach((video) => video !== keep && !video.paused && video.pause());
+    frames.forEach((frame) => frame !== keep && stopFrame(frame));
+  }
+
+  // Closing a subsection stops the players inside it.
+  document.querySelectorAll('details').forEach((details) => {
+    if (!details.querySelector('[data-recap]')) return;
+    details.addEventListener('toggle', () => {
+      if (details.open) return;
+      details.querySelectorAll('video').forEach((video) => video.pause());
+      details.querySelectorAll<HTMLElement>('[data-recap-frame]').forEach(stopFrame);
+    });
+  });
+
+  // Starting one stops the others.
+  videos.forEach((video) => video.addEventListener('play', () => stopOthers(video)));
+  window.addEventListener('blur', () => {
+    // Wait a tick: the frame becomes the active element just after the blur.
+    setTimeout(() => {
+      const frame = document.activeElement?.closest<HTMLElement>('[data-recap-frame]');
+      if (!frame) return;
+      active.add(frame);
+      stopOthers(frame);
+    });
+  });
 </script>
