@@ -147,6 +147,9 @@ const subsections = [
    * independently; it then reads "Collapse all sections", which closes them
    * all and returns to one at a time. Every such button on the page shows
    * the same state.
+   *
+   * A refresh, or a return with the Back button, starts again with every
+   * section closed.
    */
   const rows = [...document.querySelectorAll<HTMLDetailsElement>('.edition__row')];
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-edition-expand]')];
@@ -159,6 +162,18 @@ const subsections = [
       button.setAttribute('aria-pressed', String(value));
     }
   };
+
+  // Every visit starts with all sections closed and one at a time. Without
+  // this, a refresh, or coming back with the Back button, can restore
+  // sections the reader had open, or the "Expand all" state.
+  const closeAll = () => {
+    setAll(false);
+    for (const row of rows) row.open = false;
+  };
+  closeAll();
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) closeAll();
+  });
 
   for (const row of rows) {
     row.addEventListener('toggle', () => {
