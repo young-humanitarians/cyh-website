@@ -1,0 +1,398 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { getSiteSettings } from '~/lib/site';
+
+/**
+ * A row of photos to page through, as in the Past Events pop-outs on the
+ * Initiatives page (EventArchiveBlock.astro): every photo the same height
+ * and as wide as its shape makes it, the one shown centred with the edges
+ * of its neighbours either side, a plain red arrow outside the row on each
+ * side, and a count below. The row slides smoothly when an arrow is pressed
+ * (instantly with reduced motion), and also scrolls by swipe or trackpad.
+ * Clicking a photo opens it whole in a pop-up with arrows of its own, where
+ * photos fade into each other.
+ *
+ * Used for a Summit edition's Photo Gallery (SummitEditionBlock.astro).
+ * Photos load only as they come near the row's visible part.
+ */
+interface Props {
+  photos: ImageMetadata[];
+}
+
+const { photos } = Astro.props;
+const { ui } = await getSiteSettings();
+const total = photos.length;
+const fill = (text: string, n: number) => text.replace('{n}', String(n)).replace('{total}', String(total));
+---
+
+<div class="pc" data-pc data-count={ui.photoCount}>
+  <div class="pc__stage">
+    <ul class="pc__slides" role="list" data-pc-slides>
+      {
+        photos.map((photo, i) => (
+          <li class="pc__slide">
+            <button type="button" class="pc__open" data-pc-open={i} aria-label={fill(ui.photoOpen, i + 1)}>
+              <Image
+                src={photo}
+                alt=""
+                widths={[...new Set([480, 800, 1200, 1600, photo.width])].filter((w) => w <= photo.width)}
+                sizes="(min-width: 62rem) 640px, 80vw"
+                loading="lazy"
+              />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <button type="button" class="pc__arrow pc__arrow--prev" data-pc-prev aria-label={ui.photoPrevious} hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>
+    </button>
+    <button type="button" class="pc__arrow pc__arrow--next" data-pc-next aria-label={ui.photoNext} hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+    </button>
+  </div>
+  <p class="pc__count" data-pc-count>{fill(ui.photoCount, 1)}</p>
+
+  <dialog class="pc__zoom" data-pc-zoom aria-label={ui.photoClose}>
+    <button type="button" class="pc__close" data-pc-close aria-label={ui.photoClose}>
+      <span aria-hidden="true">×</span>
+    </button>
+    <div class="pc__stage pc__zoom-stage">
+      <img class="pc__zoom-img" alt="" data-pc-zoom-img data-shown />
+      <button type="button" class="pc__arrow pc__arrow--prev" data-pc-zprev aria-label={ui.photoPrevious}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8H3M7 4L3 8l4 4"></path></svg>
+      </button>
+      <button type="button" class="pc__arrow pc__arrow--next" data-pc-znext aria-label={ui.photoNext}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+      </button>
+    </div>
+    <p class="pc__count" data-pc-zcount></p>
+  </dialog>
+</div>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pc]')) {
+    const slides = root.querySelector<HTMLElement>('[data-pc-slides]')!;
+    const items = [...slides.children] as HTMLElement[];
+    const photos = [...slides.querySelectorAll<HTMLImageElement>('img')];
+    const total = photos.length;
+    const prev = root.querySelector<HTMLButtonElement>('[data-pc-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-pc-next]')!;
+    const count = root.querySelector<HTMLElement>('[data-pc-count]')!;
+    const text = (i: number) => root.dataset.count!.replace('{n}', String(i + 1)).replace('{total}', String(total));
+
+    // The photo nearest the middle of the row.
+    const at = () => {
+      const middle = slides.scrollLeft + slides.clientWidth / 2;
+      let best = 0;
+      items.forEach((item, i) => {
+        const d = Math.abs(item.offsetLeft + item.offsetWidth / 2 - middle);
+        if (d < Math.abs(items[best]!.offsetLeft + items[best]!.offsetWidth / 2 - middle)) best = i;
+      });
+      return best;
+    };
+    // The photo shown: set at once by the arrows, so quick clicks run on
+    // while the row is still sliding; read back from the row after a swipe.
+    let current = 0;
+    const show = (i: number) => {
+      current = i;
+      count.textContent = text(i);
+      prev.disabled = i === 0;
+      next.disabled = i >= total - 1;
+    };
+    const go = (i: number, smooth = true) => {
+      const target = Math.max(0, Math.min(total - 1, i));
+      const item = items[target]!;
+      slides.scrollTo({
+        left: item.offsetLeft - (slides.clientWidth - item.offsetWidth) / 2,
+        behavior: smooth && !reduced.matches ? 'smooth' : 'instant',
+      });
+      show(target);
+    };
+    // Pad the ends so the first and last photos can be centred, and keep
+    // the photo shown centred when the row changes size (it has none until
+    // its subsection opens).
+    const pad = () => {
+      const width = slides.clientWidth;
+      if (!width) return;
+      slides.style.paddingInline = `${Math.max(0, (width - items[0]!.offsetWidth) / 2)}px ${Math.max(0, (width - items[total - 1]!.offsetWidth) / 2)}px`;
+      go(current, false);
+    };
+    if (total > 1) {
+      new ResizeObserver(pad).observe(slides);
+      prev.hidden = next.hidden = false;
+    } else {
+      count.hidden = true;
+    }
+    prev.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    let settle = 0;
+    slides.addEventListener(
+      'scroll',
+      () => {
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => show(at()), 150);
+      },
+      { passive: true },
+    );
+    show(0);
+
+    // -- the enlarged photo --
+    const zoom = root.querySelector<HTMLDialogElement>('[data-pc-zoom]')!;
+    const zoomImg = zoom.querySelector<HTMLImageElement>('[data-pc-zoom-img]')!;
+    const zoomCount = zoom.querySelector<HTMLElement>('[data-pc-zcount]')!;
+    const zoomPrev = zoom.querySelector<HTMLButtonElement>('[data-pc-zprev]')!;
+    const zoomNext = zoom.querySelector<HTMLButtonElement>('[data-pc-znext]')!;
+    let zoomAt = 0;
+    const showZoom = (i: number, fade = true) => {
+      zoomAt = Math.max(0, Math.min(total - 1, i));
+      const photo = photos[zoomAt]!;
+      if (fade && !reduced.matches) {
+        zoomImg.removeAttribute('data-shown');
+        zoomImg.addEventListener('load', () => zoomImg.setAttribute('data-shown', ''), { once: true });
+      }
+      zoomImg.removeAttribute('srcset');
+      zoomImg.src = photo.currentSrc || photo.src;
+      if (photo.srcset) zoomImg.srcset = photo.srcset;
+      zoomImg.sizes = '(min-width: 64rem) 1000px, 100vw';
+      zoomCount.textContent = text(zoomAt);
+      zoomPrev.hidden = zoomNext.hidden = zoomCount.hidden = total < 2;
+      if (reduced.matches || zoomImg.complete) zoomImg.setAttribute('data-shown', '');
+      zoomPrev.disabled = zoomAt === 0;
+      zoomNext.disabled = zoomAt === total - 1;
+    };
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-pc-open]')) {
+      button.addEventListener('click', () => {
+        showZoom(Number(button.dataset.pcOpen), false);
+        zoom.showModal();
+      });
+    }
+    zoomPrev.addEventListener('click', () => showZoom(zoomAt - 1));
+    zoomNext.addEventListener('click', () => showZoom(zoomAt + 1));
+    zoom.querySelector('[data-pc-close]')!.addEventListener('click', () => zoom.close());
+    zoom.addEventListener('click', (event) => {
+      if (event.target === zoom) zoom.close();
+    });
+    zoom.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') showZoom(zoomAt - 1);
+      else if (event.key === 'ArrowRight') showZoom(zoomAt + 1);
+      else return;
+      event.preventDefault();
+    });
+    // Back in the row, the photo last enlarged is the one shown.
+    zoom.addEventListener('close', () => go(zoomAt, false));
+  }
+</script>
+
+<style>
+  .pc {
+    container-type: inline-size;
+  }
+
+  /* The arrows stand outside the photos, one each side. */
+  .pc__stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--s-1);
+  }
+
+  .pc__stage > * {
+    grid-row: 1;
+  }
+
+  /*
+   * Every photo is the same height and as wide as its shape makes it, so
+   * an upright photo stays narrow and more of its neighbours shows.
+   * position: relative so the photos' offsets, which the script uses to
+   * centre them, count from the row.
+   */
+  .pc__slides {
+    grid-column: 2;
+    position: relative;
+    display: flex;
+    gap: var(--s-2);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    scrollbar-width: none;
+  }
+
+  .pc__slides::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pc__slide {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+
+  .pc__open {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  /* 100cqw is the gallery's width; the row is that less the arrows. */
+  .pc__open :global(img) {
+    display: block;
+    width: auto;
+    height: min(28rem, 0.5 * (100cqw - 6rem));
+    max-width: calc(100cqw - 6rem);
+    object-fit: cover;
+  }
+
+  .pc__open:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+  }
+
+  /* A plain red arrow, no box and no hover change. At either end the arrow
+     that would go nowhere is hidden but keeps its place. */
+  .pc__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-red);
+    cursor: pointer;
+  }
+
+  .pc__arrow--prev {
+    grid-column: 1;
+  }
+
+  .pc__arrow--next {
+    grid-column: 3;
+  }
+
+  .pc__arrow svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pc__arrow[hidden],
+  .pc__count[hidden] {
+    display: none;
+  }
+
+  .pc__arrow:disabled {
+    visibility: hidden;
+  }
+
+  .pc__count {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-sm);
+    text-align: center;
+  }
+
+  /* Phones: the arrows move below the photos, either side of the count, so
+     the photos get the whole width. */
+  @media (max-width: 30rem) {
+    .pc__open :global(img) {
+      height: min(28rem, 0.62 * 100cqw);
+      max-width: 100cqw;
+    }
+
+    .pc > .pc__stage {
+      grid-template-columns: auto 1fr auto;
+      row-gap: var(--s-1);
+    }
+
+    .pc > .pc__stage .pc__slides {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .pc > .pc__stage .pc__arrow {
+      grid-row: 2;
+    }
+
+    .pc > .pc__stage .pc__arrow--prev {
+      justify-self: start;
+    }
+
+    .pc > .pc__stage .pc__arrow--next {
+      justify-self: end;
+    }
+
+    .pc > .pc__count {
+      margin-top: calc(-2.75rem + 0.6rem);
+      pointer-events: none;
+    }
+  }
+
+  /* -- an enlarged photo -- */
+
+  .pc__zoom {
+    width: auto;
+    max-width: calc(100% - 1.75rem);
+    max-height: 94vh;
+    padding: 0 var(--s-4) var(--s-3);
+    border: 0;
+    background: var(--c-white);
+    color: var(--c-black);
+    overflow: hidden;
+  }
+
+  .pc__zoom::backdrop {
+    background: rgb(0 0 0 / 0.75);
+  }
+
+  .pc__close {
+    display: block;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c-black);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .pc__zoom-img {
+    grid-column: 2;
+    display: block;
+    max-width: min(1000px, 100%);
+    max-height: calc(94vh - 7rem);
+    width: auto;
+    height: auto;
+    margin-inline: auto;
+    opacity: 0;
+  }
+
+  .pc__zoom-img[data-shown] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pc__zoom-img[data-shown] {
+      transition: opacity 0.3s ease;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .pc__zoom {
+      padding-inline: var(--s-2);
+    }
+  }
+</style>

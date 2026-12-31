@@ -937,6 +937,15 @@ const sectionsField = fields.array(
             itemLabel: (props) => props.fields.label.value || 'Link',
           },
         ),
+        galleryFolder: fields.text({
+          label: 'Photo gallery folder',
+          description:
+            'A folder in src/assets/pages/previous-editions/, e.g. gallery-2026. Every photo uploaded there is shown, in file-name order. Leave empty and the subsection says it is still to come.',
+        }),
+        galleryCredit: fields.text({
+          label: 'Photo gallery credit',
+          description: 'A small line under the gallery, e.g. Photos by [Yarima Stark](https://www.yarimastark.ch/).',
+        }),
         recap: fields.object(
           {
             title: fields.text({

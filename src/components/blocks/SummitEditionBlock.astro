@@ -3,6 +3,8 @@ import EditionPostcards from '~/components/EditionPostcards.astro';
 import SpeakerCarousel from '~/components/SpeakerCarousel.astro';
 import RecapVideo from '~/components/RecapVideo.astro';
 import WorkshopGallery from '~/components/WorkshopGallery.astro';
+import PhotoCarousel from '~/components/PhotoCarousel.astro';
+import type { ImageMetadata } from 'astro';
 import { getSiteSettings } from '~/lib/site';
 import { inline } from '~/lib/inline';
 import type { Block } from '~/lib/blocks';
@@ -32,9 +34,22 @@ interface Props {
 }
 
 const { block } = Astro.props;
-const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, programmeLinks } = block;
+const { theme, anchor, heading, subheading, meta, body, photos, speakers, recap, workshops, programmeLinks, galleryFolder, galleryCredit } = block;
 const { ui } = await getSiteSettings();
 const headingId = anchor ? `${anchor}-heading` : undefined;
+
+// Photo Gallery: every photo in the edition's folder, in file-name order
+// (day1-7 before day1-13).
+const folderPhotos = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/pages/previous-editions/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true },
+);
+const gallery = galleryFolder
+  ? Object.entries(folderPhotos)
+      .filter(([path]) => path.split('/').at(-2) === galleryFolder)
+      .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+      .map(([, module]) => module.default)
+  : [];
 
 const subsections = [
   { key: 'speakers', title: ui.editionSpeakers },
@@ -86,6 +101,11 @@ const subsections = [
                   <SpeakerCarousel speakers={speakers} label={title} />
                 ) : key === 'programme' && (workshops.length > 0 || programmeLinks.length > 0) ? (
                   <WorkshopGallery workshops={workshops} links={programmeLinks} />
+                ) : key === 'gallery' && gallery.length > 0 ? (
+                  <>
+                    <PhotoCarousel photos={gallery} />
+                    {galleryCredit && <p class="edition__credit" set:html={inline(galleryCredit)} />}
+                  </>
                 ) : key === 'video' && (recap?.video || recap?.embed || recap?.link) ? (
                   <RecapVideo {...recap} />
                 ) : (
@@ -179,6 +199,12 @@ const subsections = [
     .edition__text p {
       text-align: justify;
     }
+  }
+
+  /* A credit under the Photo Gallery, small, as under the Past Events photos. */
+  .edition__credit {
+    margin: var(--s-3) 0 0;
+    font-size: var(--t-sm);
   }
 
   /* -- the five subsections, as the CYH Lab's rows -- */

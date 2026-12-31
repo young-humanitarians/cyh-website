@@ -931,6 +931,14 @@ const block = ({ image }: SchemaContext) =>
           .default([]),
         programmeLinks: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
         /**
+         * Photo Gallery: the name of a folder in
+         * src/assets/pages/previous-editions/, e.g. gallery-2026. Every
+         * photo in it is shown, in file-name order.
+         */
+        galleryFolder: optionalText,
+        /** A small line under the gallery, e.g. the photographer. Inline markdown, links included. */
+        galleryCredit: optionalText,
+        /**
          * Recap Video. A video file in public/videos/ (`video`, with an MP4
          * `videoFallback` for a WebM in AV1) takes precedence; until there is
          * one, `embed` shows a hosted player (e.g. LinkedIn) and `link` opens
