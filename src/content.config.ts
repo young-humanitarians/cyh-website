@@ -1125,6 +1125,8 @@ const events = defineCollection({
       image: z.preprocess((value) => (value === '' || value === null ? undefined : value), image().optional()),
       /** Shown with the photo, e.g. "2026 photograph". */
       imageNote: optionalText,
+      /** Credit for a photo the CYH did not take, e.g. "Photo: Ed Hinchliffe / Unsplash+". Shown under the photos in a past event's details. */
+      imageCredit: optionalText,
       /** Further photos, shown after the card's photo in the event's details. */
       gallery: z.array(image()).default([]),
       /** A past Summit's edition page. */

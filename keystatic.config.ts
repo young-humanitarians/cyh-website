@@ -1538,6 +1538,7 @@ export default config({
           publicPath: '../../assets/pages/initiatives-new/events/',
         }),
         imageNote: fields.text({ label: 'Note on the photo', description: 'e.g. "2026 photograph" on an upcoming event pictured with an older photo.' }),
+        imageCredit: fields.text({ label: 'Photo credit', description: 'For a photo the CYH did not take, e.g. "Photo: Ed Hinchliffe / Unsplash+". Shown under the photos in a past event\'s details. Also record it in docs/image-credits.md.' }),
         gallery: fields.array(
           fields.image({
             label: 'Photo',

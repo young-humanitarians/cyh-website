@@ -233,6 +233,7 @@ const yearOf = (title: string) => title.match(/(\d{4})\s*$/)?.[1] ?? '';
                     </div>
                   );
                 })()}
+              {event.imageCredit && <p class="ea__credit">{event.imageCredit}</p>}
             </div>
           </dialog>
         ))
@@ -837,9 +838,14 @@ const yearOf = (title: string) => title.match(/(\d{4})\s*$/)?.[1] ?? '';
     width: 100%;
   }
 
+  /* Full width, but no taller than most of the window: an upright photo
+     is centred, narrower. */
   .ea__gallery--single .ea__zoom-open :global(img) {
-    width: 100%;
+    width: auto;
     height: auto;
+    max-width: 100%;
+    max-height: 70vh;
+    margin-inline: auto;
   }
 
   .ea__zoom-open:focus-visible {
@@ -930,6 +936,12 @@ const yearOf = (title: string) => title.match(/(\d{4})\s*$/)?.[1] ?? '';
 
   .ea__count[hidden] {
     display: none;
+  }
+
+  /* A credit for a photo the CYH did not take, small, under the photos. */
+  .ea__dialog-body > .ea__credit {
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
   }
 
   /* -- an enlarged photo -- */
