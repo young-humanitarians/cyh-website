@@ -1,0 +1,52 @@
+<svg class="qi-rest" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="125 155 1230 786" width="260" height="166" role="img" aria-labelledby="cyh-team-art-title">
+<title id="cyh-team-art-title">A friendly step into the circle</title>
+<style>
+.cyh-team-accent { opacity: 1; animation-name: cyh-team-accent-reveal; animation-timing-function: ease-out; animation-fill-mode: both; animation-iteration-count: 1; }
+.qi-rest .cyh-team-accent { animation-name: none; }
+@keyframes cyh-team-accent-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cyh-team-accent { animation: none !important; opacity: 1; } }
+</style>
+<defs>
+<image id="cyh-team-art-drawing" x="0" y="0" width="1536" height="1024" xlink:href="cyh-quiz-intro-drawing-2.png"/>
+<mask id="cyh-team-art-base-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024" mask-type="luminance">
+<rect width="1536" height="1024" fill="white"/>
+<polygon points="200,568 200,550 208,542 218,542 242,544 250,552 250,562 248,566 224,590 220,592 212,592 208,588 204,580" fill="black"/>
+<polygon points="638,234 638,244 634,248 630,250 624,250 600,242 596,240 592,236 590,232 590,226 596,220 610,220 622,224 634,230" fill="black"/>
+<polygon points="612,194 612,184 618,178 626,178 650,202 654,208 654,218 650,222 646,224 642,224" fill="black"/>
+<polygon points="680,194 680,204 674,210 664,210 660,206 658,202 656,196 652,182 652,174 660,166 666,166 674,174 678,186" fill="black"/>
+<polygon points="416,746 426,736 436,736 440,738 444,742 446,746 446,754 438,762 434,764 430,764 424,762 418,756 416,752" fill="black"/>
+<polygon points="448,766 448,754 454,748 460,746 464,746 470,748 478,756 478,766 470,774 458,774 454,772" fill="black"/>
+<polygon points="514,768 514,778 508,784 504,786 496,786 492,784 484,776 482,772 482,770 484,766 492,758 502,758 506,760" fill="black"/>
+<polygon points="520,784 520,776 530,766 538,766 544,768 550,774 552,778 552,784 542,794 532,794 528,792" fill="black"/>
+<polygon points="570,772 576,770 578,770 584,772 588,774 592,778 594,782 594,788 592,792 588,796 584,798 572,798 568,796 562,790 560,786 560,784 562,780" fill="black"/>
+<polygon points="606,790 606,778 612,772 616,770 630,770 638,778 638,788 630,796 614,796 610,794" fill="black"/>
+<polygon points="652,778 652,768 660,760 664,758 674,758 678,760 684,766 684,774 682,778 676,784 672,786 660,786" fill="black"/>
+<polygon points="692,760 692,752 694,748 698,744 706,740 714,740 722,748 722,758 712,768 700,768" fill="black"/>
+</mask>
+<clipPath id="cyh-team-art-clip-heart" clipPathUnits="userSpaceOnUse"><polygon points="200,568 200,550 208,542 218,542 242,544 250,552 250,562 248,566 224,590 220,592 212,592 208,588 204,580"/></clipPath>
+<clipPath id="cyh-team-art-clip-ray1" clipPathUnits="userSpaceOnUse"><polygon points="638,234 638,244 634,248 630,250 624,250 600,242 596,240 592,236 590,232 590,226 596,220 610,220 622,224 634,230"/></clipPath>
+<clipPath id="cyh-team-art-clip-ray2" clipPathUnits="userSpaceOnUse"><polygon points="612,194 612,184 618,178 626,178 650,202 654,208 654,218 650,222 646,224 642,224"/></clipPath>
+<clipPath id="cyh-team-art-clip-ray3" clipPathUnits="userSpaceOnUse"><polygon points="680,194 680,204 674,210 664,210 660,206 658,202 656,196 652,182 652,174 660,166 666,166 674,174 678,186"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot1" clipPathUnits="userSpaceOnUse"><polygon points="416,746 426,736 436,736 440,738 444,742 446,746 446,754 438,762 434,764 430,764 424,762 418,756 416,752"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot2" clipPathUnits="userSpaceOnUse"><polygon points="448,766 448,754 454,748 460,746 464,746 470,748 478,756 478,766 470,774 458,774 454,772"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot3" clipPathUnits="userSpaceOnUse"><polygon points="514,768 514,778 508,784 504,786 496,786 492,784 484,776 482,772 482,770 484,766 492,758 502,758 506,760"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot4" clipPathUnits="userSpaceOnUse"><polygon points="520,784 520,776 530,766 538,766 544,768 550,774 552,778 552,784 542,794 532,794 528,792"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot5" clipPathUnits="userSpaceOnUse"><polygon points="570,772 576,770 578,770 584,772 588,774 592,778 594,782 594,788 592,792 588,796 584,798 572,798 568,796 562,790 560,786 560,784 562,780"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot6" clipPathUnits="userSpaceOnUse"><polygon points="606,790 606,778 612,772 616,770 630,770 638,778 638,788 630,796 614,796 610,794"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot7" clipPathUnits="userSpaceOnUse"><polygon points="652,778 652,768 660,760 664,758 674,758 678,760 684,766 684,774 682,778 676,784 672,786 660,786"/></clipPath>
+<clipPath id="cyh-team-art-clip-dot8" clipPathUnits="userSpaceOnUse"><polygon points="692,760 692,752 694,748 698,744 706,740 714,740 722,748 722,758 712,768 700,768"/></clipPath>
+</defs>
+<use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing" mask="url(#cyh-team-art-base-mask)"/>
+<g class="cyh-team-accent" data-accent="heart" style="animation-delay:0.17s;animation-duration:0.61s" clip-path="url(#cyh-team-art-clip-heart)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="ray1" style="animation-delay:1.01s;animation-duration:0.26s" clip-path="url(#cyh-team-art-clip-ray1)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="ray2" style="animation-delay:1.13s;animation-duration:0.26s" clip-path="url(#cyh-team-art-clip-ray2)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="ray3" style="animation-delay:1.26s;animation-duration:0.26s" clip-path="url(#cyh-team-art-clip-ray3)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot1" style="animation-delay:1.68s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot1)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot2" style="animation-delay:1.88s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot2)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot3" style="animation-delay:2.07s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot3)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot4" style="animation-delay:2.26s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot4)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot5" style="animation-delay:2.46s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot5)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot6" style="animation-delay:2.65s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot6)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot7" style="animation-delay:2.84s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot7)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+<g class="cyh-team-accent" data-accent="dot8" style="animation-delay:3.04s;animation-duration:0.25s" clip-path="url(#cyh-team-art-clip-dot8)"><use href="#cyh-team-art-drawing" xlink:href="#cyh-team-art-drawing"/></g>
+</svg>

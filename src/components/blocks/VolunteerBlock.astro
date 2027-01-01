@@ -6,8 +6,8 @@ import { inline } from '~/lib/inline';
 import { href } from '~/lib/urls';
 import { getSiteSettings } from '~/lib/site';
 import type { Block } from '~/lib/blocks';
-import quizArtSvg from '~/assets/animations/cyh-quiz-intro.svg?raw';
-import quizArtDrawing from '~/assets/animations/cyh-quiz-intro-drawing.png';
+import quizArtSvg from '~/assets/animations/cyh-quiz-intro-2.svg?raw';
+import quizArtDrawing from '~/assets/animations/cyh-quiz-intro-drawing-2.png';
 
 /**
  * Volunteering on Get Involved, in three sections:
@@ -41,7 +41,7 @@ const readMore = settings.ui.readMore;
 const readLess = settings.ui.readLess;
 // The quiz illustration, inlined so its own animation runs and can be replayed;
 // its drawing is served as a file rather than embedded in every page.
-const quizArt = quizArtSvg.replace('cyh-quiz-intro-drawing.png', quizArtDrawing.src);
+const quizArt = quizArtSvg.replace('cyh-quiz-intro-drawing-2.png', quizArtDrawing.src);
 
 // Only what the script needs; the full descriptions stay in the cards.
 const data = {
