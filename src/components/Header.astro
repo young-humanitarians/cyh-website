@@ -110,7 +110,14 @@ const { navigation, ui, siteName, logoAlt } = settings;
                           {child.label}
                         </a>
                         {child.children.length > 0 && (
-                          <ul class="site-nav__sections">
+                          <ul
+                            class:list={[
+                              'site-nav__sections',
+                              /* Only anchors into the page above (Initiatives, Previous Editions) */
+                              child.children.every((section) => section.href.startsWith(`${child.href}#`)) &&
+                                'site-nav__sections--anchors',
+                            ]}
+                          >
                             {child.children.map((section) => (
                               <li>
                                 <a
@@ -371,6 +378,15 @@ const { navigation, ui, siteName, logoAlt } = settings;
       padding-block-end: var(--s-2);
       padding-inline-start: var(--s-4);
       margin-inline-start: var(--s-2);
+    }
+
+    /*
+     * On phones the owner wants no in-page section links under a subpage
+     * (Initiatives, Previous Editions): the page itself has them. Lists of
+     * separate pages, such as the old pages under Placeholders, stay.
+     */
+    .site-nav__sections--anchors {
+      display: none;
     }
   }
 
