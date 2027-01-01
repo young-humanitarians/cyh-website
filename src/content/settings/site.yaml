@@ -28,29 +28,29 @@ navigation:
       - label: Theory of Change
         href: /theory-of-change
       - label: Initiatives
-        href: /initiatives-new
+        href: /initiatives
         children:
           - label: HSG Master's Course
-            href: /initiatives-new#hsg-master-course
+            href: /initiatives#hsg-master-course
           - label: Humanitarian Wayfinder
-            href: /initiatives-new#humanitarian-wayfinder
+            href: /initiatives#humanitarian-wayfinder
           - label: CYH Lab
-            href: /initiatives-new#cyh-lab
+            href: /initiatives#cyh-lab
           - label: Podcast
-            href: /initiatives-new#podcast
+            href: /initiatives#podcast
           - label: Events
-            href: /initiatives-new#events
+            href: /initiatives#events
           - label: Past Events
-            href: /initiatives-new#past-events
-  # The new Summit pages. /summit and the five /summit-<year> pages keep
-  # their routes, under Placeholders, while these are written (December
-  # 2026).
+            href: /initiatives#past-events
+  # The new Summit pages. The old Summit page (/summit-old) and the five
+  # /summit-<year> pages keep their routes, under Placeholders, while these
+  # are written (December 2026).
   - label: Summit
-    href: /summit-new
+    href: /summit
     bold: true
     children:
       - label: Young Humanitarian Summit 2027
-        href: /summit-new#yhs-2027
+        href: /summit#yhs-2027
       - label: Previous Editions
         href: /previous-editions
         children:
@@ -98,10 +98,10 @@ navigation:
           - label: Partnerships (old)
             href: /partnerships
       - label: Old Initiatives pages
-        href: /initiatives
+        href: /initiatives-old
         children:
           - label: All initiatives (old)
-            href: /initiatives
+            href: /initiatives-old
           - label: Events (old)
             href: /events
           - label: Humanitarian Enrichment (old)
@@ -119,10 +119,10 @@ navigation:
       - label: Get Involved (old)
         href: /get-involved-old
       - label: Old Summit pages
-        href: /summit
+        href: /summit-old
         children:
           - label: Summit (old)
-            href: /summit
+            href: /summit-old
           - label: Summit 2027 (old)
             href: /summit-2027
           - label: Summit 2026 (old)

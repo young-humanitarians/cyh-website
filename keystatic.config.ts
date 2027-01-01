@@ -1125,8 +1125,8 @@ const sectionsField = fields.array(
             photo: fields.image({
               label: 'Portrait',
               description: 'Square, on the light grey (#E5E5E5) portrait background. Leave empty and the initial is shown until a portrait arrives.',
-              directory: 'src/assets/pages/summit-new/speakers',
-              publicPath: '../../assets/pages/summit-new/speakers/',
+              directory: 'src/assets/pages/summit/speakers',
+              publicPath: '../../assets/pages/summit/speakers/',
             }),
           }), { label: 'People', itemLabel: (props) => props.fields.name.value || 'Person' }),
           },
@@ -1143,8 +1143,8 @@ const sectionsField = fields.array(
             photo: fields.image({
               label: 'Portrait',
               description: 'Square, on the light grey (#E5E5E5) portrait background. Leave empty and the initial is shown until a portrait arrives.',
-              directory: 'src/assets/pages/summit-new/speakers',
-              publicPath: '../../assets/pages/summit-new/speakers/',
+              directory: 'src/assets/pages/summit/speakers',
+              publicPath: '../../assets/pages/summit/speakers/',
             }),
           }), { label: 'Coaches', itemLabel: (props) => props.fields.name.value || 'Coach' }),
           },
@@ -1166,8 +1166,8 @@ const sectionsField = fields.array(
                 logo: fields.image({
                   label: 'Logo',
                   description: 'Only once the organisation has approved it. Leave empty and the name is shown instead.',
-                  directory: 'src/assets/pages/summit-new/organisations',
-                  publicPath: '../../assets/pages/summit-new/organisations/',
+                  directory: 'src/assets/pages/summit/organisations',
+                  publicPath: '../../assets/pages/summit/organisations/',
                 }),
                 href: fields.text({ label: 'Website', description: 'Optional. Opens in a new tab.' }),
               }),
@@ -1629,7 +1629,7 @@ const sectionsField = fields.array(
             link: fields.object(
               {
                 label: fields.text({ label: 'Link text' }),
-                href: fields.text({ label: 'Link target', description: 'e.g. /summit-new or /initiatives-new#cyh-lab.' }),
+                href: fields.text({ label: 'Link target', description: 'e.g. /summit or /initiatives#cyh-lab.' }),
               },
               { label: 'Text link (optional)', description: 'Leave both empty for no link.' },
             ),
@@ -2063,16 +2063,16 @@ export default config({
         }),
         image: fields.image({
           label: 'Photo',
-          directory: 'src/assets/pages/initiatives-new/events',
-          publicPath: '../../assets/pages/initiatives-new/events/',
+          directory: 'src/assets/pages/initiatives/events',
+          publicPath: '../../assets/pages/initiatives/events/',
         }),
         imageNote: fields.text({ label: 'Note on the photo', description: 'e.g. "2026 photograph" on an upcoming event pictured with an older photo.' }),
         imageCredit: fields.text({ label: 'Photo credit', description: 'For a photo the CYH did not take, e.g. "Photo: Ed Hinchliffe / Unsplash+". Shown under the photos in a past event\'s details. Also record it in docs/image-credits.md.' }),
         gallery: fields.array(
           fields.image({
             label: 'Photo',
-            directory: 'src/assets/pages/initiatives-new/events',
-            publicPath: '../../assets/pages/initiatives-new/events/',
+            directory: 'src/assets/pages/initiatives/events',
+            publicPath: '../../assets/pages/initiatives/events/',
             validation: { isRequired: true },
           }),
           { label: 'More photos', description: 'Shown in the event details after the main photo.', itemLabel: (props) => props.value?.filename ?? 'Photo' },

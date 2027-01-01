@@ -528,12 +528,13 @@ an anchor link closes the menu.
 The old pages are out of the menu but keep their routes while the new ones
 are written: the old About pages (`/about-us`, `/team`, `/advisory-board`,
 `/partnerships`, `/theory-of-change-old`), the old Initiatives pages
-(`/initiatives` and its five subpages), `/support` (now "As a donor") and
-the Summit years (`/summit-2023` to `/summit-2027`). The new Initiatives
-page is `/initiatives-new` until the old one is retired. The new Theory
-of Change has taken over `/theory-of-change`; the old one moved to
-`/theory-of-change-old`, its photos to
-`src/assets/pages/theory-of-change-old/`. Retire nothing until the owner
+(`/initiatives-old` and its five subpages), `/support` (now "As a donor"),
+the old Summit page (`/summit-old`) and the Summit years (`/summit-2023` to
+`/summit-2027`). The new pages have the plain addresses and the old ones
+carry `-old` (1 January 2027): `/initiatives`, `/summit`,
+`/get-involved` and `/theory-of-change` are the new pages, with their
+photos in the matching `src/assets/pages/<page>/` folders; the old Theory
+of Change's photos are in `src/assets/pages/theory-of-change-old/`. Retire nothing until the owner
 has reviewed the new pages.
 
 **Section menu.** A long page made of distinct sections (Who We Are, the
@@ -613,7 +614,7 @@ plain monochrome glyphs.
   as "Featured in" (LogoCloud.astro, `hover="colour"`), but take their own
   colours, at full opacity, while the pointer is over them. They mark past
   partners, not confirmed ones, which is why they stay quiet. The HEKS mark
-  there is a crop of the co-branded file (`src/assets/pages/summit-new/heks-logo.png`);
+  there is a crop of the co-branded file (`src/assets/pages/summit/heks-logo.png`);
   the original in `src/assets/partners/heks/` is unchanged.
 - **One exception to "unfiltered": the Advisory Board portraits** on the Who
   We Are page (`AdvisoryCarousel.astro`), at the project owner's request in
