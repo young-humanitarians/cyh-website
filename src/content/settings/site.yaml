@@ -82,6 +82,7 @@ navigation:
   # stay reachable from the menu. Remove this entry, and only then the
   # pages, once the owner retires them.
   - label: Placeholders
+    hidden: true
     children:
       - label: Old About pages
         href: /about-us

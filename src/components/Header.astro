@@ -49,7 +49,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
     <nav id="site-nav" class="site-nav" aria-label={ui.mainNavigation} data-nav>
       <ul class="site-nav__list">
         {
-          navigation.map((item) => {
+          navigation.filter((item) => !item.hidden).map((item) => {
             const hasChildren = item.children.length > 0;
             const active =
               (item.href && isCurrent(path, item.href)) ||

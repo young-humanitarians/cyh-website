@@ -558,7 +558,10 @@ Placeholders that links every old page still served: the old About pages,
 the old Initiatives pages and the Summit year pages, in three groups. The
 owner reads them for content, so they must stay reachable from the menu
 until the owner retires them; it was lost once in a menu rework, so don't
-drop it again. A dropdown with three or more groups lays them out side by
+drop it again. It can be hidden from the bar without being removed (the
+entry's "Hidden" box in Keystatic, `hidden: true` in `site.yaml`); the
+owner hid it on 1 January 2027. Hidden, its pages are still served and
+still keep the full width. A dropdown with three or more groups lays them out side by
 side (`.site-nav__sub--columns` in `Header.astro`): stacked, this one ran
 taller than a laptop window.
 
