@@ -725,8 +725,9 @@ const videoSources = [video, videoFallback]
    */
   .page-header__video-toggle {
     position: absolute;
-    inset-block-end: var(--s-2);
-    inset-inline-end: var(--gutter);
+    /* In the corner, not in line with the page margin (owner, January 2027). */
+    inset-block-end: 0.5rem;
+    inset-inline-end: 0.5rem;
     z-index: 2;
     display: grid;
     place-items: center;
@@ -758,6 +759,33 @@ const videoSources = [video, videoFallback]
     border-inline-start: 0.75rem solid currentColor;
     border-inline-end: 0;
     margin-inline-start: 0.1875rem;
+  }
+
+  /*
+   * Phones: the strip is only about 130px tall, so the owner asked for the
+   * toggle at half size, tucked into the bottom right corner. It cannot go
+   * altogether (WCAG 2.2.2, above). The tap target stays 24px square, the
+   * smallest WCAG 2.5.8 allows; only the glyph is halved.
+   */
+  @media (max-width: 47.99rem) {
+    .page-header__video-toggle {
+      inset-block-end: 0.25rem;
+      inset-inline-end: 0.25rem;
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .page-header__video-icon {
+      width: 0.375rem;
+      height: 0.4375rem;
+      border-inline-width: 0.125rem;
+    }
+
+    .page-header__video-toggle[data-paused] .page-header__video-icon {
+      border-block-width: 0.21875rem;
+      border-inline-start-width: 0.375rem;
+      margin-inline-start: 0.09375rem;
+    }
   }
 </style>
 

@@ -853,7 +853,12 @@ with a play button, when `prefers-reduced-motion` is `reduce`); and a
 pause/play button sits in its corner, a bare white glyph with no box,
 because motion that starts by itself and runs longer than five seconds must
 be stoppable (WCAG 2.2.2). The button's labels are the `pauseVideo` and
-`playVideo` interface strings.
+`playVideo` interface strings. Below 48rem (phones) the glyph is half size and the button
+sits 0.25rem from the bottom right corner, a 24px tap target (the WCAG 2.5.8
+minimum), at the owner's request in January 2027; hiding it altogether is
+not an option. On wider screens it keeps its full size (a 44px button) but
+sits 0.5rem from the bottom right corner rather than in line with the page
+margin.
 
 **The Advisory Board carousel** is ambient motion of the same kind, asked for
 by the project owner in December 2026. The row of portraits on the Who We Are
