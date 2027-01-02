@@ -921,16 +921,21 @@ const markMask = `${anchor ?? 'su'}-mark`;
    * A logo in colour, with the full name under it, one word per line, in
    * small bold type centred on the logo. The name is the link's text, so
    * the logo itself carries no alt text.
+   *
+   * Every logo sits in a slot of the same height, its tallest allowed size,
+   * centred in it: logos of different heights share one midline, and the
+   * names below all start on the same line.
    */
   .su__org--logo > a,
   .su__org--logo > .su__org-mark {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--s-2);
+    display: grid;
+    grid-template-rows: 2.625rem auto;
+    justify-items: center;
+    row-gap: var(--s-2);
   }
 
   .su__org--logo :global(img) {
+    align-self: center;
     display: block;
     width: auto;
     height: auto;
@@ -939,6 +944,7 @@ const markMask = `${anchor ?? 'su'}-mark`;
   }
 
   .su__org-caption {
+    align-self: start;
     display: flex;
     flex-direction: column;
     align-items: center;
