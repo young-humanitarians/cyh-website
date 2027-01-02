@@ -18,7 +18,10 @@ import { getSiteSettings } from '~/lib/site';
  * underneath; `illustration` sits on the section background (multiply, so a
  * drawing's white paper takes the band's colour), up to 455px; `cover` is a
  * square up to 290px. A photo aligns to the top of the text, the other two
- * to its middle, as in the reference.
+ * to its middle, as in the reference. `narrow` (Impact, January 2027) is a
+ * photo in a column of 40% beside 60% of text; the section heading moves
+ * into the text column, on one line, and the photo and its caption are
+ * centred on the heading and text together.
  *
  * Two columns from 48rem, stacked below with the text first, except an
  * illustration placed left of the text, which stays first.
@@ -54,13 +57,22 @@ const hasMedia = Boolean(media?.image);
 const kind = media?.size ?? 'photo';
 const peopleItems = people?.items ?? [];
 /** Photos (not illustrations or covers) open larger on click, as the Who We Are collage does. */
-const zoomable = hasMedia && kind === 'photo';
+const zoomable = hasMedia && (kind === 'photo' || kind === 'narrow');
 const { ui } = await getSiteSettings();
 const zoomId = `${anchor ?? 'initiative'}-photo`;
+/** A narrow photo is centred on the heading and text, so the heading sits beside it. */
+const headingBeside = hasMedia && kind === 'narrow' && Boolean(heading);
+const headingId = headingBeside && anchor ? `${anchor}-heading` : undefined;
 const linkItems = links?.items ?? [];
 ---
 
-<Section theme={theme} anchor={anchor} heading={heading} intro={intro}>
+<Section
+  theme={theme}
+  anchor={anchor}
+  heading={headingBeside ? undefined : heading}
+  intro={headingBeside ? undefined : intro}
+  labelledBy={headingId}
+>
   <div
     class:list={[
       'initiative',
@@ -70,6 +82,12 @@ const linkItems = links?.items ?? [];
     ]}
   >
     <div class="initiative__text">
+      {headingBeside && (
+        <div class="initiative__head stack" style="--flow: var(--s-4)">
+          <h2 id={headingId} class="title-lg">{heading}</h2>
+          {intro && <p class="lead" set:html={inline(intro)} />}
+        </div>
+      )}
       {lead && <p class="initiative__lead" set:html={inline(lead)} />}
       {body.map((paragraph) => <p set:html={inline(paragraph)} />)}
       {note && <p class="initiative__note" set:html={inline(note)} />}
@@ -134,7 +152,11 @@ const linkItems = links?.items ?? [];
                 src={media.image}
                 alt=""
                 widths={widthsFor(media.image, [480, 720, 960, 1440])}
-                sizes="(min-width: 62.5rem) 470px, (min-width: 48rem) 45vw, 88vw"
+                sizes={
+                  kind === 'narrow'
+                    ? '(min-width: 62.5rem) 380px, (min-width: 48rem) 36vw, 88vw'
+                    : '(min-width: 62.5rem) 470px, (min-width: 48rem) 45vw, 88vw'
+                }
                 loading="lazy"
               />
             </button>
@@ -417,6 +439,25 @@ const linkItems = links?.items ?? [];
     min-width: 0;
   }
 
+  /*
+   * The section heading, when it sits in the text column (narrow photo). It
+   * stays on one line, at the section-heading size where it fits and
+   * smaller where it doesn't, as the home page title does. "Measuring what
+   * matters" is 11.6em wide in Inter 500, so 8.2% of the column (cqi) keeps
+   * it inside with a margin for the fallback fonts. A longer heading needs
+   * a smaller figure.
+   */
+  .initiative__head {
+    margin-block-end: var(--s-6);
+    container-type: inline-size;
+  }
+
+  .initiative__head .title-lg {
+    max-width: none;
+    font-size: min(var(--t-h2), 8.2cqi);
+    white-space: nowrap;
+  }
+
   .initiative__media img {
     display: block;
     width: 100%;
@@ -490,6 +531,13 @@ const linkItems = links?.items ?? [];
     margin-top: var(--s-3);
     font-size: var(--t-sm);
     line-height: 1.55;
+  }
+
+  /* A narrow photo's caption is quieter still: small italic, at the
+     owner's request (Impact, January 2027). */
+  .initiative--narrow .initiative__media figcaption {
+    font-size: 0.75rem;
+    font-style: italic;
   }
 
   .initiative__caption-title {
@@ -614,6 +662,11 @@ const linkItems = links?.items ?? [];
 
     .initiative--illustration,
     .initiative--cover {
+      align-items: center;
+    }
+
+    .initiative--narrow {
+      grid-template-columns: 3fr 2fr;
       align-items: center;
     }
 

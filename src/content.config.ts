@@ -604,8 +604,14 @@ const block = ({ image }: SchemaContext) =>
             captionDate: optionalText,
             /** start: the picture left of the text; end: right of it. */
             position: z.enum(['start', 'end']).default('end'),
-            /** photo: fills its column; illustration: up to 455px, drawn on the background; cover: a square up to 290px. */
-            size: z.enum(['photo', 'illustration', 'cover']).default('photo'),
+            /**
+             * photo: fills its column; illustration: up to 455px, drawn on the
+             * background; cover: a square up to 290px; narrow: a photo in a
+             * narrower column (60/40 with the text), centred on the section
+             * heading and text, the heading then sitting in the text column
+             * on one line.
+             */
+            size: z.enum(['photo', 'illustration', 'cover', 'narrow']).default('photo'),
           })
           .optional(),
         people: z

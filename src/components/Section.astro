@@ -17,6 +17,8 @@ interface Props {
   headingLevel?: 'h2' | 'h3';
   /** Suppresses the top padding so two blocks can read as one section. */
   flush?: boolean;
+  /** The id of a heading the block renders itself, in place of `heading`. */
+  labelledBy?: string | undefined;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   intro,
   headingLevel = 'h2',
   flush = false,
+  labelledBy,
 } = Astro.props;
 
 const HeadingTag = headingLevel;
@@ -36,7 +39,7 @@ const labelId = anchor ? `${anchor}-heading` : undefined;
   class:list={['section', flush && 'section--flush']}
   data-theme={theme === 'white' ? undefined : theme}
   id={anchor}
-  aria-labelledby={heading ? labelId : undefined}
+  aria-labelledby={heading ? labelId : labelledBy}
 >
   <div class="wrap">
     {

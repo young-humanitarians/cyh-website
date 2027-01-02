@@ -560,6 +560,7 @@ const sectionsField = fields.array(
                 { label: 'Photo (fills its column)', value: 'photo' },
                 { label: 'Illustration on the background (up to 455px)', value: 'illustration' },
                 { label: 'Square cover (up to 290px)', value: 'cover' },
+                { label: 'Narrow photo beside the heading (40% of the width)', value: 'narrow' },
               ],
               defaultValue: 'photo',
             }),
