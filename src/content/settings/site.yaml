@@ -64,6 +64,7 @@ navigation:
             href: /previous-editions#summit-2023
   - label: Impact
     href: /impact
+    hideChildrenOnMobile: true
     children:
       - label: SAIM Team
         href: /impact#saim

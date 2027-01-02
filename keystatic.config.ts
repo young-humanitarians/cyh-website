@@ -2487,6 +2487,10 @@ export default config({
               label: 'Hidden',
               description: 'Leave this entry out of the menu without deleting it. Its pages stay online at their addresses.',
             }),
+            hideChildrenOnMobile: fields.checkbox({
+              label: 'Hide the sub-menu on phones',
+              description: 'On phones, show only this label, without its sub-menu. Wide screens keep the sub-menu.',
+            }),
             children: fields.array(
               fields.object({
                 ...linkFields,

@@ -92,6 +92,7 @@ const { navigation, ui, siteName, logoAlt } = settings;
                   <ul
                     class:list={[
                       'site-nav__sub',
+                      item.hideChildrenOnMobile && 'site-nav__sub--desktop-only',
                       /* Three or more groups, each with its own pages
                          (Placeholders): side by side, or the list runs
                          taller than a laptop window. */
@@ -386,6 +387,12 @@ const { navigation, ui, siteName, logoAlt } = settings;
      * separate pages, such as the old pages under Placeholders, stay.
      */
     .site-nav__sections--anchors {
+      display: none;
+    }
+
+    /* A whole sub-menu the owner wants off phones (Impact): see the
+       navigation setting "Hide the sub-menu on phones". */
+    .site-nav__sub--desktop-only {
       display: none;
     }
   }

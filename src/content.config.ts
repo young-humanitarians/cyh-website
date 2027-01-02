@@ -1834,6 +1834,8 @@ const settings = defineCollection({
         bold: z.boolean().default(false),
         /** Kept in the list but left out of the menu (Placeholders, while hidden). */
         hidden: z.boolean().default(false),
+        /** Leave the sub-menu out of the phone menu, where the page's own floating menu does its job (Impact). */
+        hideChildrenOnMobile: z.boolean().default(false),
         /** Sub-menu entries; each can list its own sections (anchor links), shown indented. */
         children: z
           .array(link.extend({ children: z.array(link).default([]) }))
