@@ -14,6 +14,7 @@ and licence link), but visitors' copies do not carry them.
 | --- | --- | --- | --- | --- | --- |
 | `src/assets/pages/initiatives/events/vinarius-x-cyh-2023/image.jpg` | Vinarius x CYH 2023, Past Events card | Ed Hinchliffe | Unsplash+ (https://unsplash.com/plus/license) | https://unsplash.com/photos/fL4mp7gjtIo | 2026-12-31 |
 | `src/assets/pages/initiatives/events/vinarius-x-cyh-2022/image.jpg` | Vinarius x CYH 2022, Past Events card | Kai Damm-Jonas | Unsplash+ (https://unsplash.com/plus/license) | https://unsplash.com/@kaidj (photo page still to be recorded) | 2026-12-31 |
+| `src/assets/pages/initiatives/events/cyh-x-umushroom/image.jpg` | CYH x UMushroom, Past Events card | UMushroom (still from the award ceremony video, https://www.youtube.com/watch?v=DKtg7HRjPbE) | Not recorded | Supplied by the owner | 2027-01-02 |
 
 Neither photo shows the Vinarius events themselves; they stand in for them.
 
