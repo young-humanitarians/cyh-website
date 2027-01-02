@@ -821,7 +821,7 @@ owner in December 2026, in the YHS 2027 section
 **The stat count-up** is an exception to the scroll-driven rule, asked for
 by the project owner in December 2026. The figures in a stats block (the home
 page's "Four years, one growing movement.") count from zero to their value
-over 1.65s when a card is 60% in view, and reset once it has left the screen,
+over 2.2s (1.65s until January 2027, when the owner asked for a slower count) when a card is 60% in view, and reset once it has left the screen,
 so they count again every time the reader returns. All figures land at the
 same moment: large ones ease out, small ones count more steadily, so that
 every figure is still changing until about 85% of the way through (a single

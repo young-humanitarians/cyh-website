@@ -22,7 +22,7 @@
  */
 import { countAt, formatCount } from '~/lib/countup';
 
-const DURATION = 1650;
+const DURATION = 2200;
 const START_AT = 0.6;
 
 interface Counter {

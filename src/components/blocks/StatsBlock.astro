@@ -31,7 +31,7 @@ const stats = items.map((item) => ({ ...item, count: parseCountUp(item.value) })
   {items.length === 0 && placeholder && <Placeholder text={placeholder} />}
   {
     items.length > 0 && (
-      <dl class="stats" style={`--stat-count: ${items.length}`}>
+      <dl class="stats" style={`--stat-cols: ${Math.min(items.length, 5)}`}>
         {stats.map((item) => (
           <div class="stats__item">
             {item.count ? (
@@ -81,14 +81,16 @@ const stats = items.map((item) => ({ ...item, count: parseCountUp(item.value) })
   }
 
   /*
-   * On wide screens every stat sits in one row, one equal column each, so a
-   * seventh figure (the Impact page has seven) never drops onto a row of its
-   * own. Below 75rem that many columns would be too narrow to read, so the
-   * cards wrap as many to a row as fit.
+   * On wide screens up to five stats share a row, one equal column each:
+   * the home page's five sit in one row, the Impact page's seven in a row
+   * of five and one of two (at the owner's request, January 2027; seven in
+   * one row squeezed the figures in the 1000px column). Below 75rem that
+   * many columns would be too narrow to read, so the cards wrap as many to
+   * a row as fit.
    */
   @media (min-width: 75rem) {
     .stats {
-      grid-template-columns: repeat(var(--stat-count), minmax(0, 1fr));
+      grid-template-columns: repeat(var(--stat-cols), minmax(0, 1fr));
     }
   }
 
@@ -131,6 +133,15 @@ const stats = items.map((item) => ({ ...item, count: parseCountUp(item.value) })
   .stats__label {
     margin: var(--s-2) 0 0;
     font-size: var(--t-sm);
+  }
+
+  /*
+   * The line under a stats heading (Impact's "Winter 2021 to Summer
+   * 2026 …") is at body size, not the lead size other section intros use:
+   * at the lead size it competed with the figures (owner, January 2027).
+   */
+  :global(.section:has(.stats) .section__head .lead) {
+    font-size: var(--t-body);
   }
 
   .stats + :global(.button-row) {
