@@ -68,6 +68,7 @@ workshops would know.
 | `src/assets/pages/previous-editions/workshops/informationsfreiheit.webp` | Kann Informationsfreiheit Kriege beeinflussen? (YHS 2023 workshop) | ANP (per the original file name) | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/workshops/humanitarian-action-volatile-world.webp` | Humanitarian action in a volatile world (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
 | `src/assets/pages/previous-editions/workshops/building-local-economies.webp` | Building local economies in sustained conflict (YHS 2023 workshop) | Not recorded | Not recorded | Old site (summit-2023-2), supplied by the owner | 2026-12-31 |
+| `src/assets/pages/impact/speaker-with-participants.jpg` | Impact page hero | Yarima Stark (per the owner) | Not recorded | Supplied by the owner | 2027-01-02 |
 
 ### YHS 2026 speakers
 
