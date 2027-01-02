@@ -10,6 +10,8 @@ import PersonCard from '~/components/PersonCard.astro';
 import AdvisoryCarousel from '~/components/AdvisoryCarousel.astro';
 import TeamDirectory from '~/components/TeamDirectory.astro';
 import ImpactStoryCard from '~/components/ImpactStoryCard.astro';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import { inline } from '~/lib/inline';
 import { href as withBase, isExternal } from '~/lib/urls';
 import { getSiteSettings } from '~/lib/site';
@@ -57,6 +59,26 @@ const summits = source === 'summits' ? cap(await getSummits()) : [];
 const stories = source === 'impact-stories' ? cap(await getImpactStories()) : [];
 const reports = source === 'reports' ? cap(await getReports()) : [];
 const initiatives = source === 'initiatives' ? cap(await getInitiatives()) : [];
+
+/**
+ * Report cards show the period in large type ("2025/26") under a small
+ * "Annual Report" line, so the title's "Annual Report" prefix is split off.
+ * A title without it is shown whole. The file size is read from public/ at
+ * build time, so it is always the size of the file actually published.
+ */
+const reportPeriod = (title: string) => {
+  const match = title.match(/^annual report\s+(.+)$/i);
+  return match ? { kicker: 'Annual Report', main: match[1] } : { kicker: '', main: title };
+};
+const fileSize = (file: string | undefined) => {
+  if (!file || isExternal(file)) return '';
+  try {
+    const bytes = statSync(join(process.cwd(), 'public', file)).size;
+    return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  } catch {
+    return '';
+  }
+};
 
 /**
  * Upcoming events have their own "nothing scheduled" copy in the UI strings,
@@ -193,7 +215,40 @@ const showPlaceholder =
   }
 
   {
-    source === 'reports' && (
+    source === 'reports' && layout === 'cards' && (
+      <ul class="reports">
+        {reports.map((report) => {
+          const { kicker, main } = reportPeriod(report.data.title);
+          const link = report.data.file ?? report.data.webHref;
+          const size = fileSize(report.data.file);
+          return (
+            <li>
+              <a
+                class="report"
+                href={link ? withBase(link) : undefined}
+                {...(link && isExternal(link) ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                <svg class="report__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                  <path d="M6 2.75h8.5L19.25 7.5v13.75H6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter" />
+                  <path d="M14.25 2.75V7.75h5M9 12h7M9 15h7M9 18h4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+                {kicker && <span class="report__kicker">{kicker}</span>}
+                <span class="report__year">{main}</span>
+                {report.data.file && (
+                  <span class="report__pdf">
+                    <ArrowDown text={size ? `PDF, ${size}` : 'PDF'} />
+                  </span>
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+
+  {
+    source === 'reports' && layout !== 'cards' && (
       <ul class="list">
         {reports.map((report) => (
           <li class="list__item">
@@ -291,6 +346,81 @@ const showPlaceholder =
   .list + :global(.button-row),
   .cards-flip + :global(.button-row) {
     margin-block-start: var(--s-7);
+  }
+
+  /* -- report cards: one row of four on wide screens, two per row below -- */
+
+  .reports {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 60rem) {
+    .reports {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-5);
+    }
+  }
+
+  /* The intro sits at body size, as under "By the numbers" just above. */
+  :global(.section:has(.reports) .section__head .lead) {
+    font-size: var(--t-body);
+  }
+
+  .report {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--s-5);
+    background: var(--c-white);
+    color: var(--c-black);
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition-property: background-color, color, border-color;
+    transition-duration: 150ms;
+  }
+
+  /* Hover and keyboard focus turn the card black and its black text white;
+     the red icon and PDF link stay red. */
+  .report:hover,
+  .report:focus-visible {
+    background: var(--c-black);
+    color: var(--c-white);
+    border-color: var(--c-black);
+  }
+
+  .report__icon {
+    color: var(--c-red);
+    margin-block-end: var(--s-5);
+  }
+
+  .report__kicker {
+    font-size: var(--t-sm);
+  }
+
+  .report__year {
+    font-family: var(--f-heading);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    margin-block-end: var(--s-5);
+  }
+
+  .report__pdf {
+    margin-block-start: auto;
+    font-size: var(--t-sm);
+    color: var(--c-link);
+  }
+
+  .report:hover .report__pdf,
+  .report:focus-visible .report__pdf {
+    text-decoration: underline;
   }
 
   /* -- initiative flashcards -- */

@@ -801,10 +801,11 @@ const sectionsField = fields.array(
         layout: fields.select({
           label: 'Layout',
           description:
-            'Only used for the advisory board. A carousel shows the portraits in a scrolling row and opens one profile at a time beneath it.',
+            'Only used for the advisory board and reports. Advisory board: a carousel shows the portraits in a scrolling row and opens one profile at a time beneath it. Reports: cards show each report as a download card, four in a row; grid shows the older list with summaries.',
           options: [
             { label: 'Grid', value: 'grid' },
             { label: 'Carousel', value: 'carousel' },
+            { label: 'Cards (reports)', value: 'cards' },
           ],
           defaultValue: 'grid',
         }),

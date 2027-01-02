@@ -822,7 +822,7 @@ const block = ({ image }: SchemaContext) =>
          * Only for source "advisory-board": "carousel" shows the portraits in
          * a scrolling row that opens one profile at a time beneath it.
          */
-        layout: z.enum(['grid', 'carousel']).default('grid'),
+        layout: z.enum(['grid', 'carousel', 'cards']).default('grid'),
         /**
          * Only for source "directory": text shown under the filters while
          * this department or team is selected. Groups without an entry get
